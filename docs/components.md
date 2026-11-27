@@ -9,6 +9,7 @@ dimension and what is still unverified. Regenerate the library with `python3 too
 | DFRobot Beetle RP2350 | `Beetle_RP2350_DFR1188` | `Beetle_RP2350_DFR1188_THT`, `_SMD` | exact (pad pitch/rows from DFRobot CAD V1.0, redrawn) |
 | 2.8" ILI9341 SPI TFT | `TFT_2.8in_ILI9341_SPI_MSP2806` | `TFT_2.8in_ILI9341_SPI_MSP2806` | exact (lcdwiki MSP2806_Size.pdf) |
 | 1.5" SH1107 OLED I2C | `OLED_1.5in_SH1107_128x128_I2C` | `OLED_1.5in_SH1107_128x128_I2C` + VRML/STEP | PCB, holes, header, glass by calipers |
+| 2.42" SSD1309 OLED I2C | `OLED_2.42in_SSD1309_128x64_I2C` | `OLED_2.42in_SSD1309_128x64_I2C` + VRML/STEP | exact (lcdwiki MC242GX size drawing) |
 | 1.28" round GC9A01, 7-pin | `GC9A01_Round_1.28in_7pin` | `GC9A01_Round_1.28in_7pin` | header exact, outline approximate |
 | KY-040 encoder module | `KY-040_Rotary_Encoder_Module` | `KY-040_Module_RA_Header` | header exact, module size approximate |
 | ProtoSupplies TRRS jack breakout | `TRRS_3.5mm_Jack_Breakout` | same + VRML/STEP | PCB size from the listing, header and jack from photos |
@@ -253,6 +254,17 @@ Redistributable vendored sources live in `lib/vendor/` (Teensy: MIT; Espressif: 
 - The 3D model is Same Sky's own STEP from their product page, kept in `lib/vendor/sameSky/` and re-exported upright by
   `tools/build_models.py` because KiCad's STEP reader does not load the file as delivered; the datasheet and the downloaded
   model packages are in the private repo.
+
+## 2.42" SSD1309 128x64 OLED, I2C (lcdwiki / QDtech MC242GX V1.0)
+
+- 72 x 43 mm PCB with 2.5 mm corners and four 3 mm holes on 68 x 39 mm; 5-pin header on the left edge 2.5 mm in,
+  pins 15.15 mm (RES, top) to 25.31 mm (GND, bottom) below the top edge; iron frame 62.1 x 38.8 and panel 60.5 x 37
+  centred, active area 55.01 x 27.49 mm starting 5.07 mm below the top edge; 12.39 mm total depth with the header,
+  which sits on the back with its pins pointing away from the display. Everything from the lcdwiki size drawing
+  (2023-08-11), so the footprint is exact; the model's back-side parts are placeholders.
+- Pins: 1 GND, 2 VCC (3.3-5 V), 3 SCL, 4 SDA, 5 RES (header pin not fitted by default). I2C address 0x78 or 0x7A by
+  the resistor on the back. Size drawing, schematic, user manual, module and panel specifications and the SSD1309
+  datasheet are in the private repo; the 87 MB demo bundle was left in Downloads.
 
 ## ElectroCookie full-size breadboard PCB
 

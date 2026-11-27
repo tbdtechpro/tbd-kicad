@@ -303,6 +303,42 @@ write_fp('TFT_2.8in_ILI9341_SPI_MSP2806', footprint(
     'the top/side edges. Dimensions from lcdwiki MSP2806_Size.pdf V1.0 (2024-04-11).',
     'tft lcd ili9341 2.8', 'through_hole', items, -45, 45))
 
+# --- 2.42" 128x64 SSD1309 OLED, I2C 5-pin (lcdwiki / QDtech MC242GX): all from the lcdwiki size drawing V1.0 (2023-08-11)
+OLED24_W, OLED24_H = 72.0, 43.0
+OLED24_PINS = ['GND', 'VCC', 'SCL', 'SDA', 'RES']        # pin 1 = GND at the bottom of the left-edge header (front view)
+symbols.append(box_symbol(
+    'OLED_2.42in_SSD1309_128x64_I2C', 'DS', [('1', 'GND', 'power_in'), ('2', 'VCC', 'power_in')],
+    [('3', 'SCL', 'input'), ('4', 'SDA', 'bidirectional'), ('5', 'RES', 'input')],
+    f'{LIBNAME}:OLED_2.42in_SSD1309_128x64_I2C', 'http://www.lcdwiki.com/2.42inch_IIC_OLED_Module_SKU:MC242GX',
+    '2.42 inch 128x64 OLED module, SSD1309, I2C (address 0x78/0x7A by resistor), 3.3-5 V, 5-pin header GND VCC SCL SDA RES '
+    '(RES pin not fitted by default). lcdwiki MC242GX, 72 x 43 mm; active area 55.01 x 27.49 mm.',
+    'oled ssd1309 128x64 2.42 i2c iic display lcdwiki', 'OLED_2.42in*'))
+items = []
+hw, hh = OLED24_W / 2, OLED24_H / 2
+for layer in ('F.Fab', 'F.SilkS'):
+    items.append(fp_rect(-hw, -hh, hw, hh, layer, 0.1 if layer == 'F.Fab' else 0.12))
+items.append(fp_rect(-hw - 0.25, -hh - 0.25, hw + 0.25, hh + 0.25, 'F.CrtYd', 0.05))
+items.append(fp_rect(-31.05, -19.4, 31.05, 19.4, 'F.Fab', 0.1))                                  # iron frame 62.1 x 38.8
+items.append(fp_rect(-30.25, -18.5, 30.25, 18.5, 'F.Fab', 0.1))                                  # OLED panel 60.5 x 37.0
+items.append(fp_rect(-27.5, -16.43, 27.51, 11.06, 'F.Fab', 0.1))                                 # active area 55.01 x 27.49
+items.append(fp_text('2.42in OLED 128x64 active area', 0, -2.7, 'F.Fab', 1.5, 0.2))
+for i, name in enumerate(OLED24_PINS):
+    items.append(pad_tht(i + 1, -33.5, 3.81 - 2.54 * i, shape='rect' if i == 0 else 'circle'))
+    items.append(fp_text(name, -30.5, 3.81 - 2.54 * i, 'F.Fab', 0.6, 0.1))
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        items.append(pad_npth(sx * 34.0, sy * 19.5, 3.0))
+        items.append(fp_circle(sx * 34.0, sy * 19.5, 2.2, 'F.Fab', 0.1))
+items.append(fp_text('${REFERENCE}', 0, hh - 2.0, 'F.Fab'))
+items.append(model(MODEL + 'OLED_2.42in_SSD1309_I2C.wrl'))                                     # built by tools/build_models.py
+write_fp('OLED_2.42in_SSD1309_128x64_I2C', footprint(
+    'OLED_2.42in_SSD1309_128x64_I2C',
+    '2.42 inch SSD1309 128x64 OLED module with a 5-pin I2C header (lcdwiki MC242GX V1.0), front view: 72 x 43 mm PCB '
+    'with 2.5 mm corners, 5-pin header 2.5 mm inside the left edge (GND at the bottom, RES at the top, 15.15 mm below '
+    'the top edge), four 3 mm holes on 68 x 39 mm, iron frame 62.1 x 38.8 and panel 60.5 x 37 centred, active area '
+    '55.01 x 27.49 from 5.07 mm below the top edge. All dimensions from the lcdwiki size drawing.',
+    'oled ssd1309 2.42 i2c', 'through_hole', items, -hh - 2, hh + 2))
+
 # --- 1.5" 128x128 SH1107 OLED, I2C 4-pin (HiLetgo, Golden Morning GME128128-01-IIC VER:2.0) --------------------
 OLED_W, OLED_H = 34.0, 47.0                 # PCB by calipers (the glass overhangs to 34.2)
 OLED_PIN_Y = -OLED_H / 2 + 1.42             # header body sits 0.15 mm below the top edge, so pins at 1.27 + 0.15 (calipers)

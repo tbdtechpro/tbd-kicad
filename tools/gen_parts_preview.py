@@ -39,11 +39,11 @@ def pad_at(fp, num, x, y):
     fp.Move(pcbnew.VECTOR2I(mm(x) - p.x, mm(y) - p.y))
 
 
-# board outline 290 x 150
+# board outline 370 x 150
 rect = pcbnew.PCB_SHAPE(board)
 rect.SetShape(pcbnew.SHAPE_T_RECT)
 rect.SetStart(pcbnew.VECTOR2I(mm(0), mm(0)))
-rect.SetEnd(pcbnew.VECTOR2I(mm(290), mm(150)))
+rect.SetEnd(pcbnew.VECTOR2I(mm(370), mm(150)))
 rect.SetLayer(pcbnew.Edge_Cuts)
 rect.SetWidth(mm(0.1))
 board.Add(rect)
@@ -102,7 +102,8 @@ for name, ref, x, y, rot in (('Banana_CalTest_CT3151V1_Vertical', 'J7', 196, 139
     centre_at(add(LIB, name, ref, rot), x, y)
 uno = add(LIB, 'MIDI_Shield_K194725ASJH', 'A2'); centre_at(uno, 158, 100)
 logo = add(LIB, 'Logo_TBD_Full_40mm', 'G1'); centre_at(logo, 222, 18)
-star = add(LIB, 'Logo_Star_10mm', 'G2'); centre_at(star, 282, 143)
+star = add(LIB, 'Logo_Star_10mm', 'G2'); centre_at(star, 362, 143)
+oled2 = add(LIB, 'OLED_2.42in_SSD1309_128x64_I2C', 'DS3'); centre_at(oled2, 330, 50)
 # kicad-cli pcb render leaves out the 3D models of footprints flagged SMD, so for this mock board every footprint is
 # flagged through-hole (the library footprints themselves keep their real attribute)
 for fp in board.GetFootprints():

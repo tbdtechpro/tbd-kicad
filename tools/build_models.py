@@ -581,6 +581,31 @@ def push_6mm_2pin():
     return g
 
 
+def oled_242():
+    """2.42 inch SSD1309 OLED I2C module (lcdwiki MC242GX): 72 x 43 x 1.2 PCB on its 5-pin header at the left edge,
+    iron frame with the panel window on top, 5 mm driver ledge at the bottom of the glass."""
+    g = []
+    z = 2.54; t = 1.2; top = z + t
+    W, H = 72.0, 43.0
+    pins = [(-33.5, 3.81 - 2.54 * i) for i in range(5)]
+    holes = [(sx * 34.0, sy * 19.5) for sx in (-1, 1) for sy in (-1, 1)]
+    pcb = drill(drill(pcb_slab(W, H, z, t, radius=2.5), holes, 1.5), pins, 0.5)
+    g.append((pcb, BLUE))
+    header_pins(g, pins, z)
+    pads(g, pins, z, t, square=(0,)); pads(g, holes, z, t, 2.3, 1.5)
+    pin_labels(g, ('GND', 'VCC', 'SCL', 'SDA', 'RES'), pins, top, 0.6, 0, (3.0, 0))
+    frame = box(-31.05, 31.05, -19.4, 19.4, top, top + 2.85).cut(box(-28.75, 28.75, -12.0, 17.4, top + 0.6, top + 3.0))   # VA window 57.5 x 29.4, 4.1 below the top edge
+    g.append((frame, GREY))                                                                      # iron frame with the VA window
+    g.append((box(-30.25, 30.25, -18.5, 18.5, top + 0.1, top + 0.65), GLASS))                   # glass under the window
+    g.append((box(-27.5, 27.51, -11.06, 16.43, top + 0.6, top + 0.66), NAVY))                   # active area (fp y -16.43..11.06)
+    g.append((box(-10.0, 10.0, -19.4, -17.0, top, top + 0.3), GOLD))                             # FPC off the bottom of the panel
+    sot23(g, 20.0, -16.0, z - 1.1, 0, 5)                                                          # regulator on the back
+    for i in range(4):
+        passive(g, -5.0 + 3.0 * i, -16.0, z - 0.7, 1.6, 0.8, 0.6, DARK if i % 2 else TAN, 0)
+    silk(g, 'MC242GX', 12.0, -12.0, z - 0.02, 1.0, 0, WHITE, 'xy')
+    return g
+
+
 def esp32_s3_devkitc():
     """ESP32-S3-DevKitC-1 in the Espressif footprint frame: pin 1 at the origin, pins down +Y, 2nd row at x = 22.86."""
     g = []
@@ -809,7 +834,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('Adafruit_PCM510x_I2S_DAC', adafruit_pcm510x, True), ('Adafruit_TXB0104_Breakout', adafruit_txb0104, True),
                             ('Adafruit_BSS138_Level_Shifter', adafruit_bss138, True), ('STX-3120-3B', stx3120, True),
                             ('Beetle_RP2350_DFR1188', beetle_rp2350, True), ('RP2040-Zero', rp2040_zero, True),
-                            ('TFT_2.8in_ILI9341_SPI_MSP2806', tft_28, True), ('OLED_1.5in_SH1107_I2C', oled_15, True), ('ESP32-S3-DevKitC-1', esp32_s3_devkitc, True),
+                            ('TFT_2.8in_ILI9341_SPI_MSP2806', tft_28, True), ('OLED_1.5in_SH1107_I2C', oled_15, True), ('OLED_2.42in_SSD1309_I2C', oled_242, True), ('ESP32-S3-DevKitC-1', esp32_s3_devkitc, True),
                             ('TRRS_Jack_Breakout', trrs_breakout, True), ('WS2812_LED_Module', ws2812_module, True),
                             ('MicroSD_Card_Module', microsd_module, True), ('USB-C_Breakout', usbc_breakout, True), ('SW_Push_6mm_2pin', push_6mm_2pin, True),
                             ('RP2350B-Plus-W', rp2350b_plus_w, True),
