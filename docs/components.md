@@ -25,6 +25,7 @@ dimension and what is still unverified. Regenerate the library with `python3 too
 | Delevan 4211R-29 bead | stock `Device:FerriteBead` | `FerriteBead_Axial_L13.84mm_D3.5mm_P20.32mm` + VRML/STEP | body from listing |
 | Same Sky TB001-500-04 terminal block | stock `Connector:Screw_Terminal_01x04` | `TerminalBlock_SameSky_TB001-500-04_1x04_P5.00mm` + VRML/STEP | exact (datasheet) |
 | Bourns RLB0914 radial inductor | stock `Device:L` | `L_Radial_D8.7mm_H12.0mm_P5.00mm_Bourns_RLB0914` + VRML/STEP | exact (RLB datasheet) |
+| Same Sky CMS-160925-078S speaker | stock `Device:Speaker` | `Speaker_SameSky_CMS-160925-078S` + vendor STEP | exact (datasheet) |
 | APS6404L 8 MB PSRAM | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | datasheet |
 | RP2040-Zero form factor | `RP2040-Zero` | `RP2040-Zero` | edge pins exact (Waveshare drawing), back pads approximate |
 | ESP32-S3-DevKitC-1 | `ESP32-S3-DevKitC-1` | `ESP32-S3-DevKitC-1` | exact (Espressif library, CC-BY-SA 4.0) |
@@ -241,6 +242,17 @@ Redistributable vendored sources live in `lib/vendor/` (Teensy: MIT; Espressif: 
   `IDC-Header_2x08_P2.54mm_Vertical` (3M drawing TS-0770: 27.64 mm shroud, centre polarizing slot on the odd-pin wall).
 - Stock KiCad covers the 3M N2516-6002RB 2x8 box header and the Panasonic FC electrolytics (the board drew both
   capacitors on a 5.08 mm generic pattern; the actual parts are 8 x 11.5 mm on 3.5 mm and 5 x 11 mm on 2 mm).
+
+## Same Sky CMS-160925-078S-67 micro speaker
+
+- 16 x 9 x 2.5 mm rectangular micro speaker, 8 ohm, 0.7 W, IPX7 face, PEEK cone, spring-contact termination (the
+  -078S variant; T = solder pads, L100/L100A/L100B = wire leads). Footprint `Speaker_SameSky_CMS-160925-078S`: long
+  axis along X, the two recommended pads (2.4 x 0.9 mm, 3.1 mm apart, 7.45 mm from the centre) at the +X end, pad 1
+  = (-), pad 2 = (+) as drawn in the datasheet's back view. The contacts are 1.2 x 0.8 mm, 3.8 mm free and 2.5 mm
+  working height, so the speaker is held against the pads by its housing, not soldered.
+- The 3D model is Same Sky's own STEP from their product page, kept in `lib/vendor/sameSky/` and re-exported upright by
+  `tools/build_models.py` because KiCad's STEP reader does not load the file as delivered; the datasheet and the downloaded
+  model packages are in the private repo.
 
 ## ElectroCookie full-size breadboard PCB
 

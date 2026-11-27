@@ -775,6 +775,14 @@ def rlb0914():
     return g
 
 
+def speaker_cms160925():
+    """Same Sky CMS-160925-078S-67 micro speaker: the vendor STEP (y up, contacts at +X) turned upright, body back
+    0.2 mm above the board with the spring contacts (compressed in use) below it."""
+    sh = Part.Shape(); sh.read(ROOT + '/lib/vendor/sameSky/Same_Sky_CMS-160925-078S-67.step')
+    sh.rotate(Vector(0, 0, 0), Vector(1, 0, 0), 90)       # model y -> 3D z
+    return [(sh, BLACK)]
+
+
 def standoff_m3_6mm():
     """Brass hex standoff, 5.5 mm across flats, 6 mm high, with an M3 screw head on top (preview hardware)."""
     pts = [Vector(3.18 * math.cos(math.radians(60 * k + 30)), 3.18 * math.sin(math.radians(60 * k + 30)), 0) for k in range(6)]
@@ -807,7 +815,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('RP2350B-Plus-W', rp2350b_plus_w, True),
                             ('Standoff_M3_H6mm', standoff_m3_6mm, True), ('USB_A_UJ2-AH-4-TH', usb_a_uj2, True), ('FerriteBead_2743001112', ferrite_bead_axial, True),
                             ('Banana_CalTest_CT3151V1', banana_ct3151v1, True), ('TipJack_Johnson_105-075x', tip_jack_105, True), ('Fuse_Bourns_MF-R110', mfr110, True),
-                            ('FerriteBead_Delevan_4211R', bead_4211r, True), ('TerminalBlock_TB001-500-04', tb001_4, True), ('L_Radial_Bourns_RLB0914', rlb0914, True), ('SW_Slide_SPDT_P2.5mm', slide_switch_p2, True)):
+                            ('FerriteBead_Delevan_4211R', bead_4211r, True), ('TerminalBlock_TB001-500-04', tb001_4, True), ('L_Radial_Bourns_RLB0914', rlb0914, True), ('Speaker_SameSky_CMS-160925-078S', speaker_cms160925, True), ('SW_Slide_SPDT_P2.5mm', slide_switch_p2, True)):
     if os.environ.get('BUILD_ONLY') and name not in os.environ['BUILD_ONLY'].split(','):
         continue
     g = builder()

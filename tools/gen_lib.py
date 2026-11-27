@@ -1219,6 +1219,27 @@ write_fp('L_Radial_D8.7mm_H12.0mm_P5.00mm_Bourns_RLB0914', footprint(
     '12 +/-1 mm tall, 0.65 mm leads on 5.0 mm. RLB series datasheet. Same pad pattern as the stock Fastron 07HCP '
     'footprint, with the 12 mm body for the model.', 'inductor radial bourns rlb0914 power', 'through_hole', items, -6, 6))
 
+# --- Same Sky CMS-160925-078S-67 micro speaker, 16 x 9 x 2.5 mm, spring contacts (CMS-160925-078X-67 datasheet
+#     04/21/2025): recommended pads 2.4 x 0.9 mm centred 1.55 mm either side of the long axis (3.1 mm apart), 7.45 mm
+#     from the centre at the contact end; frame 16 x 9 with four corner ears, cone opening 13.2 x 6.6. Long axis along X,
+#     contacts at +X.
+items = [pad_smd(1, 7.45, -1.55, 0.9, 2.4), pad_smd(2, 7.45, 1.55, 0.9, 2.4)]              # 1 = (-), 2 = (+)
+for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+    items.append(fp_rect(-8.0, -4.5, 8.0, 4.5, layer, w))
+items.append(fp_rect(-6.6, -3.3, 6.6, 3.3, 'F.Fab', 0.1))                                      # cone opening
+for x in (-7.3, 7.3):
+    for y in (-3.9, 3.9):
+        items.append(fp_circle(x, y, 0.4, 'F.Fab', 0.1))                                       # corner ears
+items += [fp_text('-', 6.3, -1.55, 'F.Fab', 0.6, 0.1), fp_text('+', 6.3, 1.55, 'F.Fab', 0.6, 0.1),
+          fp_rect(-8.25, -4.75, 8.25, 4.75, 'F.CrtYd', 0.05), fp_text('${REFERENCE}', 0, -5.6, 'F.Fab', 0.8, 0.12),
+          model(MODEL + 'Speaker_SameSky_CMS-160925-078S.wrl')]   # vendor STEP re-exported by tools/build_models.py
+write_fp('Speaker_SameSky_CMS-160925-078S', footprint(
+    'Speaker_SameSky_CMS-160925-078S',
+    'Same Sky (CUI Devices) CMS-160925-078S-67 micro speaker, 16 x 9 x 2.5 mm, 8 ohm, 0.7 W, IPX7 face, spring '
+    'contacts: two 2.4 x 0.9 mm pads 3.1 mm apart at the +X end (pad 1 = -, pad 2 = +), contacts 1.2 x 0.8 mm, 3.8 mm '
+    'free / 2.5 mm working height. Pad layout and outline from the CMS-160925-078X-67 datasheet; 3D model from the '
+    'vendor STEP (lib/vendor/sameSky).', 'speaker micro same sky cui cms-160925 spring contacts', 'smd', items, -6, 6))
+
 # --- M3 hex standoff, 6 mm (mechanical, used to stand boards off in the parts preview) ----------------------------
 items = [pad_npth(0, 0, 3.2), fp_circle(0, 0, 3.0, 'F.Fab', 0.1), fp_circle(0, 0, 3.3, 'F.CrtYd', 0.05),
          fp_text('${REFERENCE}', 0, -4.5, 'F.Fab', 0.6, 0.1), model(MODEL + 'Standoff_M3_H6mm.wrl')]

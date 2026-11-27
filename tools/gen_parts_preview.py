@@ -97,11 +97,16 @@ fb = add(LIB, 'FerriteBead_Axial_L4.45mm_D3.5mm_P7.62mm', 'FB1'); centre_at(fb, 
 for name, ref, x, y, rot in (('Banana_CalTest_CT3151V1_Vertical', 'J7', 196, 139, 0), ('TerminalBlock_SameSky_TB001-500-04_1x04_P5.00mm', 'J8', 216, 138, 0),
                              ('Fuse_Bourns_MF-R110', 'F1', 236, 138, 0), ('FerriteBead_Axial_L13.84mm_D3.5mm_P20.32mm', 'FB2', 222, 147, 0),
                              ('TipJack_Johnson_105-075x_Horizontal_P10.16mm', 'J9', 242, 147, 0),
-                             ('L_Radial_D8.7mm_H12.0mm_P5.00mm_Bourns_RLB0914', 'L1', 206, 148, 90)):
+                             ('L_Radial_D8.7mm_H12.0mm_P5.00mm_Bourns_RLB0914', 'L1', 206, 148, 90),
+                             ('Speaker_SameSky_CMS-160925-078S', 'LS1', 283, 50, 90)):
     centre_at(add(LIB, name, ref, rot), x, y)
 uno = add(LIB, 'MIDI_Shield_K194725ASJH', 'A2'); centre_at(uno, 158, 100)
 logo = add(LIB, 'Logo_TBD_Full_40mm', 'G1'); centre_at(logo, 222, 18)
 star = add(LIB, 'Logo_Star_10mm', 'G2'); centre_at(star, 282, 143)
+# kicad-cli pcb render leaves out the 3D models of footprints flagged SMD, so for this mock board every footprint is
+# flagged through-hole (the library footprints themselves keep their real attribute)
+for fp in board.GetFootprints():
+    fp.SetAttributes(pcbnew.FP_THROUGH_HOLE)
 board.Save(PCB)
 # lift the 3D models of the PSB-1 and the modules on it (the swig wrapper does not expose the model offsets)
 text = open(PCB).read()
