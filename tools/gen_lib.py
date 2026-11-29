@@ -930,6 +930,62 @@ write_fp('RP2350B-Plus-W', footprint(
     'pins 24/23/22: read from photos, +/-0.3 mm). Board 21 x 51 mm; the radio module hangs 5.7 mm past the bottom edge.',
     'rp2350b waveshare pico wifi', 'through_hole', items, -29, 33))
 
+# --- Vicharak Shrike-lite (RP2040 + Renesas ForgeFPGA SLG47910) v1 r0.5: geometry straight from the vendor's KiCad
+# board (hardware/shrike-lite/kicad/v1_r0.5, CERN OHL v1.2): 25.4 x 58.5 mm, 2 mm corners, two 1x19 rows 22.86 mm
+# apart with pin 1 (5V) 11.11 mm below the USB end, 2x6 PMOD site 1.69 / 4.23 mm above the far end (not fitted).
+SHRIKE_LEFT = ['5V', '3V3', 'IO5', 'IO6', 'IO7', 'IO8', 'IO9', 'GND', 'IO10', 'IO11', 'IO14', 'IO15', 'GND',
+               'F17', 'F18', 'F0', 'F1', 'F2', 'F7']                                       # J2, top (USB) down
+SHRIKE_RIGHT = ['5V', '3V3', 'IO29', 'IO28', 'IO27', 'IO26', 'GND', 'IO25', 'IO24', 'IO23', 'IO22', 'IO21', 'GND',
+                'IO20', 'IO19', 'IO18', 'IO17', 'IO16', 'GND']                            # J4, top (USB) down
+SHRIKE_PMOD = ['3V3', '3V3', 'GND', 'GND', 'F9', 'F8', 'F11', 'F10', 'F13', 'F12', 'F15', 'F14']   # J3 pads 1-12
+def _shrike_type(n):
+    return {'5V': 'power_in', '3V3': 'power_out', 'GND': 'power_in'}.get(n, 'bidirectional')
+sh_left = [(str(i + 1), n, _shrike_type(n)) for i, n in enumerate(SHRIKE_LEFT)] + [None] + \
+          [('P%d' % (i + 1), n, _shrike_type(n)) for i, n in enumerate(SHRIKE_PMOD[:6])]
+sh_right = [(str(i + 20), n, _shrike_type(n)) for i, n in enumerate(SHRIKE_RIGHT)] + [None] + \
+           [('P%d' % (i + 7), n, _shrike_type(n)) for i, n in enumerate(SHRIKE_PMOD[6:])]
+symbols.append(box_symbol(
+    'Shrike-lite', 'U', sh_left, sh_right,
+    f'{LIBNAME}:Shrike-lite', 'https://github.com/vicharak-in/shrike',
+    'Vicharak Shrike-lite v1 r0.5: RP2040 + Renesas ForgeFPGA SLG47910 (1120 LUT5), 4 MB W25Q32 flash, USB-C, BOOT '
+    'and RST buttons, one LED each (RP2040 GPIO4, FPGA GPIO16). Pins 1-19 = left row J2 and 20-38 = right row J4, '
+    'both counted from the USB end; P1-P12 = the unfitted 2x6 PMOD site J3 (vendor pad order, columns from the J2 '
+    'side). IOn = RP2040 GPIO, Fn = FPGA GPIO. IO14/IO15 are strapped to F17/F18 by 0 ohm links, so use one side only. '
+    '5V is the USB VBUS rail, 3V3 is the on-board regulator.',
+    'shrike vicharak rp2040 fpga forgefpga slg47910 dev board', 'Shrike-lite*'))
+SH_W, SH_H = 25.4, 58.5
+items = []
+for i in range(19):
+    y = -18.14 + 2.54 * i
+    items.append(pad_tht(i + 1, -11.43, y, 1.7, 1.0, 'rect' if i == 0 else 'circle'))
+    items.append(pad_tht(i + 20, 11.43, y, 1.7, 1.0, 'rect' if i == 0 else 'circle'))
+    items.append(fp_text(SHRIKE_LEFT[i], -8.6, y, 'F.Fab', 0.55, 0.08))
+    items.append(fp_text(SHRIKE_RIGHT[i], 8.6, y, 'F.Fab', 0.55, 0.08))
+for i in range(12):
+    col, row = i // 2, i % 2
+    items.append(pad_tht('P%d' % (i + 1), -6.55 + 2.54 * col, 27.56 - 2.54 * row, 1.7, 1.0, 'rect' if i == 0 else 'circle'))
+    items.append(fp_text(SHRIKE_PMOD[i], -6.55 + 2.54 * col, 25.9 - 2.54 * row + (0.0 if row else 0.0), 'F.Fab', 0.4, 0.06))
+for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+    items.append(fp_rect(-SH_W / 2, -SH_H / 2, SH_W / 2, SH_H / 2, layer, w))
+    items.append(fp_rect(-4.48, -30.17, 4.48, -22.87, layer, w))                        # USB-C, 0.9 mm proud of the top edge
+items.append(fp_rect(-3.5, -3.5, 3.5, 3.5, 'F.Fab', 0.1)); items.append(fp_text('RP2040', 0, 0, 'F.Fab', 0.7, 0.1))
+items.append(fp_rect(-7.5, 15.0, -3.5, 19.0, 'F.Fab', 0.1)); items.append(fp_text('FPGA', -5.5, 20.0, 'F.Fab', 0.5, 0.08))
+for y, lbl in ((-11.6, 'BOOT'), (11.6, 'RST')):
+    items.append(fp_rect(4.8, y - 2.3, 7.8, y + 2.3, 'F.Fab', 0.1)); items.append(fp_text(lbl, 6.3, y - 3.2, 'F.Fab', 0.5, 0.08))
+items.append(fp_rect(0.84, 17.35, 9.24, 22.25, 'F.Fab', 0.1)); items.append(fp_text('SH1.0 3P', 5.0, 23.2, 'F.Fab', 0.45, 0.07))   # J5 wafer
+items.append(fp_text('1', -11.43, -20.4, 'F.SilkS', 0.8, 0.12)); items.append(fp_text('20', 11.43, -20.4, 'F.SilkS', 0.8, 0.12))
+items.append(fp_text('USB', 0, -27.0, 'F.Fab', 0.7, 0.1))
+items.append(fp_rect(-SH_W / 2 - 0.25, -30.42, SH_W / 2 + 0.25, SH_H / 2 + 0.25, 'F.CrtYd', 0.05))
+items.append(fp_text('${REFERENCE}', 0, 6.5, 'F.Fab', 0.8, 0.12))
+items.append(model(MODEL + 'Shrike-lite.wrl'))                                          # vendor STEP + headers, built by tools/build_models.py
+write_fp('Shrike-lite', footprint(
+    'Shrike-lite',
+    'Vicharak Shrike-lite v1 r0.5 (RP2040 + ForgeFPGA), through-hole pads for the two 1x19 header rows (2.54 mm '
+    'pitch, rows 22.86 mm apart, pin 1 = 5V top-left 11.11 mm below the USB end, pins 20-38 on the right counted the '
+    'same way) and the unfitted 2x6 PMOD site P1-P12 at the far end. Board 25.4 x 58.5 mm with 2 mm corners, USB-C '
+    '0.9 mm proud of the top edge. Geometry from the vendor KiCad board (CERN OHL v1.2), exact.',
+    'shrike vicharak rp2040 fpga', 'through_hole', items, -32.5, 31.5))
+
 # --- MIDI shield parts: DIN-5 PCB socket and the 3-pin slide switch (geometry in tools/midi_geometry.py) ------
 import midi_geometry as MG
 items = []

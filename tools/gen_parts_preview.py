@@ -104,6 +104,7 @@ uno = add(LIB, 'MIDI_Shield_K194725ASJH', 'A2'); centre_at(uno, 158, 100)
 logo = add(LIB, 'Logo_TBD_Full_40mm', 'G1'); centre_at(logo, 222, 18)
 star = add(LIB, 'Logo_Star_10mm', 'G2'); centre_at(star, 362, 143)
 oled2 = add(LIB, 'OLED_2.42in_SSD1309_128x64_I2C', 'DS3'); centre_at(oled2, 330, 50)
+shrike = add(LIB, 'Shrike-lite', 'U6', 0); centre_at(shrike, 318, 108)
 # kicad-cli pcb render leaves out the 3D models of footprints flagged SMD, so for this mock board every footprint is
 # flagged through-hole (the library footprints themselves keep their real attribute)
 for fp in board.GetFootprints():

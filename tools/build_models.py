@@ -319,6 +319,38 @@ def teensy():
     return out
 
 
+# ---------------------------------------------------------------- Vicharak Shrike-lite: the vendor's KiCad STEP plus header pins
+def shrike_lite():
+    """lib/vendor/vicharak/Shrike-lite_v1_r0.5.step is KiCad's own export (board centre origin, 3D y = -fp y, board
+    z 0..1.5) without the header rows, which are fitted on the back of the real board. Lift it onto 2.54 mm headers,
+    drop the unfitted PMOD connector and colour by solid: board green, USB-C silver, buttons grey, the rest black."""
+    s = Part.Shape(); s.read(ROOT + '/lib/vendor/vicharak/Shrike-lite_v1_r0.5.step')
+    z = 2.54
+    groups = {'pcb': [], 'metal': [], 'grey': [], 'cream': [], 'black': []}
+    for so in sorted(s.Solids, key=lambda x: -x.Volume):
+        b = so.BoundBox
+        if b.YMin < -29.5:
+            continue                                                        # PMOD right-angle header: DNP in r0.5
+        so.translate(Vector(0, 0, z))
+        if b.XMin < -12.5:
+            groups['pcb'].append(so)
+        elif b.YMax > 29.3:
+            groups['metal'].append(so)                                      # USB-C shell and tongue
+        elif abs(b.XMin - 4.8) < 0.1 and b.ZMax > 3.5:
+            groups['grey'].append(so)                                       # BOOT and RST tact switches
+        elif b.XMin > 0.5 and b.YMax < -17 and b.ZMax > 5:
+            groups['cream'].append(so)                                      # J5 SH1.0 3-pin side-entry wafer
+        else:
+            groups['black'].append(so)
+    g = []
+    for key, col in (('pcb', GREEN), ('metal', SILVER), ('grey', WHITE), ('cream', CREAM), ('black', BLACK)):
+        if groups[key]:
+            g.append((Part.makeCompound(groups[key]), col))
+    pins = [(sx * 11.43, -18.14 + 2.54 * i) for sx in (-1, 1) for i in range(19)]
+    header_pins(g, pins, z)
+    return g
+
+
 # ---------------------------------------------------------------- Adafruit breakouts (geometry from the Eagle boards)
 def adafruit_pcm510x():
     g = []
@@ -837,7 +869,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('TFT_2.8in_ILI9341_SPI_MSP2806', tft_28, True), ('OLED_1.5in_SH1107_I2C', oled_15, True), ('OLED_2.42in_SSD1309_I2C', oled_242, True), ('ESP32-S3-DevKitC-1', esp32_s3_devkitc, True),
                             ('TRRS_Jack_Breakout', trrs_breakout, True), ('WS2812_LED_Module', ws2812_module, True),
                             ('MicroSD_Card_Module', microsd_module, True), ('USB-C_Breakout', usbc_breakout, True), ('SW_Push_6mm_2pin', push_6mm_2pin, True),
-                            ('RP2350B-Plus-W', rp2350b_plus_w, True),
+                            ('RP2350B-Plus-W', rp2350b_plus_w, True), ('Shrike-lite', shrike_lite, True),
                             ('Standoff_M3_H6mm', standoff_m3_6mm, True), ('USB_A_UJ2-AH-4-TH', usb_a_uj2, True), ('FerriteBead_2743001112', ferrite_bead_axial, True),
                             ('Banana_CalTest_CT3151V1', banana_ct3151v1, True), ('TipJack_Johnson_105-075x', tip_jack_105, True), ('Fuse_Bourns_MF-R110', mfr110, True),
                             ('FerriteBead_Delevan_4211R', bead_4211r, True), ('TerminalBlock_TB001-500-04', tb001_4, True), ('L_Radial_Bourns_RLB0914', rlb0914, True), ('Speaker_SameSky_CMS-160925-078S', speaker_cms160925, True), ('SW_Slide_SPDT_P2.5mm', slide_switch_p2, True)):

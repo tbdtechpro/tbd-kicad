@@ -10,6 +10,7 @@ dimension and what is still unverified. Regenerate the library with `python3 too
 | 2.8" ILI9341 SPI TFT | `TFT_2.8in_ILI9341_SPI_MSP2806` | `TFT_2.8in_ILI9341_SPI_MSP2806` | exact (lcdwiki MSP2806_Size.pdf) |
 | 1.5" SH1107 OLED I2C | `OLED_1.5in_SH1107_128x128_I2C` | `OLED_1.5in_SH1107_128x128_I2C` + VRML/STEP | PCB, holes, header, glass by calipers |
 | 2.42" SSD1309 OLED I2C | `OLED_2.42in_SSD1309_128x64_I2C` | `OLED_2.42in_SSD1309_128x64_I2C` + VRML/STEP | exact (lcdwiki MC242GX size drawing) |
+| Vicharak Shrike-lite | `Shrike-lite` | `Shrike-lite` + VRML/STEP | exact (vendor KiCad board) |
 | 1.28" round GC9A01, 7-pin | `GC9A01_Round_1.28in_7pin` | `GC9A01_Round_1.28in_7pin` | header exact, outline approximate |
 | KY-040 encoder module | `KY-040_Rotary_Encoder_Module` | `KY-040_Module_RA_Header` | header exact, module size approximate |
 | ProtoSupplies TRRS jack breakout | `TRRS_3.5mm_Jack_Breakout` | same + VRML/STEP | PCB size from the listing, header and jack from photos |
@@ -254,6 +255,20 @@ Redistributable vendored sources live in `lib/vendor/` (Teensy: MIT; Espressif: 
 - The 3D model is Same Sky's own STEP from their product page, kept in `lib/vendor/sameSky/` and re-exported upright by
   `tools/build_models.py` because KiCad's STEP reader does not load the file as delivered; the datasheet and the downloaded
   model packages are in the private repo.
+
+## Vicharak Shrike-lite v1 r0.5 (RP2040 + Renesas ForgeFPGA SLG47910)
+
+- Everything comes from the vendor's own KiCad design in github.com/vicharak-in/shrike (CERN OHL v1.2): 25.4 x 58.5 mm
+  board with 2 mm corners, two 1x19 header rows 22.86 mm apart (breadboard friendly, fitted on the back), pin 1 (5V)
+  11.11 mm below the USB-C end, a 2x6 PMOD site 1.69 / 4.23 mm above the far end that is not fitted, USB-C 0.9 mm proud
+  of the top edge. The vendor board STEP is kept unmodified in `lib/vendor/vicharak/` with the licence and re-exported
+  with the header rows added and the PMOD connector removed; the board STEP is 1.5 mm thick.
+- Pin numbering: 1-19 left row (J2) and 20-38 right row (J4), both counted from the USB end, since the silkscreen
+  carries names rather than numbers; P1-P12 are the PMOD pads in the vendor's pad order (columns from the J2 side,
+  pad 1 nearest the board end). IOn = RP2040 GPIO, Fn = FPGA GPIO. IO14/IO15 are tied to F17/F18 through 0 ohm links
+  and the vendor advises using only one side of each pair. LEDs: RP2040 GPIO4, FPGA GPIO16; 4 MB W25Q32JV flash.
+- The repo's photos show r0.3/r0.4 boards with SWD pins where r0.5 has F0-F7; the library follows r0.5, the current
+  design. Schematic PDF, pinout page and hardware overview are in the private repo.
 
 ## 2.42" SSD1309 128x64 OLED, I2C (lcdwiki / QDtech MC242GX V1.0)
 

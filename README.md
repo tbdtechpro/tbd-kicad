@@ -17,6 +17,7 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | **Development boards** | | | | |
 | PJRC Teensy 4.1 | `Teensy_4.1` | `Teensy41` | STEP + coloured VRML | XenGi library (exact) |
 | Espressif ESP32-S3-DevKitC-1 (and N16R8 clones) | `ESP32-S3-DevKitC-1` | `ESP32-S3-DevKitC-1` | VRML + STEP | Espressif library (exact) |
+| Vicharak Shrike-lite v1 r0.5 (RP2040 + Renesas ForgeFPGA SLG47910) | `Shrike-lite` | `Shrike-lite` | VRML + STEP (from the vendor STEP) | vendor KiCad board, CERN OHL (exact) |
 | DFRobot Beetle RP2350 (DFR1188) | `Beetle_RP2350_DFR1188` | `Beetle_RP2350_DFR1188_THT`, `_SMD` | VRML + STEP (THT) | DFRobot CAD (exact) |
 | Waveshare RP2040-Zero form factor | `RP2040-Zero` | `RP2040-Zero` | VRML + STEP | Waveshare drawing (edge pins exact, back pads approx.) |
 | Waveshare RP2350B-Plus-W (Pico 2 W form factor, RP2350B) | `RP2350B-Plus-W` | `RP2350B-Plus-W` | VRML + STEP | Waveshare drawing + board (pins exact, back pads +/-0.3 mm) |
