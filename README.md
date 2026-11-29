@@ -30,6 +30,7 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | Adafruit PCM5102 / PCM5100 I2S DAC (6250 / 6251) | `Adafruit_PCM510x_I2S_DAC` | same | VRML + STEP | Adafruit EagleCAD (exact) |
 | Lonely Binary TK103 PCM5102A I2S DAC (right-angle header) | `TK103_PCM5102A_I2S_DAC` | `TK103_Module_RA_Header` | vendor STEP, see note | vendor STEP (exact) |
 | Kycon STX-3120-3B 3.5 mm stereo jack (Adafruit 1699) | `AudioJack_3.5mm_STX-3120-3B` | `Jack_3.5mm_Kycon_STX-3120-3B_Horizontal` | VRML + STEP | Kycon drawing (exact) |
+| Adafruit PAM8302A 2.5 W class-D mono amplifier (2130) | `Adafruit_PAM8302_Mono_Amplifier` | same | VRML + STEP | Adafruit EagleCAD (exact) |
 | Arduino UNO MIDI shield (3x DIN-5, 6N138, marking K194725ASJH) | `MIDI_Shield_DIN5x3_6N138` | `MIDI_Shield_K194725ASJH` | VRML + STEP (from `projects/midi-shield`) | UNO 6+6/8+8 header pattern (exact), parts from photos and calipers |
 | **Breakouts and modules** | | | | |
 | Adafruit TXB0104 bi-directional level shifter (1875) | `Adafruit_TXB0104_Level_Shifter` | `Adafruit_TXB0104_Breakout` | VRML + STEP | Adafruit EagleCAD (exact) |
@@ -50,6 +51,10 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | API Delevan 4211R-29 axial ferrite bead | stock `Device:FerriteBead` | `FerriteBead_Axial_L13.84mm_D3.5mm_P20.32mm` | VRML + STEP | listing dimensions |
 | Same Sky (CUI) TB001-500-04 screw terminal block, 5 mm | stock `Connector:Screw_Terminal_01x04` | `TerminalBlock_SameSky_TB001-500-04_1x04_P5.00mm` | VRML + STEP | TB001-500 datasheet (exact) |
 | Bourns RLB0914 radial power inductor (e.g. RLB0914-100KL 10 µH) | stock `Device:L` | `L_Radial_D8.7mm_H12.0mm_P5.00mm_Bourns_RLB0914` | VRML + STEP | Bourns RLB datasheet (exact) |
+| Adam Tech BHR-12-VUA / BHR-20-VUA shrouded box headers (2x06, 2x10) | stock `Connector_Generic:Conn_02x06_Odd_Even`, `Conn_02x10_Odd_Even` | `IDC-Header_2x06_P2.54mm_Vertical_AdamTech_BHR-12-VUA`, `..._2x10_..._BHR-20-VUA` | VRML + STEP | Adam Tech drawing (exact); stock `IDC-Header_2xNN_P2.54mm_Vertical` matches within 0.1 mm |
+| Neutrik NMJ6HCD2 1/4" switched stereo jack, horizontal | stock `Connector_Audio:AudioJack3_Switch` (or `AudioJack3`) | `Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal` | VRML + STEP | Neutrik drawing ST-NMJ6HCD2 (exact); stock footprint of the same name matches |
+| Same Sky (CUI) PJ-102AH 2.0 mm DC barrel jack | stock `Connector:Barrel_Jack_Switch` | `BarrelJack_SameSky_PJ-102AH_Horizontal` | VRML + STEP | Same Sky drawing (exact); stock `BarrelJack_CUI_PJ-102AH_Horizontal` matches, pad 1 = centre pin |
+| WIMA MKS2 1.0 µF 63 V PET film capacitor (MKS2C041001F00KO), 5 mm | stock `Device:C` | `C_Rect_L7.2mm_W5.0mm_H10.0mm_P5.00mm_WIMA_MKS2` | VRML + STEP | WIMA MKS 2 datasheet (exact, 7.2 x 5.0 x 10.0 mm) |
 | Same Sky CMS-160925-078S-67 micro speaker, 16 x 9 x 2.5 mm, spring contacts | stock `Device:Speaker` | `Speaker_SameSky_CMS-160925-078S` | VRML + STEP (from the vendor STEP) | Same Sky datasheet (exact) |
 | SPDT slide switch, 2.5 mm pitch with lugs (as on the MIDI shield) | stock `Switch:SW_SPDT` | `SW_Slide_SPDT_P2.5mm_Lugs` | VRML + STEP | pitch and lugs from photos |
 | Miniature 6 x 6 mm tactile pushbutton, 2 leads on 5.08 mm (ProtoSupplies 10-pack) | stock `Switch:SW_Push` | `SW_Push_6x6mm_2pin_P5.08mm` | VRML + STEP | listing dimensions |

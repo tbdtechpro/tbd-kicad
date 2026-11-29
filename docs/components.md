@@ -27,6 +27,10 @@ dimension and what is still unverified. Regenerate the library with `python3 too
 | Delevan 4211R-29 bead | stock `Device:FerriteBead` | `FerriteBead_Axial_L13.84mm_D3.5mm_P20.32mm` + VRML/STEP | body from listing |
 | Same Sky TB001-500-04 terminal block | stock `Connector:Screw_Terminal_01x04` | `TerminalBlock_SameSky_TB001-500-04_1x04_P5.00mm` + VRML/STEP | exact (datasheet) |
 | Bourns RLB0914 radial inductor | stock `Device:L` | `L_Radial_D8.7mm_H12.0mm_P5.00mm_Bourns_RLB0914` + VRML/STEP | exact (RLB datasheet) |
+| Adam Tech BHR-12/20-VUA box headers | stock `Connector_Generic:Conn_02xNN_Odd_Even` | `IDC-Header_2x06/2x10_P2.54mm_Vertical_AdamTech_BHR-xx-VUA` + VRML/STEP | exact (Adam Tech drawing) |
+| Neutrik NMJ6HCD2 1/4" jack | stock `Connector_Audio:AudioJack3_Switch` | `Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal` + VRML/STEP | exact (Neutrik ST-NMJ6HCD2) |
+| Same Sky PJ-102AH barrel jack | stock `Connector:Barrel_Jack_Switch` | `BarrelJack_SameSky_PJ-102AH_Horizontal` + VRML/STEP | exact (Same Sky drawing) |
+| WIMA MKS2 1.0 µF 63 V film cap | stock `Device:C` | `C_Rect_L7.2mm_W5.0mm_H10.0mm_P5.00mm_WIMA_MKS2` + VRML/STEP | exact (WIMA datasheet) |
 | Same Sky CMS-160925-078S speaker | stock `Device:Speaker` | `Speaker_SameSky_CMS-160925-078S` + vendor STEP | exact (datasheet) |
 | APS6404L 8 MB PSRAM | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | datasheet |
 | RP2040-Zero form factor | `RP2040-Zero` | `RP2040-Zero` | edge pins exact (Waveshare drawing), back pads approximate |
@@ -40,6 +44,7 @@ dimension and what is still unverified. Regenerate the library with `python3 too
 | Adafruit PCM510x I2S DAC | `Adafruit_PCM510x_I2S_DAC` | `Adafruit_PCM510x_I2S_DAC` + VRML/STEP | exact (Adafruit EagleCAD board) |
 | Adafruit TXB0104 breakout | `Adafruit_TXB0104_Level_Shifter` | `Adafruit_TXB0104_Breakout` + VRML/STEP | exact (Adafruit EagleCAD board) |
 | Adafruit BSS138 4-ch level shifter | `Adafruit_BSS138_4ch_Level_Shifter` | `Adafruit_BSS138_Level_Shifter` + VRML/STEP | exact (Adafruit EagleCAD board) |
+| Adafruit PAM8302 mono amplifier | `Adafruit_PAM8302_Mono_Amplifier` | `Adafruit_PAM8302_Mono_Amplifier` + VRML/STEP | exact (Adafruit EagleCAD board) |
 | Kycon STX-3120-3B 3.5 mm jack | `AudioJack_3.5mm_STX-3120-3B` | `Jack_3.5mm_Kycon_STX-3120-3B_Horizontal` + VRML/STEP | exact (Kycon drawing) |
 | Sharp PC900V photocoupler | `PC900V` | stock `Package_DIP:DIP-6_W7.62mm` | exact (Sharp drawing) |
 | Toshiba TLP2962 photocoupler | `TLP2962` | stock `Package_DIP:DIP-8_W7.62mm` | exact (Toshiba drawing) |
@@ -245,6 +250,37 @@ Redistributable vendored sources live in `lib/vendor/` (Teensy: MIT; Espressif: 
 - Stock KiCad covers the 3M N2516-6002RB 2x8 box header and the Panasonic FC electrolytics (the board drew both
   capacitors on a 5.08 mm generic pattern; the actual parts are 8 x 11.5 mm on 3.5 mm and 5 x 11 mm on 2 mm).
 
+## Bench board parts checked against maker drawings (2026-11-29)
+
+Five parts from the th-sp21 audio bench board, each checked against the maker's own drawing and given a tbd footprint
+and model. In every case the stock KiCad footprint the board already uses turned out to match the drawing, so the tbd
+versions are drop-ins with the same pad numbers, origin and orientation; the drawings are in the private repo under
+`reference/docs/datasheets/`.
+
+- **Adafruit PAM8302 (2130)**: `Adafruit_PAM8302_Mono_Amplifier` is built from the Adafruit EagleCAD board itself (see
+  its own section above), so the header order (GND VIN SD A- A+ from the bottom), the 3.5 mm terminal position and the
+  2.2 mm holes are exact. The SD pull-up is R3, 10 k from SD to VIN on the board, so SD floats high and the pin only
+  needs driving to shut the amplifier down.
+- **Adam Tech BHR-12-VUA / BHR-20-VUA**: drawing BHR-XX-VUA gives shroud length A = 2.54 x N/2 + 7.60 mm (22.84 for
+  2x06, 33.02 for 2x10), 8.80 mm wide, 9.10 mm tall, 4.50 mm key notch centred on the odd-pin wall, 0.64 mm square pins
+  3.30 mm below the board, Ø1.02 holes. KiCad's `Connector_IDC:IDC-Header_2xNN_P2.54mm_Vertical` (drawn to 3M) is
+  33.06 x 8.90 for 2x10 with its notch on the same wall, so it fits the Adam Tech part. The Adam Tech STEP (BHR-24-VUA)
+  is in the private repo; the tbd models are generated.
+- **Neutrik NMJ6HCD2**: drawing ST-NMJ6HCD2: T, R, S on 6.35 mm with S 4.0 mm from the flange face (R 10.35, T 16.7),
+  TN RN SN 16.23 mm across, Ø1.4 holes, body 20.61 x 18.2 x 15.67 mm, axis 9.1 mm up, Ø11.4 panel hole. KiCad's
+  `Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal` has exactly these pads and outline (T at the origin, bushing toward +x), so
+  its T/R/S lettering is confirmed; the N pads are the normally-closed switch contacts and can stay open with the plain
+  `AudioJack3` symbol.
+- **Same Sky PJ-102AH**: the Same Sky drawing (rev 1.05) puts terminal 1, the centre pin, 0.7 mm from the rear face,
+  terminal 2 (sleeve) 6.0 mm in front of it on the axis and terminal 3 (switch, closed to the sleeve with no plug)
+  4.7 mm beside their midpoint; 1.6 mm holes, body 9.0 x 14.4 x 11.0 mm with the Ø6.5 opening 6.5 mm up. KiCad's
+  `BarrelJack_CUI_PJ-102AH_Horizontal` (which cites an Adafruit sheet) has pad 1 at the origin 0.7 mm from the rear
+  edge, pad 2 at +6.0 and pad 3 at (4.7, 3.0): the same part, so **pad 1 is the centre pin** and the plug enters from
+  +y. Stock `Connector:Barrel_Jack` numbers 1 = centre, 2 = sleeve as well.
+- **WIMA MKS2 1.0 µF 63 V (MKS2C041001F00KO)**: WIMA MKS 2 datasheet table, 63 VDC column: 1.0 µF is W 5.0 x H 10.0 x
+  L 7.2 mm on PCM 5, Ø0.5 pins. KiCad's `Capacitor_THT:C_Rect_L7.2mm_W5.0mm_P5.00mm` is the right footprint (its
+  model is a generic height); the tbd footprint adds the 10 mm body in the model and 0.8 mm drills.
+
 ## Same Sky CMS-160925-078S-67 micro speaker
 
 - 16 x 9 x 2.5 mm rectangular micro speaker, 8 ohm, 0.7 W, IPX7 face, PEEK cone, spring-contact termination (the
@@ -320,6 +356,22 @@ Redistributable vendored sources live in `lib/vendor/` (Teensy: MIT; Espressif: 
 - From the Adafruit EagleCAD board (`lib/vendor/adafruit/BSS138-4ch-Level-Shifter/`): 15.24 x 20.45 mm, headers at
   x = +/-5.08 with pins at y = -6.35 ... +6.35 (the header row centre is 10.16 mm above the bottom edge, 10.29 below
   the top). Left LV A1 A2 A3 A4 GND (1-6), right HV B1 B2 B3 B4 GND (7-12).
+
+## Adafruit PAM8302 2.5 W class-D mono amplifier breakout (2130)
+
+- Diodes PAM8302A filterless class-D mono amplifier, 2.0-5.5 V supply, 2.5 W into 4 ohm at 5 V (10 % THD), gain
+  fixed at 24 dB in the chip with a 10 k volume trimmer ahead of it on the board. A+/A- go in through 1 uF so the input
+  is fully differential; tie A- to GND for a single-ended source. SD is the shutdown input with a 10 k pull-up to VIN
+  (pull low to shut down). The output is bridge-tied 250 kHz PWM straight to the speaker terminals: 4-8 ohm speaker
+  only, never ground either output and never feed it to another amplifier or line input.
+- From the Adafruit EagleCAD board (`lib/vendor/adafruit/PAM8302-Mono-Amplifier/`, CC-BY-SA 3.0): 24.13 x 15.24 mm,
+  R2.54 corners. 1x5 header at x = -9.017 with pins at y = +5.08 ... -5.08, 1.0 mm drills: GND (pin 1, square,
+  bottom), VIN, SD, A-, A+ (pin 5, top). 3.5 mm 2-pole screw terminal flush with the right edge, body 7.0 x 7.0 mm,
+  pads 6 = "+" at (8.382, -1.673) and 7 = "-" at (8.382, +1.827), wires entering from the board edge. Plated 2.2 mm
+  mounting holes at (9.525, +/-5.334). Trimmer top-left, PAM8302A MSOP-8 just below centre.
+- 3D model built by `tools/build_models.py` (blue board on a 1x5 header, blue terminal block, trimmer, MSOP-8,
+  passives) and checked against Adafruit's product photo. The PAM8302A datasheet and the Eagle schematic are in the
+  private repo under `reference/docs/`.
 
 ## Kycon STX-3120-3B 3.5 mm stereo jack (Adafruit 1699)
 

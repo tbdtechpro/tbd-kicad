@@ -728,6 +728,154 @@ write_fp('Adafruit_BSS138_Level_Shifter', footprint(
     'From the Adafruit EagleCAD board file (CC-BY-SA).',
     'adafruit bss138 level shifter', 'through_hole', items, -11.8, 11.5))
 
+# --- Adafruit PAM8302 2.5 W class-D mono amplifier breakout (product 2130) ----
+# From Adafruit's EagleCAD board (CC-BY-SA): 24.13 x 15.24 mm, R2.54 corners. 1x5 header 3.048 mm in from the left edge,
+# pins 2.54 mm apart with pin 1 (GND, square) 2.54 mm above the bottom edge; 3.5 mm 2-pole screw terminal flush with the
+# right edge (pads at x = 20.447, y = 5.793 / 9.293 in Eagle, wires enter from the board edge); plated 2.2 mm holes at
+# (21.59, 2.286) and (21.59, 12.954); Bourns 3 mm trimmer (volume) top-left, PAM8302A MSOP-8 centre.
+# Pin numbers: 1-5 = header bottom to top (GND Vin SD A- A+), 6 = terminal "+", 7 = terminal "-" (bridge-tied speaker).
+pam_left = [('5', 'A+', 'input'), ('4', 'A-', 'input'), None, ('3', 'SD', 'input'), None,
+            ('2', 'VIN', 'power_in'), ('1', 'GND', 'power_in')]
+pam_right = [None, None, ('6', 'OUT+', 'output'), None, ('7', 'OUT-', 'output')]
+symbols.append(box_symbol(
+    'Adafruit_PAM8302_Mono_Amplifier', 'U', pam_left, pam_right,
+    f'{LIBNAME}:Adafruit_PAM8302_Mono_Amplifier', 'https://learn.adafruit.com/adafruit-pam8302-mono-2-5w-class-d-audio-amplifier',
+    'Adafruit PAM8302A 2.5 W class-D mono amplifier breakout (2130): VIN 2.0-5.5 V, differential A+/A- in through 1 uF '
+    '(tie A- to GND for single-ended), 24 dB gain max with onboard volume trimmer, SD shutdown pulled up on board (low = '
+    'off), bridge-tied 250 kHz PWM output for a 4-8 ohm speaker only (never ground OUT-, not for line or headphone use). '
+    '24.1 x 15.2 mm, 1x5 header, 3.5 mm screw terminal.', 'pam8302 class d amplifier speaker audio adafruit',
+    'Adafruit_PAM8302*'))
+items = []
+for i in range(5):
+    items.append(pad_tht(i + 1, -9.017, 5.08 - 2.54 * i, 1.75, 1.0, 'rect' if i == 0 else 'circle'))
+items.append(pad_tht(6, 8.382, -1.673, 2.2, 1.0, 'circle'))                       # screw terminal "+"
+items.append(pad_tht(7, 8.382, 1.827, 2.2, 1.0, 'circle'))                        # screw terminal "-"
+for y in (-5.334, 5.334):
+    items.append(pad_tht('', 9.525, y, 3.0, 2.2, 'circle'))                       # plated mounting holes
+for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+    items.append(fp_rect(-12.065, -7.62, 12.065, 7.62, layer, w))
+    items.append(fp_rect(4.98, -3.47, 11.98, 3.53, layer, w))                     # 3.5 mm terminal block body
+items.append(fp_rect(-5.995, -6.63, -2.895, -3.53, 'F.Fab', 0.1))                 # volume trimmer
+items.append(fp_circle(-4.445, -5.08, 1.0, 'F.Fab', 0.1))
+items.append(fp_rect(-2.77, 1.04, 0.23, 4.04, 'F.Fab', 0.1))                      # PAM8302A MSOP-8
+items.append(fp_rect(-12.3, -7.9, 12.3, 7.9, 'F.CrtYd', 0.05))
+items.append(fp_text('1=GND VIN SD A- A+=5', -7.0, 0, 'F.Fab', 0.6, 0.1, 90))
+items.append(fp_text('6=+ 7=-', 5.9, -4.7, 'F.Fab', 0.6, 0.1))
+items.append(fp_text('${REFERENCE}', 1.5, -4.0, 'F.Fab', 0.8, 0.12))
+items.append(model(MODEL + 'Adafruit_PAM8302_Mono_Amplifier.wrl'))                 # built by tools/build_models.py
+write_fp('Adafruit_PAM8302_Mono_Amplifier', footprint(
+    'Adafruit_PAM8302_Mono_Amplifier',
+    'Adafruit PAM8302 2.5 W class-D mono amplifier breakout (2130): 24.13 x 15.24 mm, 1x5 2.54 mm header at x = -9.017 '
+    '(pin 1 = GND, square, at the bottom; VIN SD A- A+ above it), 1.0 mm drills; 3.5 mm 2-pole screw terminal flush '
+    'with the right edge, pads 6 (+) and 7 (-) at x = 8.382, y = -1.673 / +1.827; plated 2.2 mm mounting holes at '
+    '(9.525, +/-5.334). From the Adafruit EagleCAD board file (CC-BY-SA).',
+    'adafruit pam8302 class d amplifier speaker', 'through_hole', items, -9.5, 9.5))
+
+# --- Adam Tech BHR-xx-VUA shrouded box headers (BHR-12-VUA = 2x06, BHR-20-VUA = 2x10) -----
+# From the Adam Tech BHR-XX-VUA drawing (11/16/04): shroud length A = 2.54 * N/2 + 7.60, cavity B = 2.54 * N/2 + 5.08,
+# shroud 8.80 wide and 9.10 tall, 0.64 mm square pins 3.30 mm below the board, Ø1.02 holes, 4.50 mm key notch centred on
+# the odd-pin side. Same pin field as KiCad's Connector_IDC:IDC-Header_2xNN_P2.54mm_Vertical (pin 1 at the origin, odd pins
+# at x = 0, even at x = 2.54, rows along +y), whose 3M-based outline is within 0.1 mm of this; symbol Conn_02xNN_Odd_Even.
+def bhr_header(n):
+    rows = n // 2
+    A = 2.54 * rows + 7.60; B = 2.54 * rows + 5.08
+    yc = 2.54 * (rows - 1) / 2
+    x0, x1 = 1.27 - 4.40, 1.27 + 4.40
+    y0, y1 = yc - A / 2, yc + A / 2
+    items = []
+    for i in range(rows):
+        items.append(pad_tht(2 * i + 1, 0, 2.54 * i, 1.7, 1.0, 'rect' if i == 0 else 'circle'))
+        items.append(pad_tht(2 * i + 2, 2.54, 2.54 * i, 1.7, 1.0, 'circle'))
+    for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+        items.append(fp_rect(x0, y0, x1, y1, layer, w))
+        items.append(fp_rect(x0, yc - 2.25, x0 + 1.2, yc + 2.25, layer, w))             # key notch, odd-pin side
+    items.append(fp_rect(x0 + 1.2, y0 + 1.26, x1 - 1.2, y1 - 1.26, 'F.Fab', 0.1))       # cavity B x 6.4
+    items.append(fp_line(x0, y0 + 1.0, x0 + 1.0, y0, 'F.Fab', 0.1))                     # pin 1 corner
+    items.append(fp_line(x0 - 0.3, y0 - 0.3, x0 - 0.3, y0 + 1.3, 'F.SilkS', 0.12))     # pin 1 mark
+    items.append(fp_line(x0 - 0.3, y0 - 0.3, x0 + 1.3, y0 - 0.3, 'F.SilkS', 0.12))
+    items.append(fp_rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 1.27, yc, 'F.Fab', 0.8, 0.12, 90))
+    items.append(model(MODEL + 'IDC-Header_2x%02d_AdamTech_BHR-VUA.wrl' % rows))        # built by tools/build_models.py
+    write_fp('IDC-Header_2x%02d_P2.54mm_Vertical_AdamTech_BHR-%d-VUA' % (rows, n), footprint(
+        'IDC-Header_2x%02d_P2.54mm_Vertical_AdamTech_BHR-%d-VUA' % (rows, n),
+        'Adam Tech BHR-%d-VUA 2x%02d shrouded box header, vertical, 2.54 mm pitch: shroud %.2f x 8.80 mm, 9.10 mm tall, '
+        'key notch on the odd-pin side, 1.0 mm drills, pin 1 square at the origin. Same pin field as '
+        'Connector_IDC:IDC-Header_2x%02d_P2.54mm_Vertical. From the Adam Tech BHR-XX-VUA drawing.' % (n, rows, A, rows),
+        'adam tech bhr box header idc shrouded 2x%02d' % rows, 'through_hole', items, y0 - 1.5, y1 + 1.5))
+for n in (12, 20):
+    bhr_header(n)
+
+# --- Neutrik NMJ6HCD2 1/4" switched stereo jack, horizontal PCB mount ---------
+# From Neutrik drawing ST-NMJ6HCD2 (04.02.03): T R S pads 6.35 mm apart with S 4.0 mm from the flange face (R 10.35,
+# T 16.7), the TN RN SN switch row 16.23 mm across, Ø1.4 holes; body 20.61 long x 18.2 wide x 15.67 tall with the axis
+# 9.1 mm above the board, 3 mm flange then a 5.79 mm bushing (Ø11.4 panel hole, A/F 11 nut), 8.7 mm wide rear housing.
+# Same pad letters and placement as KiCad's Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal (T at the origin,
+# bushing toward +x), which this check confirms; symbol Connector_Audio:AudioJack3_Switch (or AudioJack3 leaving the N pads open).
+items = []
+for x, n in ((0, 'T'), (6.35, 'R'), (12.7, 'S')):
+    items.append(pad_tht(n, x, 0, 3.0, 1.4))
+    items.append(pad_tht(n + 'N', x, 16.23, 3.0, 1.4))
+    items.append(fp_text(n, x, -2.0, 'F.Fab', 0.7, 0.1))
+    items.append(fp_text(n + 'N', x, 18.2, 'F.Fab', 0.7, 0.1))
+for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+    items.append(fp_rect(-3.91, -0.985, 16.7, 17.215, layer, w))                         # body 20.61 x 18.2
+    items.append(fp_rect(-6.83, 3.765, -3.91, 12.465, layer, w))                         # rear housing
+    items.append(fp_rect(16.7, 2.415, 19.7, 13.815, layer, w))                           # flange, panel face at x = 19.7
+items.append(fp_rect(19.7, 2.615, 25.49, 13.615, 'F.Fab', 0.1))                          # bushing through the panel
+items.append(fp_rect(-7.33, -2.0, 20.2, 18.23, 'F.CrtYd', 0.05))
+items.append(fp_text('${REFERENCE}', 6.35, 8.115, 'F.Fab', 1.0, 0.15))
+items.append(model(MODEL + 'Jack_6.35mm_Neutrik_NMJ6HCD2.wrl'))                          # built by tools/build_models.py
+write_fp('Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal', footprint(
+    'Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal',
+    'Neutrik NMJ6HCD2 6.35 mm switched stereo jack, horizontal, chrome ferrule: pads T R S at x = 0 / 6.35 / 12.7 '
+    '(S nearest the panel, 4.0 mm from the flange face at x = 19.7), switch contacts TN RN SN 16.23 mm across, 1.4 mm '
+    'drills; body 20.61 x 18.2 mm, axis 9.1 mm above the board, bushing 5.79 mm past the flange. Same placement as '
+    'Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal. From Neutrik drawing ST-NMJ6HCD2.',
+    'neutrik nmj6hcd2 6.35mm 1/4 jack trs switched', 'through_hole', items, -3.5, 19.8))
+
+# --- Same Sky (CUI) PJ-102AH 2.0 mm DC barrel jack, right angle -------------------
+# From the Same Sky PJ-102AH drawing (rev 1.05, 09/12/2024): body 9.0 wide x 14.4 long x 11.0 tall, Ø6.5 opening with
+# the Ø2.0 centre pin 6.5 mm above the board; terminal 1 (centre pin) 0.7 mm from the rear face, 2 (sleeve) 6.0 mm in
+# front of it, 3 (switch, closed to 2 with no plug) 4.7 mm beside their midpoint; Ø1.0 pins 3.5 mm long, 1.6 mm holes.
+# Same pad numbers and placement as KiCad's Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal (pad 1 at the origin,
+# plug enters from +y), which this check confirms; symbol Connector:Barrel_Jack_Switch (1 centre, 2 sleeve, 3 switch).
+items = [pad_tht(1, 0, 0, 2.6, 1.6, 'rect'), pad_tht(2, 0, 6.0, 2.6, 1.6), pad_tht(3, 4.7, 3.0, 2.6, 1.6)]
+items.append(fp_rect(-4.5, -0.7, 4.5, 13.7, 'F.Fab', 0.1))
+items.append(fp_line(-4.5, -0.7, -4.5, 13.7, 'F.SilkS'))
+items.append(fp_line(-4.5, 13.7, 4.5, 13.7, 'F.SilkS'))
+items.append(fp_line(-4.5, -0.7, -1.8, -0.7, 'F.SilkS'))
+items.append(fp_line(1.8, -0.7, 4.5, -0.7, 'F.SilkS'))
+items.append(fp_line(4.5, -0.7, 4.5, 1.2, 'F.SilkS'))
+items.append(fp_line(4.5, 4.8, 4.5, 13.7, 'F.SilkS'))
+items.append(fp_line(-4.5, 10.2, 4.5, 10.2, 'F.Fab', 0.1))                                # 3.5 mm top step at the opening
+items.append(fp_rect(-5.0, -1.8, 6.5, 14.2, 'F.CrtYd', 0.05))
+items.append(fp_text('1 centre 2 sleeve 3 switch', 0, 9.0, 'F.Fab', 0.45, 0.08))
+items.append(fp_text('${REFERENCE}', -1.8, 6.5, 'F.Fab', 0.8, 0.12, 90))
+items.append(model(MODEL + 'BarrelJack_SameSky_PJ-102AH.wrl'))                          # built by tools/build_models.py
+write_fp('BarrelJack_SameSky_PJ-102AH_Horizontal', footprint(
+    'BarrelJack_SameSky_PJ-102AH_Horizontal',
+    'Same Sky (CUI) PJ-102AH 2.0 mm centre pin DC barrel jack, right angle, 5 A: pad 1 = centre pin (square, 0.7 mm from '
+    'the rear face), pad 2 = sleeve 6.0 mm toward the opening, pad 3 = switch (closed to the sleeve with no plug) 4.7 mm '
+    'to the side; 1.6 mm drills; body 9.0 x 14.4 mm, 11.0 mm tall, plug enters from +y. Same placement as '
+    'Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal. From the Same Sky drawing.',
+    'same sky cui pj-102ah dc barrel jack power', 'through_hole', items, -2.8, 15.2))
+
+# --- WIMA MKS2 1.0 uF 63 V (MKS2C041001F00KO) PET film capacitor, PCM 5 ----------
+# From the WIMA MKS 2 datasheet (03.26): the 1.0 uF / 63 VDC size is 7.2 long x 5.0 wide x 10.0 high, 5.0 mm pin
+# spacing, Ø0.5 pins. Same pad placement as KiCad's Capacitor_THT:C_Rect_L7.2mm_W5.0mm_P5.00mm (pin 1 at the origin)
+# but with the real height in the model; symbol Device:C.
+items = [pad_tht(1, 0, 0, 1.6, 0.8, 'rect'), pad_tht(2, 5.0, 0, 1.6, 0.8)]
+for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+    items.append(fp_rect(-1.1, -2.5, 6.1, 2.5, layer, w))
+items.append(fp_rect(-1.35, -2.75, 6.35, 2.75, 'F.CrtYd', 0.05))
+items.append(fp_text('${REFERENCE}', 2.5, 0, 'F.Fab', 0.7, 0.1))
+items.append(model(MODEL + 'C_Rect_L7.2mm_W5.0mm_H10.0mm_WIMA_MKS2.wrl'))                # built by tools/build_models.py
+write_fp('C_Rect_L7.2mm_W5.0mm_H10.0mm_P5.00mm_WIMA_MKS2', footprint(
+    'C_Rect_L7.2mm_W5.0mm_H10.0mm_P5.00mm_WIMA_MKS2',
+    'WIMA MKS2 PET film capacitor, 7.2 x 5.0 mm body 10.0 mm high (the 1.0 uF 63 V MKS2C041001F00 size), 5.0 mm pitch, '
+    '0.8 mm drills for the 0.5 mm pins. Same pads as Capacitor_THT:C_Rect_L7.2mm_W5.0mm_P5.00mm. From the WIMA MKS 2 '
+    'datasheet.', 'wima mks2 film capacitor pet 5mm', 'through_hole', items, -3.5, 3.5))
+
 # --- Kycon STX-3120-3B 3.5 mm stereo jack (Adafruit 1699 "breadboard-friendly") -----
 # Kycon STX-3120 drawing: body 12.0 wide x 10.0 tall, 14.1 deep including a 3.5 mm bezel (dia 6.8, hole 3.6 at 6.5
 # above the PCB); pins 1.0 x 0.5 mm: pin 1 (sleeve) centred, 3.0 mm behind the bezel; pins 2 (tip) and 5 (ring)

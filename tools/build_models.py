@@ -418,6 +418,107 @@ def adafruit_bss138():
     return g
 
 
+def adafruit_pam8302():
+    """Adafruit PAM8302 amp (2130): blue 24.13 x 15.24 mm board, 1x5 header on the left, 3.5 mm screw terminal on the right."""
+    g = []
+    z = 2.54; t = 1.6; top = z + t
+    hdr = [(-9.017, 5.08 - 2.54 * i) for i in range(5)]                                           # 1-5: GND VIN SD A- A+
+    term = [(8.382, -1.673), (8.382, 1.827)]                                                      # 6 = "+" (top), 7 = "-"
+    holes = [(9.525, -5.334), (9.525, 5.334)]
+    pcb = drill(drill(drill(pcb_slab(24.13, 15.24, z, t, radius=2.5), hdr, 0.5), term, 0.5), holes, 1.1)
+    g.append((pcb, BLUE))
+    header_pins(g, hdr, z)
+    pads(g, hdr, z, t, square=(0,))
+    pads(g, term, z, t, 1.1, 0.5)
+    pads(g, holes, z, t, 1.5, 1.1)
+    pin_labels(g, ('Gnd', 'Vin', 'SD', 'A-', 'A+'), hdr, top, 0.6, 90, (-1.85, 0))
+    body = box(4.98, 11.98, -3.53, 3.47, top, top + 8.5)                                          # 3.5 mm 2-pole terminal
+    for x, y in term:
+        y = -y
+        body = body.cut(cyl(1.5, 3.0, (x, y, top + 6.5)))                                         # screw wells
+        body = body.cut(box(9.0, 12.1, y - 1.4, y + 1.4, top + 2.0, top + 5.5))                   # wire entries (+X face)
+    g.append((body, (0.15, 0.35, 0.75)))
+    for x, y in term:
+        y = -y
+        g.append((cyl(1.3, 0.8, (x, y, top + 6.5)).cut(box(x - 1.4, x + 1.4, y - 0.2, y + 0.2, top + 7.0, top + 7.4)), SILVER))
+        g.append((cyl(0.45, top + 3.0, (x, y, -3.0)), SILVER))                                     # pins through the board
+    g.append((box(-6.0, -2.9, 3.53, 6.63, top, top + 1.2), DARK))                                 # 3 mm volume trimmer
+    g.append((cyl(1.1, 0.6, (-4.445, 5.08, top + 1.2)).cut(box(-5.6, -3.3, 4.95, 5.21, top + 1.5, top + 1.9)), GREY))
+    leaded(g, -1.27, -2.54, top, 3.0, 3.0, 0.85, 4, 0.65, 90)                                     # PAM8302A MSOP-8
+    for x, y, rot in ((-0.127, 5.08, 0), (-5.207, 2.032, 0), (-3.937, -3.81, 90), (2.413, -5.08, 0), (2.54, 0.889, 0)):
+        passive(g, x, y, top, 2.0, 1.25, 0.7, TAN, rot)                                           # 1 uF / 10 uF / 220 pF
+    for x, y, rot in ((-4.318, 0.0, 0), (-0.889, 2.413, 90), (-5.715, -3.048, 90)):
+        passive(g, x, y, top, 2.0, 1.25, 0.6, DARK, rot)                                          # 100 R, 100 R, 10 k
+    for x, y in ((2.54, -1.143), (2.54, -3.302)):
+        passive(g, x, y, top, 2.0, 1.25, 0.8, GREY)                                               # output ferrites
+    g.append((ring(3.4, 4.3, top, top + 0.04, 1.4, 0.9), WHITE))                                  # Adafruit flower stand-in
+    silk(g, 'PAM8302A', 2.4, 6.7, top, 1.0, 0, WHITE)
+    silk(g, '2.5W ClassD Amp', 0.0, -6.55, top, 1.0, 0, WHITE)
+    silk(g, '+', 6.7, 4.5, top, 1.2, 0, WHITE); silk(g, '-', 6.6, -4.7, top, 1.2, 0, WHITE)
+    silk(g, 'Vol', -1.9, 1.3, top, 0.6, 90, WHITE)
+    return g
+
+
+def hex_prism(af, t, x, y, z):
+    """Hex nut stand-in with its axis along X: across-flats af, thickness t, starting at x."""
+    R = af / math.sqrt(3)
+    pts = [Vector(x, y + R * math.cos(math.radians(60 * i)), z + R * math.sin(math.radians(60 * i))) for i in range(6)]
+    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vector(t, 0, 0))
+
+
+def bhr_header(n):
+    """Adam Tech BHR-n-VUA shrouded box header: A = 2.54 * n/2 + 7.60 long, 8.80 wide, 9.10 tall, key notch on the odd side."""
+    rows = n // 2
+    A = 2.54 * rows + 7.60; B = 2.54 * rows + 5.08
+    yc = -2.54 * (rows - 1) / 2
+    g = []
+    body = box(1.27 - 4.40, 1.27 + 4.40, yc - A / 2, yc + A / 2, 0, 9.10)
+    body = body.cut(box(1.27 - 3.2, 1.27 + 3.2, yc - B / 2, yc + B / 2, 1.2, 9.2))                 # cavity
+    body = body.cut(box(1.27 - 4.5, 1.27 - 3.0, yc - 2.25, yc + 2.25, 2.0, 9.2))                   # key notch (odd side)
+    g.append((body, BLACK))
+    for i in range(rows):
+        for x in (0.0, 2.54):
+            g.append((box(x - 0.32, x + 0.32, -2.54 * i - 0.32, -2.54 * i + 0.32, -3.30, 7.3), GOLD))
+    return g
+
+
+def nmj6hcd2():
+    """Neutrik NMJ6HCD2: 20.61 x 18.2 x 15.67 mm black body, axis 9.1 above the board, flange and bushing toward +X."""
+    g = []
+    g.append((box(-3.91, 16.7, -17.215, 0.985, 0, 15.67), BLACK))
+    g.append((box(-6.83, -3.91, -12.465, -3.765, 1.5, 14.0), BLACK))                               # rear housing
+    g.append((box(16.7, 19.7, -13.815, -2.415, 1.0, 15.67), BLACK))                                # flange
+    bush = cyl(5.5, 5.79, (19.7, -8.115, 9.1), (1, 0, 0)).cut(cyl(3.3, 7.0, (19.6, -8.115, 9.1), (1, 0, 0)))
+    g.append((bush, SILVER))
+    g.append((cyl(6.2, 1.2, (19.7, -8.115, 9.1), (1, 0, 0)).cut(cyl(5.6, 1.4, (19.6, -8.115, 9.1), (1, 0, 0))), SILVER))  # washer
+    g.append((hex_prism(11.0, 2.4, 20.9, -8.115, 9.1).cut(cyl(5.6, 2.6, (20.8, -8.115, 9.1), (1, 0, 0))), SILVER))         # nut
+    for x in (0.0, 6.35, 12.7):
+        for y in (0.0, -16.23):
+            g.append((cyl(0.6, 4.2, (x, y, -4.0)), SILVER))
+    return g
+
+
+def pj102ah():
+    """Same Sky PJ-102AH: 9.0 x 14.4 x 11.0 mm black housing, plug opening on the -Y face (fp +y), Ø2.0 centre pin."""
+    g = []
+    body = box(-4.5, 4.5, -13.7, 0.7, 0, 11.0)
+    body = body.cut(cyl(3.25, 9.5, (0, -13.8, 6.5), (0, 1, 0)))                                    # Ø6.5 plug opening
+    body = body.cut(box(-4.6, 4.6, -13.8, -10.2, 9.5, 11.1))                                       # top-front step
+    g.append((body, BLACK))
+    g.append((cyl(1.0, 9.3, (0, -13.4, 6.5), (0, 1, 0)), SILVER))                                   # centre pin
+    for x, y in ((0.0, 0.0), (0.0, -6.0), (4.7, -3.0)):
+        g.append((cyl(0.5, 3.6, (x, y, -3.5)), SILVER))
+    return g
+
+
+def wima_mks2_1u():
+    """WIMA MKS2 1.0 uF 63 V: red 7.2 x 5.0 x 10.0 mm box on 5.0 mm pitch, Ø0.5 pins."""
+    g = [(box(-1.1, 6.1, -2.5, 2.5, 0.0, 10.0), (0.78, 0.12, 0.12))]
+    for x in (0.0, 5.0):
+        g.append((cyl(0.25, 4.0, (x, 0, -3.5)), SILVER))
+    return g
+
+
 def stx3120():
     """Kycon STX-3120-3B jack in the footprint frame: pin 1 at the origin, opening toward footprint -Y (3D +Y)."""
     g = []
@@ -864,7 +965,11 @@ def slide_switch_p2():
 for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28in_7pin', gc9a01, True),
                             ('Teensy_4.1_Assembly', teensy, False),
                             ('Adafruit_PCM510x_I2S_DAC', adafruit_pcm510x, True), ('Adafruit_TXB0104_Breakout', adafruit_txb0104, True),
-                            ('Adafruit_BSS138_Level_Shifter', adafruit_bss138, True), ('STX-3120-3B', stx3120, True),
+                            ('Adafruit_BSS138_Level_Shifter', adafruit_bss138, True), ('Adafruit_PAM8302_Mono_Amplifier', adafruit_pam8302, True),
+                            ('IDC-Header_2x06_AdamTech_BHR-VUA', lambda: bhr_header(12), True), ('IDC-Header_2x10_AdamTech_BHR-VUA', lambda: bhr_header(20), True),
+                            ('Jack_6.35mm_Neutrik_NMJ6HCD2', nmj6hcd2, True), ('BarrelJack_SameSky_PJ-102AH', pj102ah, True),
+                            ('C_Rect_L7.2mm_W5.0mm_H10.0mm_WIMA_MKS2', wima_mks2_1u, True),
+                            ('STX-3120-3B', stx3120, True),
                             ('Beetle_RP2350_DFR1188', beetle_rp2350, True), ('RP2040-Zero', rp2040_zero, True),
                             ('TFT_2.8in_ILI9341_SPI_MSP2806', tft_28, True), ('OLED_1.5in_SH1107_I2C', oled_15, True), ('OLED_2.42in_SSD1309_I2C', oled_242, True), ('ESP32-S3-DevKitC-1', esp32_s3_devkitc, True),
                             ('TRRS_Jack_Breakout', trrs_breakout, True), ('WS2812_LED_Module', ws2812_module, True),
