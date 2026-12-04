@@ -484,7 +484,11 @@ reads them unchanged, only re-pointing the footprint and datasheet fields.
   0.5 mm pitch, 16.0 mm lead span (manual Fig. F-1), so stock `Package_QFP:LQFP-100_14x14mm_P0.5mm` is the land
   pattern; the real body is 2.7 mm thick, not the LQFP's 1.4 mm.
 - **IC3 ST M27C512-10F1** 64K x 8 UV EPROM in FDIP28W (600 mil windowed ceramic), socketed: stock
-  `Memory_EPROM:27C512` + `Package_DIP:DIP-28_W15.24mm` (`_Socket` for the socket).
+  `Memory_EPROM:27C512` + `Package_DIP:DIP-28_W15.24mm` (`_Socket` for the socket). 3D body
+  `lib/3d/CERDIP-28_W15.24mm_Window_M27C512` (datasheet Table 14 mid values: 36.9 x 13.2 mm, 0.9 mm above the
+  seating plane, 4.25 mm thick, 7.11 mm window) in the stock `DIP-28_W15.24mm` model's frame (pin 1 at the origin,
+  seating plane at z = 0), so it replaces that model at the same offset on the socket (z = 4.0 mm). On the board the
+  window carries a paper label; that variant is built from a label spec kept with the photos, outside this repository.
 - **IC7 Mitsubishi M51953AFP** reset IC: symbol `M51953AFP` from the Renesas M51953A/B datasheet (4 GND, 5 Cd,
   6 output, 7 VCC, 1/2/3/8 NC; 4.2 V typ. threshold, delay 0.34 us per pF on Cd). Package 8P2S-A (P-SOP8-4.4x5-1.27):
   body 5.0 x 4.4 mm, lead span HE 5.9-6.5 mm, pitch 1.27, lead 0.35-0.5, foot 0.2-0.6 mm, 1.9 mm max tall: footprint

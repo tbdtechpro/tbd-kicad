@@ -74,6 +74,7 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | Toshiba TC74HC00AF quad NAND, EIAJ SOP-14 5.3 mm | stock `74xx:74HC00` | `SOP-14_5.3x10.3mm_P1.27mm` | VRML + STEP | Toshiba datasheet (exact) |
 | NEC uPC4570G2 / Mitsubishi M5218AFP dual op-amps, SOP-8 4.4 mm | stock dual op-amp with the standard pinout, e.g. `Amplifier_Operational:NJM4580` | `SOP-8_4.4x5.0mm_P1.27mm` | VRML + STEP | NEC and Mitsubishi datasheets (exact) |
 | Seiko Epson SG-531P / SG-531PH oscillator surface-mounted with formed leads | stock `Oscillator:SG-531` | `Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads` | VRML + STEP | Epson datasheet (body, lead positions exact); lead reach from a board photo |
+| ST M27C512-10F1 UV EPROM in FDIP28W, the 600 mil windowed ceramic DIP (IC3, in a socket) | stock `Memory_EPROM:27C512` | stock `Package_DIP:DIP-28_W15.24mm`, `_Socket`; body `CERDIP-28_W15.24mm_Window_M27C512` in the stock DIP-28 model's frame, to stack on the socket at its height | VRML + STEP: two-part ceramic, quartz window showing the die | ST datasheet (FDIP28W, exact); lid markings and layout from a board photo |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
@@ -87,7 +88,6 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | Würth 61304011121 / 61302011821 headers, Samtec SSW-122-01-T-S socket | stock `Connector_Generic:Conn_01xNN` | stock `PinHeader_1x40`, `PinSocket_1x20`, `PinSocket_1x22` | stock | datasheets |
 | 3M N2516-6002RB 2x8 box header | stock `Connector_Generic:Conn_02x08_Odd_Even` | stock `Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical` | stock | |
 | Panasonic EEU-FC1J470 (47 µF 63 V, 8 x 11.5, 3.5 mm) and EEU-FC1H220 (22 µF 50 V, 5 x 11, 2 mm) | stock `Device:C_Polarized` | stock `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm`, `CP_Radial_D5.0mm_P2.00mm` | stock | distributor data |
-| ST M27C512-10F1 EPROM (harmony board IC3, in a socket) | stock `Memory_EPROM:27C512` | stock `Package_DIP:DIP-28_W15.24mm`, `_Socket` | stock | ST datasheet (FDIP28W, 600 mil) |
 | Rohm DTA114E / DTC114E digital transistors, Toshiba 2SA1162 / 2SC2712 (harmony board Q2-Q9, markings read, not verified) | stock `Transistor_BJT:DTA114E`, `DTC114E`, `Device:Q_PNP_BEC` / `Q_NPN_BEC` | stock `Package_TO_SOT_SMD:SOT-23`, `SC-59` | stock | marking codes |
 | Shrouded wire-to-board headers (harmony board CN7-CN17, PH4P): about 2.5 and 2.0 mm pitch, not measured | stock `Connector_Generic:Conn_01xNN` | stock `Connector_JST:JST_XH_BnB-XH-A_1xNN_P2.50mm_Vertical`, `JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical` as candidates | stock | pitch estimated from photos |
 | **Prototyping boards** | | | | |
@@ -179,6 +179,7 @@ tools/                    the generators (Python 3, KiCad's pcbnew module for th
 ```
 python3 tools/gen_lib.py                        # symbols and footprints
 freecad.cmd tools/build_models.py               # 3D bodies (run from a path FreeCAD can read; snap builds cannot see /tmp)
+EPROM_LABEL=<label.json> freecad.cmd tools/build_models.py   # only the windowed EPROM with a paper label over the window
 python3 tools/gen_logos.py artwork/logos.json   # logo footprints (needs potrace)
 python3 tools/gen_teensy_panel.py               # projects/teensy-panel
 python3 tools/gen_parts_preview.py              # projects/parts-preview
