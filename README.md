@@ -2,8 +2,8 @@
 
 KiCad 9 symbols, footprints and 3D models for hobby-electronics modules that are awkward to find ready-made:
 development boards, display modules, audio DACs, level-shifter breakouts, an encoder module, optocouplers, solderable
-breadboard and proto boards, a 3.5 mm jack, a MIDI shield, and the ICs of a 1990s Roland audio board including two Roland
-custom chips documented best-effort. Each part is complete: a symbol with sensible pin types, a footprint
+breadboard and proto boards, a 3.5 mm jack, a MIDI shield, and the ICs of three 1990s Roland audio boards including six
+Roland/BOSS chips documented best-effort. Each part is complete: a symbol with sensible pin types, a footprint
 with the real hole pattern, a 3D body for the viewer, and a note on where every dimension came from.
 
 Everything here is generated from Python scripts, so a measurement fix rebuilds the whole library consistently. Use
@@ -59,6 +59,7 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | Same Sky CMS-160925-078S-67 micro speaker, 16 x 9 x 2.5 mm, spring contacts | stock `Device:Speaker` | `Speaker_SameSky_CMS-160925-078S` | VRML + STEP (from the vendor STEP) | Same Sky datasheet (exact) |
 | SPDT slide switch, 2.5 mm pitch with lugs (as on the MIDI shield) | stock `Switch:SW_SPDT` | `SW_Slide_SPDT_P2.5mm_Lugs` | VRML + STEP | pitch and lugs from photos |
 | Miniature 6 x 6 mm tactile pushbutton, 2 leads on 5.08 mm (ProtoSupplies 10-pack) | stock `Switch:SW_Push` | `SW_Push_6x6mm_2pin_P5.08mm` | VRML + STEP | listing dimensions |
+| JST XH / PH vertical headers with coloured housings (red, orange, green, blue, black, yellow; the SP21 harmony, DSP and 01-SE boards) | stock `Connector_Generic:Conn_01xNN` | stock `Connector_JST:JST_XH_…_Vertical`, `JST_PH_…_Vertical`; set the 3D model to `${TBD_KICAD_DIR}/lib/3d/<stock name>_<Colour>.wrl` | VRML + STEP: the stock model, housing recoloured | KiCad library (exact) |
 | **Optocouplers** | | | | |
 | Sharp PC900V OPIC photocoupler (MIDI in) | `PC900V` | stock `Package_DIP:DIP-6_W7.62mm` | stock | Sharp drawing (exact) |
 | Toshiba TLP2962 15 MBd photocoupler | `TLP2962` | stock `Package_DIP:DIP-8_W7.62mm` | stock | Toshiba drawing (exact) |
@@ -75,6 +76,22 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | NEC uPC4570G2 / Mitsubishi M5218AFP dual op-amps, SOP-8 4.4 mm | stock dual op-amp with the standard pinout, e.g. `Amplifier_Operational:NJM4580` | `SOP-8_4.4x5.0mm_P1.27mm` | VRML + STEP | NEC and Mitsubishi datasheets (exact) |
 | Seiko Epson SG-531P / SG-531PH oscillator surface-mounted with formed leads | stock `Oscillator:SG-531` | `Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads` | VRML + STEP | Epson datasheet (body, lead positions exact); lead reach from a board photo |
 | ST M27C512-10F1 UV EPROM in FDIP28W, the 600 mil windowed ceramic DIP (IC3, in a socket) | stock `Memory_EPROM:27C512` | stock `Package_DIP:DIP-28_W15.24mm`, `_Socket`; body `CERDIP-28_W15.24mm_Window_M27C512` in the stock DIP-28 model's frame, to stack on the socket at its height | VRML + STEP: two-part ceramic, quartz window showing the die | ST datasheet (FDIP28W, exact); lid markings and layout from a board photo |
+| **Sega Super Prologue 21 DSP board ICs** | | | | |
+| Roland/BOSS LSP effects DSP (Fujitsu MB87837, R15239206), 80-pin QFP, best-effort | `MB87837` (unit A signals, B power) | `QFP-80_14x20mm_P0.8mm_MB87837` | VRML + STEP, marked as on the board | pins from the Roland SC-8820 / SC-88Pro service notes; body 14 x 20 mm, 0.8 mm pitch measured on a photo, height assumed; own datasheet in `docs/datasheets/` |
+| BOSS R00671467 = Hitachi H8/336 (HD6433368L07F) in FP-80A, best-effort pack | `R00671467` (unit A signals, B power) | `QFP-80_14x14mm_P0.65mm_FP-80A_R00671467` | VRML + STEP: 2.7 mm FP-80A body, marked | Hitachi H8/338 series manual (pins and FP-80A exact); own datasheet in `docs/datasheets/` |
+| Sanyo LC7886M 18/16-bit stereo audio ADC, MFP-24 | `LC7886M` | `SOP-24_8.4x15.8mm_P1.27mm` | VRML + STEP | Sanyo datasheet EN 3510A (exact) |
+| NEC uPD6376GS 16-bit stereo audio DAC, SOP-16 300 mil | `uPD6376GS` | stock `Package_SO:SOIC-16W_5.3x10.2mm_P1.27mm` | stock | NEC datasheet (same P16GM-50-300B body as the uPD63200GS) |
+| Sharp LH64256BK-70 256K x 4 DRAM, SOJ-26/20 | `LH64256BK-70` (derived from `MN41C4256ASJ`) | `SOJ-20-26_7.62x17.15mm_P1.27mm` | VRML + STEP | Sharp datasheet (same part and package as the MN41C4256ASJ; Sharp numbers all 26 positions, mapping in the symbol description) |
+| Seiko Epson SG-531P 33.8688 MHz (768 x 44.1 kHz), formed leads | stock `Oscillator:SG-531` | `Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads`; set the 3D model to `Oscillator_SG-531P_SMD_33.8688MHz.wrl` | VRML + STEP | as the 50 MHz model, marking changed |
+| **Sega Super Prologue 21 sound module board (Roland 01-SE, SC-88 core) ICs** | | | | |
+| Roland XP tone generator (Fujitsu MBCS30109B, R15239239), 160-pin QFP, best-effort | `MBCS30109` (unit A signals, B power) | `QFP-160_28x28mm_P0.65mm_MBCS30109` | VRML + STEP, marked as on the board | pins from the Roland SC-88 service notes (11 uncertain, marked `?`); body 28 x 28 mm inferred from a photo, height assumed; own datasheet in `docs/datasheets/` |
+| Roland gate array (NEC uPD65622GF-138-3B9, R00349690), 80-pin QFP, best-effort | `uPD65622GF-138` (unit A signals, B power) | `QFP-80_14x20mm_P0.8mm_uPD65622GF-138` | VRML + STEP, marked | pins from the SC-88 service notes; NEC P80GF-80-3B9 package (exact); own datasheet in `docs/datasheets/` |
+| Hitachi H8/510 microcontroller (HD6415108F10, FP-112; 01-SE IC15, SC-88 CPU) | `HD6415108F` | `QFP-112_20x20mm_P0.65mm_Hitachi_FP-112` | VRML + STEP, marked as on the board | H8/510 hardware manual (pins and FP-112 exact); stock PQFP-112 pads end short of the lead tips, so the EIAJ land is used |
+| NEC uPD23C16000 16 Mbit mask ROM, SOP-44 600 mil (01-SE wave ROMs IC4/6/7/8, marked D23C16000JGX) | `uPD23C16000GX` | `SOP-44_13.2x27.8mm_P1.27mm` | VRML + STEP; IC8 variant `SOP-44_13.2x27.8mm_D23C16000JGX-238` | NEC uPD23C16000W / L data sheets (exact; the J version is undocumented, same pin-out assumed) |
+| 42-pin DIP socket, 600 mil, open frame (01-SE IC10, IC11, IC13) | (with the part) | stock `Package_DIP:DIP-42_W15.24mm_Socket`; set the 3D model to `DIP-42_W15.24mm_Socket_Open.wrl` | VRML + STEP | modelled on KiCad's DIP-28 socket (the stock DIP-42 "socket" model is a chip body) |
+| Toshiba TC574200D-10 4M UV EPROM, windowed CERDIP-40 600 mil (01-SE IC10, in the 42-pin socket) | none (the socket carries the schematic pins; chip pin N sits in hole N+1) | (in the socket) `CERDIP-40_W15.24mm_Window_TC574200D` as a second model at offset (0, -2.54, 4) | VRML + STEP: two-part ceramic, quartz window, lid marking | Toshiba outline drawing WDIP40-P-600B (exact); marking from a board photo |
+| EIAJ 300 mil SOP-20, 5.3 mm body (01-SE IC12, the audio D/A) | (with the part's symbol) | `SOP-20_5.3x12.6mm_P1.27mm` | VRML + STEP | pitch and 8.3 mm lead span from a board photo; body typical EIAJ, not measured |
+| 4-resistor gull-wing chip network, 8 leads at 1.27 mm, 1.9 x 6.1 mm body (01-SE RA1-RA6), maker unknown | stock `Device:R_Pack04` | `R_Array_GullWing_4x_1.9x6.1mm_P1.27mm` | VRML + STEP | ESTIMATED from a board photo |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
@@ -108,7 +125,7 @@ Requires KiCad 9.0 (the files use the 9.0 formats).
 1. Clone or download this repository somewhere permanent, for example `~/kicad/tbd-kicad`.
 2. In KiCad, open *Preferences > Configure Paths* and add a variable `TBD_KICAD_DIR` whose value is that directory.
    The footprints reference their 3D models as `${TBD_KICAD_DIR}/lib/3d/...`, so without it the models do not show.
-   The two best-effort datasheets in `docs/datasheets/` are linked from their symbols through the same variable.
+   The best-effort datasheets in `docs/datasheets/` are linked from their symbols through the same variable.
 3. *Preferences > Manage Symbol Libraries*, Global tab: add `${TBD_KICAD_DIR}/lib/tbd.kicad_sym` with nickname `tbd`.
 4. *Preferences > Manage Footprint Libraries*, Global tab: add `${TBD_KICAD_DIR}/lib/tbd.pretty` with nickname `tbd`.
 
@@ -168,7 +185,8 @@ If you find an error, open an issue with a measurement or a drawing and it gets 
 ```
 lib/tbd.kicad_sym         all symbols                   <- tools/gen_lib.py
 lib/tbd.pretty/           all footprints                <- tools/gen_lib.py, tools/gen_logos.py
-lib/3d/                   VRML + STEP bodies            <- tools/build_models.py (FreeCAD); Teensy STEP from XenGi
+lib/3d/                   VRML + STEP bodies            <- tools/build_models.py (FreeCAD); Teensy STEP from XenGi;
+                                                           JST_*_<Colour> <- tools/colour_stock_models.py (KiCad's models)
 lib/vendor/               upstream files the generator reads, with their licences
 artwork/                  logo sources and logos.json
 docs/components.md        part reference and dimension sources
@@ -180,6 +198,7 @@ tools/                    the generators (Python 3, KiCad's pcbnew module for th
 python3 tools/gen_lib.py                        # symbols and footprints
 freecad.cmd tools/build_models.py               # 3D bodies (run from a path FreeCAD can read; snap builds cannot see /tmp)
 EPROM_LABEL=<label.json> freecad.cmd tools/build_models.py   # only the windowed EPROM with a paper label over the window
+python3 tools/colour_stock_models.py           # coloured-housing copies of stock JST XH/PH models (variants listed in it)
 python3 tools/gen_logos.py artwork/logos.json   # logo footprints (needs potrace)
 python3 tools/gen_teensy_panel.py               # projects/teensy-panel
 python3 tools/gen_parts_preview.py              # projects/parts-preview

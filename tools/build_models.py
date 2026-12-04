@@ -545,15 +545,191 @@ def soj_20_26():
     return g
 
 
-def sg531_smd():
+def sg531_smd(freq='50.0000M'):
     """Epson SG-531P half-size DIP oscillator, 13.7 x 6.6 x 5.3, its four 0.51 mm leads bent outward at the base."""
     g = [(box(-6.85, 6.85, -3.3, 3.3, 0.3, 5.3), DARK), (cyl(0.9, 0.05, (-5.3, 0, 5.3)), GREY)]
     silk(g, 'SG-531P', 0.8, 0.9, 5.3, 1.1)
-    silk(g, 'E  50.0000M', 0.8, -0.9, 5.3, 1.0)
+    silk(g, 'E  ' + freq, 0.8, -0.9, 5.3, 1.0)
     for sx in (-3.81, 3.81):
         for sy in (-1, 1):
             g.append((box(sx - 0.255, sx + 0.255, min(sy * 3.55, sy * 5.8), max(sy * 3.55, sy * 5.8), 0.0, 0.51), SILVER))
             g.append((box(sx - 0.255, sx + 0.255, min(sy * 3.3, sy * 3.81), max(sy * 3.3, sy * 3.81), 0.0, 1.0), SILVER))
+    return g
+
+
+# --- 80-pin QFPs of the SP21 DSP board, with their markings (pads from the best-effort packs in lib/best-effort/) -------
+EPOXY_MARK = (0.52, 0.52, 0.51)
+
+
+def gull_lead(e, t, zs, w, th=0.15, foot=0.8):
+    """Gull-wing lead along +X centred on y = 0: leaves the body side at x = e with its underside at zs, bends down to a
+    flat foot of length foot ending at the tip x = t on the seating plane."""
+    k1, k2, d = e + 0.3, t - foot, 0.1
+    pts = [(e - 0.2, zs), (k1, zs), (k2, 0), (t, 0), (t, th), (k2 + d, th), (k1 + d, zs + th), (e - 0.2, zs + th)]
+    face = Part.Face(Part.makePolygon([Vector(x, 0, z) for x, z in pts + pts[:1]]))
+    return moved(face.extrude(Vector(0, w, 0)), 0, -w / 2, 0)
+
+
+def qfp_marked(L, W, h, n_long, n_short, pitch, span_l, span_w, lead_w, marks, ejectors=(), dot=None, logo=None,
+               standoff=0.1, zs=1.1, notch=None, extra=()):
+    """Quad flat package built as it is read: body L along X by W along Y, pins 1..n_long along the bottom edge from the
+    left (the marking upright, pin 1 lower left), n_short on the short edges (0 for a dual small-outline package); then
+    turned -90 degrees into KiCad's frame (pin 1 at the top of the left side, numbering counter-clockwise). marks:
+    (text, x_left, y_centre, w, h, font) measured upright from the body centre; ejectors: (x, y, r) round mould marks;
+    dot: (x, y, r) pin-1 index; logo: (x0, y0, x1, y1) square emblem outline before the first line; notch: radius of a
+    half-round index notch in the left end; extra: further (shape, colour) in the upright frame."""
+    top = standoff + h
+    body = rounded_box(-L / 2, L / 2, -W / 2, W / 2, standoff, top, 0.25, r_top=0.12)
+    if notch:
+        body = body.cut(cyl(notch, h + 1, (-L / 2, 0, standoff - 0.5)))
+    parts = [(body, DARK)] + list(extra)
+    for x, y, r in ejectors:
+        parts.append((cyl(r, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
+    if dot:
+        parts.append((cyl(dot[2], 0.01, (dot[0], dot[1], top)), GREY))
+    if logo:
+        x0, y0, x1, y1 = logo
+        parts.append((box(x0, x1, y0, y1, top, top + 0.04).cut(box(x0 + 0.16, x1 - 0.16, y0 + 0.16, y1 - 0.16, top - 0.1, top + 0.1)),
+                      EPOXY_MARK))
+    for text, x, y, w, hh, font in marks:
+        silk(parts, text, x, y, top, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+    for n, e, t, angle in ((n_long, W / 2, span_w / 2, -90), (n_short, L / 2, span_l / 2, 0),
+                           (n_long, W / 2, span_w / 2, 90), (n_short, L / 2, span_l / 2, 180)):
+        for i in range(n):
+            lead = moved(gull_lead(e, t, zs, lead_w), 0, (i - (n - 1) / 2) * pitch, 0)
+            parts.append((rotz(lead, angle), SILVER))
+    return [(rotz(s, -90), c) for s, c in parts]
+
+
+def mb87837():
+    """Fujitsu MB87837 (Roland/BOSS LSP R15239206): 14 x 20 mm QFP-80, 24/16 leads at 0.8 mm, 23.2 x 17.2 mm over the
+    leads (EIAJ, as KiCad's PQFP-80_14x20mm pads), 2.7 mm body assumed. Marking measured on the SP21 DSP board photo."""
+    return qfp_marked(20.0, 14.0, 2.7, 24, 16, 0.8, 23.2, 17.2, 0.35,
+                      [('BOSS', -1.6, 4.15, 9.0, 2.2, FONT_BOLD), ('R15239206', -3.95, 1.75, 8.2, 1.1, FONT),
+                       ('MB87837', -3.95, 0.0, 6.8, 1.1, FONT), ('9447 K00', -3.9, -2.05, 7.6, 1.1, FONT)],
+                      ejectors=((-6.0, 0.0, 1.0), (6.25, 0.0, 1.0)), dot=(-7.9, -5.25, 0.3), logo=(-4.0, 3.05, -1.85, 5.25))
+
+
+def fp80a_r00671467():
+    """Hitachi FP-80A (H8/336 as BOSS R00671467): 14 x 14 mm, 20 leads a side at 0.65 mm, 17.2 mm span, 0.32 mm leads,
+    2.70 mm body on 0.10 mm (H8/338 series manual, Figure E.3). Marking measured on the SP21 DSP board photo."""
+    return qfp_marked(14.0, 14.0, 2.7, 20, 20, 0.65, 17.2, 17.2, 0.32,
+                      [('BOSS', -2.75, 2.1, 8.2, 1.4, FONT_BOLD), ('R00671467', -5.0, -0.1, 7.1, 1.2, FONT),
+                       ('6433368L07F', -5.0, -1.8, 9.6, 1.15, FONT), ('5A1', -4.9, -3.7, 2.3, 1.15, FONT),
+                       ('JAPAN', 0.9, -3.65, 3.2, 0.9, FONT)],
+                      ejectors=((-4.8, 4.0, 0.8), (5.0, -5.5, 0.8)), logo=(-4.0, 1.4, -2.9, 2.8))
+
+
+def mbcs30109():
+    """Fujitsu MBCS30109B (Roland XP R15239239): 28 x 28 mm QFP-160, 40 leads a side at 0.65 mm, 31.2 mm over the leads
+    (as KiCad's PQFP-160_28x28mm pads); body 3.2 mm on 0.25 mm assumed (not measured). Marking measured on the SP21
+    01-SE board photo."""
+    return qfp_marked(28.0, 28.0, 3.2, 40, 40, 0.65, 31.2, 31.2, 0.3,
+                      [('Roland', -12.0, 3.45, 9.9, 2.1, FONT_BOLD), ('R15239239', -11.8, 1.3, 8.4, 1.2, FONT),
+                       ('MBCS30109B', -11.8, -0.55, 9.9, 1.3, FONT), ('9443 E50', -11.8, -2.3, 7.4, 1.25, FONT)],
+                      ejectors=((-9.4, 8.5, 2.0), (8.7, 9.3, 1.9), (9.0, -8.5, 1.9)), dot=(-12.1, -12.1, 0.3),
+                      standoff=0.25, zs=1.4)
+
+
+def upd65622():
+    """NEC uPD65622GF-138-3B9 (Roland gate array R00349690), NEC P80GF-80-3B9: 14 x 20 mm, 24/16 leads at 0.8 mm,
+    23.6 x 17.6 mm over the leads, 0.35 mm leads, 2.7 mm body on 0.1 mm (NEC uPD75P308 manual). Marking measured on
+    the SP21 01-SE board photo (faint; the lot lines under the part number are unreadable and left off)."""
+    return qfp_marked(20.0, 14.0, 2.7, 24, 16, 0.8, 23.6, 17.6, 0.35,
+                      [('Roland', -8.1, 4.4, 9.1, 2.0, FONT_BOLD), ('R00349690', -8.0, 2.35, 8.0, 1.1, FONT),
+                       ('D65622GF138', -5.0, -3.0, 9.0, 1.0, FONT)])
+
+
+def h8_510():
+    """Hitachi H8/510 (HD6415108F10) in FP-112: 20 x 20 mm, 28 leads a side at 0.65 mm, 23.2 mm over the leads, 0.30 mm
+    leads with a 0.8 mm foot, 2.70 mm body on 0.1 mm (H8/510 hardware manual, Figure F-1). Marking measured on the SP21
+    01-SE board photo; the Hitachi emblem is drawn as two plain rings."""
+    top = 0.1 + 2.7
+    emblem = [(ring(-4.65, 4.3, top, top + 0.04, 1.25, 1.05), EPOXY_MARK), (ring(-4.65, 4.3, top, top + 0.04, 0.55, 0.37), EPOXY_MARK)]
+    return qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3,
+                      [('H8/510', -2.6, 4.3, 8.9, 1.9, FONT), ('4F3', -2.4, 1.85, 2.9, 1.2, FONT), ('R', 3.75, 1.85, 0.75, 1.2, FONT),
+                       ('HD6415108F10', -7.75, -0.6, 15.0, 1.5, FONT), ('JAPAN', 1.9, -3.2, 4.4, 1.1, FONT)],
+                      ejectors=((-7.0, 7.0, 1.0), (7.5, -6.9, 1.0)), extra=emblem)
+
+
+def sop44_nec(marks=()):
+    """NEC 44-pin SOP, 600 mil (P44GX-50-600A-3, uPD23C16000 data sheets): body 27.83 x 13.24 mm, 2.7 mm on 0.15 mm,
+    16.04 mm over the leads, 0.42 mm leads with a 0.8 mm foot, half-round notch at the pin 1/44 end. Index and mould
+    dots and the optional marking from the SP21 01-SE board photo (IC8)."""
+    return qfp_marked(27.83, 13.24, 2.7, 22, 0, 1.27, 0, 16.04, 0.42, list(marks),
+                      ejectors=((12.7, 5.45, 0.5),), dot=(-12.2, -5.05, 0.5), standoff=0.15, zs=1.2, notch=0.75)
+
+
+def dip_socket(n, ribs=()):
+    """Open-frame DIP socket for 600 mil parts in the stock Package_DIP frame (pin 1 at the origin, pins down -Y, second
+    row at x = 15.24): two 2.54 mm rails 4.0 mm tall with a contact in each hole, low end bars and cross ribs, pins
+    3.3 mm below the board; the same outline as KiCad's DIP-28_W15.24mm_Socket model, so a chip stacks on it at z = 4.0."""
+    rows, top = n // 2, 4.0
+    y0, y1 = 1.27, -(2.54 * (rows - 1) + 1.27)
+    frame = box(-1.27, 1.27, y1, y0, 0.0, top).fuse(box(13.97, 16.51, y1, y0, 0.0, top))
+    frame = frame.fuse(box(1.27, 13.97, y0 - 1.5, y0, 0.0, 2.2)).fuse(box(1.27, 13.97, y1, y1 + 1.5, 0.0, 2.2))
+    for yr in ribs:
+        frame = frame.fuse(box(1.27, 13.97, yr - 0.6, yr + 0.6, 0.0, 1.6))
+    holes, contacts, pins = [], [], []
+    for i in range(rows):
+        for xc in (0.0, 15.24):
+            y = -2.54 * i
+            holes.append(cyl(0.7, 3.0, (xc, y, top - 2.4)))
+            contacts.append(ring(xc, y, top - 0.9, top - 0.05, 0.7, 0.3))
+            pins.append(box(xc - 0.25, xc + 0.25, y - 0.25, y + 0.25, -3.3, 0.0))
+    frame = frame.cut(Part.makeCompound(holes))
+    return [(frame, (0.13, 0.13, 0.14)), (Part.makeCompound(contacts), (0.86, 0.84, 0.76)), (Part.makeCompound(pins), SILVER)]
+
+
+def wdip40_tc574200d(label=None):
+    """Toshiba TC574200D (4M UV EPROM) in WDIP40-P-600B, from the Toshiba outline drawing (TC574200D-10 sheet, A-161):
+    ceramic body 52.07 x 14.66 mm, 4.35 mm thick on a 1.2 mm standoff (5.55 mm overall), 18.00 x 7.00 mm rounded-
+    rectangle quartz window centred on the lid, shoulders 1.3 mm wide down to the seating plane, pins 0.46 x 0.25 mm
+    reaching 3.2 mm below it, pin 1 1.91 mm from the end, half-round notch at the pin-1 end. The lid/base split and the
+    lead exit height (about 1.75 mm below the top) are scaled from the drawing. Same frame as the stock DIP-40 model
+    (pin 1 at the origin, pins 1-20 down -Y, 21-40 at x = 15.24). Factory lid marking at the notch end, reading across
+    the body, measured on the SP21 01-SE board photo (IC10).
+    label: optional paper label over the window (see paper_label)."""
+    rows = 20
+    cx, cy, hw, hl = 7.62, -2.54 * (rows - 1) / 2, 7.33, 26.035
+    z0, zs0, zs1, top = 1.2, 3.65, 3.95, 5.55
+    floor = zs0 - 0.8
+    notch = cyl(0.65, 7.0, (cx, cy + hl, -0.5))
+    window = rounded_box(cx - 3.5, cx + 3.5, cy - 9.0, cy + 9.0, zs0 - 0.1, top + 0.1, 0.6)
+    cavity = box(cx - 3.3, cx + 3.3, cy - 8.7, cy + 8.7, floor, zs0 + 0.01)
+    base = rounded_box(cx - hw, cx + hw, cy - hl, cy + hl, z0, zs0, 0.5, r_bottom=0.3).cut(notch).cut(cavity)
+    frit = rounded_box(cx - hw + 0.05, cx + hw - 0.05, cy - hl + 0.05, cy + hl - 0.05, zs0, zs1, 0.45).cut(notch).cut(window)
+    lid = rounded_box(cx - hw, cx + hw, cy - hl, cy + hl, zs1, top, 0.5, r_top=0.35).cut(notch).cut(window)
+    g = [(base, CER_BASE), (frit, FRIT), (lid, CER_LID)]
+    leads = []
+    for i in range(rows):
+        y = -2.54 * i
+        for xc, xa, xb in ((0.0, -0.125, cx - hw + 0.4), (15.24, cx + hw - 0.4, 15.365)):
+            leads.append(box(xa, xb, y - 0.65, y + 0.65, zs0 + 0.025, zs1 - 0.025))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.65, y + 0.65, 0.0, zs1 - 0.025))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.23, y + 0.23, -3.2, 0.0))
+    g.append((Part.makeCompound(leads), SILVER))
+    # through the window: plated cavity floor, the long 4M die with four cell arrays, pads along its long sides, wires
+    g.append((box(cx - 3.3, cx + 3.3, cy - 8.7, cy + 8.7, floor, floor + 0.02), GOLD))
+    dt = floor + 0.4
+    g.append((box(cx - 2.3, cx + 2.3, cy - 5.6, cy + 5.6, floor + 0.02, dt), DIE))
+    g.append((Part.makeCompound([box(xa, xb, ya, yb, dt, dt + 0.01) for xa, xb in ((cx - 2.0, cx - 0.2), (cx + 0.2, cx + 2.0))
+                                 for ya, yb in ((cy - 5.1, cy - 0.3), (cy + 0.3, cy + 5.1))]), ARRAY))
+    pads, wires = [], []
+    for sx in (-1, 1):
+        for k in range(10):
+            py = cy - 4.95 + k * 1.1
+            pads.append(box(cx + sx * 2.12 - 0.08, cx + sx * 2.12 + 0.08, py - 0.08, py + 0.08, dt, dt + 0.012))
+            wires.append(wire_between((cx + sx * 2.12, py, dt + 0.01), (cx + sx * 3.25, cy + (py - cy) * 1.25, zs0 + 0.1)))
+    g.append((Part.makeCompound(pads), ALU))
+    g.append((Part.makeCompound(wires), GOLD))
+    g.append((rounded_box(cx - 3.5, cx + 3.5, cy - 9.0, cy + 9.0, top - 0.9, top, 0.6), QUARTZ))
+    # lid marking: (text, x of the line start, y of the line centre in the model frame, outline w x h, font)
+    for text, x, y, w, h, font in (('TOSHIBA', 3.41, -2.32, 9.52, 1.75, FONT_BOLD), ('TC574200D-10', 3.17, -4.395, 9.86, 1.6, FONT_NARROW),
+                                   ('JAPAN 9502EBK', 4.13, -6.145, 8.9, 1.1, FONT_NARROW), ('VPP 12.5V', 3.17, -7.245, 5.77, 0.9, FONT_NARROW)):
+        silk(g, text, x, y, top, colour=MARK, align='l', font=font, fit=(w, h))
+    if label:
+        paper_label(g, label, top)
     return g
 
 
@@ -1122,6 +1298,19 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('SOP-8_4.4x5.0mm', lambda: so_model(8, 4.4, 5.0, 1.8, 6.2, 1.27), True),
                             ('SOP-8_3.1x5.0mm', lambda: so_model(8, 3.1, 5.0, 1.5, 4.5, 1.27), True),
                             ('SOJ-20-26_7.62x17.15mm', soj_20_26, True), ('Oscillator_SG-531P_SMD', sg531_smd, True),
+                            ('Oscillator_SG-531P_SMD_33.8688MHz', lambda: sg531_smd('33.8688M'), True),
+                            ('SOP-24_8.4x15.8mm', lambda: so_model(24, 8.4, 15.8, 2.3, 12.0, 1.27), True),
+                            ('SOP-20_5.3x12.6mm', lambda: so_model(20, 5.3, 12.6, 1.9, 8.0, 1.27), True),
+                            ('R_Array_GullWing_4x_1.9x6.1mm', lambda: so_model(8, 1.9, 6.1, 1.2, 5.0, 1.27), True),
+                            ('QFP-80_14x20mm_MB87837', mb87837, True), ('QFP-80_14x14mm_FP-80A_R00671467', fp80a_r00671467, True),
+                            ('QFP-160_28x28mm_MBCS30109', mbcs30109, True), ('QFP-80_14x20mm_uPD65622GF-138', upd65622, True),
+                            ('QFP-112_20x20mm_Hitachi_FP-112_H8-510', h8_510, True),
+                            ('DIP-42_W15.24mm_Socket_Open', lambda: dip_socket(42, ribs=(-17.78, -33.02)), True),
+                            ('CERDIP-40_W15.24mm_Window_TC574200D', wdip40_tc574200d, True),
+                            ('SOP-44_13.2x27.8mm', sop44_nec, True),
+                            ('SOP-44_13.2x27.8mm_D23C16000JGX-238', lambda: sop44_nec(
+                                [('Roland', -9.5, 2.8, 9.0, 1.75, FONT_BOLD), ('R00234434', -9.4, 0.8, 7.8, 1.1, FONT),
+                                 ('D23C16000JGX-238', -9.4, -0.9, 11.2, 1.15, FONT)]), True),
                             ('CERDIP-28_W15.24mm_Window_M27C512', fdip28w_eprom, True),
                             ('STX-3120-3B', stx3120, True),
                             ('Beetle_RP2350_DFR1188', beetle_rp2350, True), ('RP2040-Zero', rp2040_zero, True),
@@ -1140,15 +1329,16 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
         write_step(os.path.join(OUT, name + '.step'), g)
     print('built', name, len(g), 'groups')
 
-# The FDIP28W EPROM with a paper label over its window, from a label spec kept outside this repo; builds only that model:
+# A windowed EPROM with a paper label over its window, from a label spec kept outside this repo; builds only that model:
 #     EPROM_LABEL=/path/to/label.json freecad.cmd tools/build_models.py
-# The JSON holds "name" (model file name), "out" (output folder, relative to the JSON file) and "label" (see paper_label).
+# The JSON holds "name" (model file name), "out" (output folder, relative to the JSON file), "label" (see paper_label)
+# and optionally "body": "fdip28w" (ST M27C512, the default) or "wdip40_tc574200d" (Toshiba TC574200D).
 if os.environ.get('EPROM_LABEL'):
     import json
     spec_path = os.path.abspath(os.environ['EPROM_LABEL'])
     spec = json.load(open(spec_path))
     out = os.path.normpath(os.path.join(os.path.dirname(spec_path), spec['out']))
-    g = fdip28w_eprom(spec['label'])
+    g = {'fdip28w': fdip28w_eprom, 'wdip40_tc574200d': wdip40_tc574200d}[spec.get('body', 'fdip28w')](spec['label'])
     write_vrml(os.path.join(out, spec['name'] + '.wrl'), g)
     write_step(os.path.join(out, spec['name'] + '.step'), g)
     print('built', spec['name'], len(g), 'groups ->', out)

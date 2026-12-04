@@ -15,6 +15,9 @@ Vendored items keep their own terms, which are compatible with the above:
 - `lib/vendor/adafruit/` (EagleCAD board files for the PCM510x I2S DAC, TXB0104 and BSS138 level shifter breakouts,
   with Adafruit's READMEs and licence texts alongside) from Adafruit's GitHub repositories: CC-BY-SA 3.0, designed by
   Limor Fried/Ladyada for Adafruit Industries. The `Adafruit_*` footprints and 3D models were measured from them.
+- `lib/3d/JST_XH_*_<Colour>.*` and `lib/3d/JST_PH_*_<Colour>.*`: the [KiCad library](https://gitlab.com/kicad/libraries/kicad-packages3D)'s
+  JST models (CC-BY-SA 4.0 with the same exception, KiCad Library Team) with only the housing colour changed, by
+  `tools/colour_stock_models.py`.
 
 **Tools** (`tools/`) are licensed under the MIT licence:
 

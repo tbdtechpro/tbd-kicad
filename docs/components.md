@@ -558,6 +558,10 @@ reads them unchanged, only re-pointing the footprint and datasheet fields.
 - **CN7, CN8, CN12, CN15, CN16, CN17** single-row shrouded wire-to-board headers, pitch about 2.5 mm (JST XH class:
   stock `Connector_JST:JST_XH_BnB-XH-A_1xNN_P2.50mm_Vertical` candidates); **CN10, PH4P** about 2.0 mm (JST PH:
   `JST_PH_B3B/B4B-PH-K`); **CN13, CN14** pitch not measured. Pitches are photo estimates, not measurements.
+  Coloured housings (as on the board) are in `lib/3d/` as `<stock name>_<Colour>.{wrl,step}`, the stock model with the
+  housing recoloured by `tools/colour_stock_models.py`: XH B3B in red, orange, green, blue, black and yellow, B4B black and
+  yellow, B6B and B7B red, PH B4B and B6B red, and PH B8B and B9B orange (CN391 and CN420 on the 01-SE sound board,
+  2.0 mm pitch, series not confirmed). Keep the stock footprint and point its 3D model at the coloured file.
 - **26-pin header** (2 x 13, not fitted), **TEST** 2-pin header, **IC3 socket**: stock
   `Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical`, `PinHeader_1x02`, `Package_DIP:DIP-28_W15.24mm_Socket`.
 
@@ -568,3 +572,118 @@ Public best-effort datasheets: `docs/datasheets/RF5C332_best-effort-datasheet_pu
 third-party photos credited but not embedded). tbd-kicad-private lists the TechDocs locations of the private
 editions, the photo crops and the maker datasheets, and keeps the Toshiba TC7WU04F and Epson SG-531 PDFs fetched
 for this work.
+
+## Sega Super Prologue 21 DSP board, 2026-12-04
+
+The DSP board pairs with the harmony board in early Super Prologue 21 units (the later Roland 02-SE board carries the
+same effects core). It holds two identical effects channels, each a BOSS LSP (MB87837) with one 256K x 4 DRAM, an
+LC7886M A/D and a SOP-16 D/A, and one H8/336 controller. The parts came from the DSP-board research handoff of
+2026-12-04 (TechDocs). As for the harmony board, the two BOSS chips have
+our own best-effort packs (public editions in `lib/best-effort/` and `docs/datasheets/`, private editions and photo
+crops in TechDocs only); the 3D bodies of both are ours, with the package markings read on a board photo.
+
+- **MB87837, Roland/BOSS LSP (R15239206), Fujitsu MB87837PF-G-BND; IC4, IC12.** 80-pin QFP, 24 leads on each long
+  side and 16 on each short side, counter-clockwise. Pin names KNOWN from the SC-8820 IC4 drawing, which agrees pin for
+  pin with the SC-88Pro IC28 drawing; types INFERRED. VDD 7/33/47/73, VSS 2/12/17/23/29/39/42/52/63/69. Body 14 x 20 mm
+  and 0.8 mm pitch measured on the rectified board photo (0.82 mm over pins 1-24); footprint = stock
+  `PQFP-80_14x20mm_P0.8mm` pads renamed (written by `make_mb87837_ds.py`). 3D `QFP-80_14x20mm_MB87837`: 23.2 x 17.2 mm
+  over the leads as those pads assume, 2.7 mm body on 0.1 mm (height not measured; EIAJ value), printed
+  BOSS / R15239206 / MB87837 / 9447 K00 as on this board (the 02-SE parts read lot 9516 K03).
+- **R00671467, BOSS mask-ROM H8/336 (Hitachi HD6433368L07F); IC18.** Silicon and pin-out are standard H8/336: names
+  KNOWN from the H8/338 series manual (ADE-602-039B rev 3), Figure 1.4 and Table 1.2 (mode 3, single-chip). FP-80A
+  (Figure E.3): 14 x 14 mm, 20 leads a side at 0.65 mm, 17.2 +/-0.3 mm span, leads 0.32 wide with a 0.8 mm foot,
+  2.70 mm body on 0.10 mm, 3.05 mm max; KiCad's `PQFP-80_14x14mm_P0.65mm` pads (+/-8.125, 1.75 long) fit it, and that
+  stock footprint has no 3D model, so `QFP-80_14x14mm_FP-80A_R00671467` is built here, printed BOSS / R00671467 /
+  6433368L07F / 5A1 / JAPAN. Pack by `make_r00671467_ds.py`.
+- **LC7886M, Sanyo; IC3, IC11.** 18/16-bit 2-channel A/D. Pins and functions from data sheet EN 3510A pages 3-4. The
+  MFP-24 drawing (3155M24VL, page 1) gives a 15.8 x 8.4 mm body, 12.0 mm over the lead tips with 0.9 mm feet (the
+  10.2 mm figure is between the heels, not the span), 1.27 mm pitch, 0.4 mm leads, 2.2 mm body on 0.1 mm, 2.5 mm max.
+  New footprint `SOP-24_8.4x15.8mm_P1.27mm`: pads 1.9 x 0.6 centred 5.55 mm from the axis (4.6-6.5 mm, the foot at
+  5.1-6.0 mm). No stock footprint has this 8.4 mm body.
+- **uPD6376GS, NEC; IC6, IC14 (INFERRED: markings unread; the 02-SE's IC37/IC44 read D6376).** 16-bit 2-channel D/A.
+  Pins from data sheet S12799EJ6V0DS00 pages 3-4: pin 3 NC; pin 1 selects time-division (low/open, 100k pull-down) or
+  separate L/R serial inputs (high). Package P16GM-50-300B-6 (page 15) is the uPD63200GS body, so stock
+  `SOIC-16W_5.3x10.2mm_P1.27mm` again.
+- **LH64256BK-70, Sharp; IC5, IC13.** Same part as the MN41C4256ASJ (256K x 4, 70 ns, 512 cycles / 8 ms) in the same
+  SOJ026-P-0300 body. Sharp's data sheet numbers the 26 positions (1-5, 9-18, 22-26) where Panasonic numbers the 20
+  leads; the functions sit on the same leads, so `LH64256BK-70` is a derived symbol of `MN41C4256ASJ` on the 20-numbered
+  `SOJ-20-26` footprint, with the number mapping in its description.
+- **XT1, SG-531 class 33.8688 MHz (768 x 44.1 kHz); marking not visible on this board, the 02-SE's X1 reads Epson
+  SG-531PH C 33.8688 M with formed leads.** Same footprint as the harmony board's oscillators; the 3D variant
+  `Oscillator_SG-531P_SMD_33.8688MHz` differs from the 50 MHz model only in its marking. Set it as the footprint's model.
+- Others on the board already in the library or stock: M51953AFP (IC17), M5218AFP op-amps on `SOP-8_4.4x5.0mm`, the
+  16.000 MHz HC-49/U crystal (stock), JST XH/PH headers (coloured housings above). IC19 (SOT-89 class), IC23 (SOP-14)
+  and IC24 (SOP-8) are unread.
+
+## Sega Super Prologue 21 sound module board (Roland 01-SE), 2026-12-04
+
+The 01-SE is the SP21's tone generator: a Roland SC-88 Sound Canvas core (H8/510 host, the XP tone generator with four
+wave ROMs and two effect DRAMs, a gate array for bus glue). Its two Roland custom chips have our own best-effort packs,
+written by `make_01se_custom_ds.py` in the TechDocs 01-SE research tools from the Roland SC-88 service notes (public
+editions in `lib/best-effort/` and `docs/datasheets/`; private editions and photo crops in TechDocs only). The 3D bodies
+are ours, with the markings read on the ConsoleMods board photo. The board's other parts (H8/510 in FP-112, SOP-44 wave
+ROMs, the ROM sockets, the SOP-20 D/A, connectors) are still being surveyed.
+
+- **MBCS30109, Roland XP (15239239), Fujitsu MBCS30109B; IC3 (SC-88 IC15).** PCM tone generator with reverb, chorus,
+  TVA and TVF in one chip. 160-pin QFP, 40 leads a side at 0.65 mm, counter-clockwise from pin 1 at the lower left with
+  the marking upright. Pin names KNOWN from the SC-88 circuit diagram (service notes p13) except 11 UNCERTAIN: 16 and 18
+  (DS(/RD) and CA9 may be swapped) and the wave-address pins 62-65 and 82-86, whose names carry a `?` in the symbol;
+  the pinout CSV lists the alternatives. Body 28 x 28 mm INFERRED (about 26 mm on a perspective photo); footprint = stock
+  `PQFP-160_28x28mm_P0.65mm` pads renamed. 3D `QFP-160_28x28mm_MBCS30109`: 31.2 mm over the leads as those pads assume,
+  3.2 mm body on 0.25 mm (assumed, not measured), printed Roland / R15239239 / MBCS30109B / 9443 E50 with the three
+  mould marks and the pin-1 dot where the photo shows them.
+- **uPD65622GF-138, Roland gate array (00349690), NEC; IC9 (SC-88 IC27, SC-88Pro IC2).** Chip selects /CS0-7, interrupt
+  merge, LCD/LED/switch scan (unused on the 01-SE, which has no panel). Pin names KNOWN from the SC-88 diagram; types
+  INFERRED; the 01-SE part is identified from a faint marking (R00349690, D65622GF138), so INFERRED. Package NEC
+  P80GF-80-3B9 (drawing in the NEC uPD75P308 user manual): 14 x 20 mm body, 23.6 +/-0.4 x 17.6 +/-0.4 mm over the leads,
+  0.8 mm pitch, 0.35 mm leads with a 0.8 +/-0.2 mm foot, 2.7 mm body on 0.1 mm, 3.0 mm max. KiCad's
+  `PQFP-80_14x20mm_P0.8mm` pads (+/-8.125 and +/-11.125, 1.75 long) cover those feet, so the footprint is those pads
+  renamed. 3D `QFP-80_14x20mm_uPD65622GF-138` printed Roland / R00349690 / D65622GF138; the lot lines under the part
+  number are unreadable and left off. Pin 1 assumed at the lower left with the marking upright, as on the other Roland
+  chips (the photo does not show it).
+- **IC15, Hitachi H8/510 (HD6415108F10), host CPU.** Pins from the H8/510 Hardware Manual (datasheetarchive copy, no
+  document number on it), Figure 1-2 and Table 1-2; VCC 55/88/108 and VSS 3/20/37/46/64/81/97/100 agree with the SC-88
+  service notes. Symbol `HD6415108F` names port first (`P10/D0`, `P20/A16`, `P30/~{WAIT}`) as for the H8/3040; pins 4-11
+  and 38-45 change between port and bus by mode (MD2-0). The manual's Table 1-3 gives TMRI as pin 62; its figure and
+  Table 1-2 put it on 58, which is used. FP-112 (Figure F-1): 20 x 20 mm, 23.2 +/-0.3 mm over the leads, 0.65 mm pitch,
+  0.30 mm leads, 0.8 mm foot, 2.70 mm body on 0.1 mm, 3.05 mm max. KiCad's `PQFP-112_20x20mm_P0.65mm` pads end at 11.5 mm,
+  short of the 11.6 mm lead tips, so `QFP-112_20x20mm_P0.65mm_Hitachi_FP-112` uses the EIAJ land of `PQFP-80_14x14mm`
+  (FP-80A, same lead form) moved out for the 20 mm body: pads 1.75 x 0.4 at +/-11.125 mm, same numbering. 3D printed
+  H8/510 / 4F3 R / HD6415108F10 / JAPAN after the board photo (pin 1 at the lower left with the text upright), the Hitachi
+  emblem drawn as two plain rings.
+- **IC4, IC6, IC7, IC8: NEC uPD23C16000 wave ROMs**, marked D23C16000JGX-2xx (IC8: Roland R00234434 D23C16000JGX-238;
+  the SC-88's four are -235 to -238). Pin-out from the uPD23C16000W data sheet M10447EJ3V1DS00 (5 V, 120 ns) page 2,
+  identical in the uPD23C16000L sheet M12525EJ3V0DS00; no sheet for the J version was found, so the same pin-out is
+  assumed. Outputs are O0-O15; pin 31 is O15 or, in byte mode (WORD/~BYTE low), the address A-1; pin 14's polarity
+  (~OE, OE or don't care) is a mask option. P44GX-50-600A-3: 27.83 x 13.24 mm body, 16.04 mm over the leads, 0.42 mm
+  leads, 0.8 mm foot, 2.7 mm on 0.15 mm, 3.0 mm max. `SOP-44_13.2x27.8mm_P1.27mm` has KiCad's SOP-44_13.3x28.2mm pads
+  (whose stock 3D model is not shipped) with our body; `SOP-44_13.2x27.8mm_D23C16000JGX-238` is the IC8 body marked
+  Roland / R00234434 / D23C16000JGX-238 (the lot line under it is unreadable and left off).
+- **IC10, IC11, IC13: 42-pin DIP sockets, 600 mil** (IC10 silk '8M, 4M ROM', IC11 'WAVE', IC13 3M brand, the last two
+  empty). Stock `Package_DIP:DIP-42_W15.24mm_Socket` fits, but its 3D model is a DIP-42 chip body, so
+  `DIP-42_W15.24mm_Socket_Open` is an open frame on the outline of KiCad's DIP-28 socket model (17.78 mm wide, rails
+  4.0 mm tall with a contact in each hole, low end bars, two cross ribs), the same frame as the stock model.
+- **IC10: Toshiba TC574200D-10** (4M UV EPROM, 256K x 16 / 512K x 8, 100 ns), a windowed CERDIP-40 seated with holes 1
+  and 42 empty: chip pin N is in socket hole N+1 (photo survey). `CERDIP-40_W15.24mm_Window_TC574200D` from Toshiba's
+  outline drawing WDIP40-P-600B (TC574200D-10 sheet A-161; the 1990 Non-Volatile Memories data book has the same
+  numbers): ceramic 52.07 x 14.66 mm, 5.55 mm overall on a 1.2 mm standoff, 18.00 x 7.00 mm rounded-rectangle window
+  centred, 1.3 mm shoulders, 0.46 x 0.25 mm pins 3.2 mm long, pin 1 1.91 mm from the end; the lid/base split and lead
+  height are scaled from the drawing. Lid marking TOSHIBA / TC574200D-10 / JAPAN 9502EBK / VPP 12.5V across the notch
+  end, after the board photo; the window shows a die with four cell arrays. In the stock DIP-40 frame: add it to the
+  socket footprint as a second model at offset (0, -2.54, 4.0). The board's copy has a paper label over the window;
+  a labelled variant is built from a spec kept outside this repository. Pin-out (Toshiba sheet): 1 A17,
+  2-9 A7-A0, 10 ~CE, 11 VSS, 12 ~OE, 13-28 D0/D8 ... D7 interleaved, 21 VCC, 29 D15/A-1, 30 VSS, 31 ~BYTE/VPP,
+  32-40 A16-A8.
+- **IC1, IC2: Panasonic MN41C4256ASJ-07** (marking confirmed): `MN41C4256ASJ` on `SOJ-20-26_7.62x17.15mm_P1.27mm`. The
+  photo's gull-wing look is parallax (one lead row hidden under the body); the data sheet's page 22 shows the SOJ.
+- **X1 20.000 MHz, X2 24.576 MHz: KDS moulded SMD crystals** (about 4.4 x 10.5 and 4.2 x 8.9 mm), no part number or
+  drawing: stock `Crystal_SMD_HC49-SD` stays as an approximate stand-in.
+- **IC12, audio D/A: unmarked brown SOP-20** (the SC-88 circuit has a Burr-Brown PCM69AU here, but that is a 7.5 mm
+  SOIC and this part's lead tips are about 8.3 mm apart on the photo, so the part is not confirmed). Footprint
+  `SOP-20_5.3x12.6mm_P1.27mm`: EIAJ 300 mil SOP with the pads of `SOP-14_5.3x10.3mm` (centres +/-3.5 mm, 1.9 long),
+  which take 7.6-8.4 mm spans; body 5.3 x 12.6 x 1.8 mm typical EIAJ values, not measured.
+- **RA1-RA6: 4-resistor chip networks**, maker not identified: gull-wing, body about 1.9 x 6.1 mm, 4 convex leads a
+  side at about 1.3 mm (1.27 taken), about 5.0 mm tip to tip, lands centred 4.0-4.1 mm apart (rectified photo, about
+  +/-0.7 %). Footprint `R_Array_GullWing_4x_1.9x6.1mm_P1.27mm`, ESTIMATED: pads 1.4 x 0.7 mm centred +/-2.05 mm.
+  Symbol stock `Device:R_Pack04` (elements 1-8, 2-7, 3-6, 4-5).
+- **CN391, CN420**: orange 2.0 mm pitch housings, 8 and 9 ways: stock JST PH footprints with the orange models above.

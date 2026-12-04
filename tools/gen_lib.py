@@ -116,6 +116,17 @@ def vendored_symbol(path, oldname, newname, footprint, datasheet, desc, keywords
                 p[1] = 'power_out'
     return dump(sym, 0)
 
+
+def derived_symbol(parent_text, name, datasheet, desc, keywords):
+    """A KiCad derived symbol ("extends"): the parent's body, pins and footprint under another part number."""
+    parent = parse(parent_text)[0]
+    sym = ['symbol', Str(name), ['extends', Str(parent[1])]] + find(parent, 'property') + [['embedded_fonts', 'no']]
+    set_prop(sym, 'Value', name)
+    set_prop(sym, 'Datasheet', datasheet)
+    set_prop(sym, 'Description', desc)
+    set_prop(sym, 'ki_keywords', keywords)
+    return dump(sym, 0)
+
 # ------------------------------------------------------------- footprints
 
 def fp_prop(name, value, x, y, layer, hide=False):
@@ -1129,6 +1140,260 @@ symbols.append(box_symbol(
     'Toshiba TC7WU04F triple unbuffered CMOS inverter (crystal-oscillator inverter), VCC 2-6 V, 8-pin SOP8-P-1.27 '
     '(3.1 x 5.0 mm). Pins 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC. Drives the 22.5792 MHz crystal (IC11/X6) on '
     'the Sega Super Prologue 21 harmony board.', 'inverter unbuffered oscillator 7WU04 TC7WU04 Toshiba', 'SOP*3.1x5*'))
+
+
+# ======================================================= Sega Super Prologue 21 DSP board (two Roland/BOSS LSP channels)
+# Sources: our best-effort packs for the two BOSS-numbered chips (written by make_mb87837_ds.py and make_r00671467_ds.py
+# in the TechDocs DSP-board research tools; regenerate there, do not edit lib/best-effort/), the Hitachi H8/338 series
+# manual for the H8/336, and the maker datasheets of the others (see docs/components.md). The 3D bodies of the two QFPs
+# are built by tools/build_models.py with the markings read on the board.
+
+# --- Roland/BOSS LSP = Fujitsu MB87837 (R15239206), 80-pin QFP 14 x 20 (our best-effort pack; unit A signals, B power) -
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'MB87837', 'MB87837.kicad_sym'), 'MB87837', 'MB87837',
+    f'{LIBNAME}:QFP-80_14x20mm_P0.8mm_MB87837', DS_LOCAL + 'MB87837_best-effort-datasheet_public.pdf',
+    'Roland/BOSS LSP (R15239206) effects DSP, Fujitsu MB87837PF-G-BND; 80-pin QFP 14 x 20 mm, 0.8 mm pitch. BEST-EFFORT, '
+    'unofficial: pin names KNOWN from the Roland SC-8820 and SC-88Pro service notes, electrical types INFERRED; one '
+    '256K x 4 DRAM on ED0-3/EA0-8, host port CD0-7/CA0-3, clock 768 fs (33.8688 MHz at 44.1 kHz). Unit A signals, '
+    'unit B power. Used in the BOSS ME-X, Roland SC-88Pro/SC-8820/SC-8850 and on the Sega Super Prologue 21 DSP board '
+    '(IC4, IC12).', 'Roland BOSS LSP MB87837 Fujitsu effects DSP SC-88Pro ME-X best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'MB87837', 'QFP-80_14x20mm_P0.8mm_MB87837.kicad_mod'),
+                   'QFP-80_14x20mm_P0.8mm_MB87837',
+                   'Roland/BOSS LSP MB87837 80-pin QFP, BEST-EFFORT: KiCad standard PQFP-80_14x20mm_P0.8mm pads (24/16 leads); '
+                   'body 14 x 20 mm and 0.8 mm pitch measured on a board photo, height not measured (2.7 mm assumed, EIAJ). '
+                   '3D: our body printed BOSS / R15239206 / MB87837 / 9447 K00 as on the SP21 DSP board.',
+                   'QFP Roland BOSS LSP MB87837 best-effort', MODEL + 'QFP-80_14x20mm_MB87837.wrl')
+
+# --- BOSS R00671467 = Hitachi HD6433368L07F (H8/336 with BOSS mask ROM), 80-pin QFP FP-80A (our best-effort pack) ---------
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'R00671467', 'R00671467.kicad_sym'), 'R00671467', 'R00671467',
+    f'{LIBNAME}:QFP-80_14x14mm_P0.65mm_FP-80A_R00671467', DS_LOCAL + 'R00671467_best-effort-datasheet_public.pdf',
+    'BOSS R00671467 = Hitachi HD6433368L07F, an H8/336 (H8/300 core, 24 KB mask ROM with BOSS code L07, 1 KB RAM) in the '
+    '80-pin QFP FP-80A (14 x 14 mm, 0.65 mm pitch, 17.2 mm span, 2.7 mm body). Pin names KNOWN from the Hitachi H8/338 '
+    'series manual (single-chip mode 3 names); the board wiring in the best-effort datasheet is INFERRED. Unit A signals, '
+    'unit B power. Controller (IC18) of the Sega Super Prologue 21 DSP board.',
+    'BOSS Roland H8/336 HD6433368 H8/338 Hitachi mask ROM microcontroller FP-80A best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'R00671467', 'QFP-80_14x14mm_P0.65mm_FP-80A_R00671467.kicad_mod'),
+                   'QFP-80_14x14mm_P0.65mm_FP-80A_R00671467',
+                   'Hitachi FP-80A 80-pin QFP (14 x 14 mm body, 0.65 mm pitch, 17.2 mm lead span, 2.7 mm body, 3.05 mm max), '
+                   'H8/336 as BOSS R00671467: KiCad standard PQFP-80_14x14mm_P0.65mm pads, which fit FP-80A (H8/338 series '
+                   'manual, Figure E.3). 3D: our 2.7 mm body printed BOSS / R00671467 / 6433368L07F / 5A1 JAPAN.',
+                   'QFP FP-80A Hitachi H8/336 HD6433368 BOSS R00671467', MODEL + 'QFP-80_14x14mm_FP-80A_R00671467.wrl')
+
+# --- Sanyo LC7886M (IC3, IC11): 18/16-bit 2-channel audio A/D converter, 24-pin MFP -----------------------------------
+# Pin assignment and functions from the Sanyo data sheet EN 3510A pages 3-4. Package 3155M24VL (MFP-24) page 1: body
+# 15.8 x 8.4 mm, 12.0 mm over the lead tips with 0.9 mm feet (10.2 mm between the heels), 1.27 mm pitch, 0.4 mm leads,
+# 2.2 mm body on a 0.1 mm standoff, 2.5 mm max. No stock KiCad footprint has this 8.4 mm body.
+so_footprint('SOP-24_8.4x15.8mm_P1.27mm', 24, 8.4, 15.8, 5.55, 1.9, 0.6, 1.27,
+             'SOP-24, 8.4 x 15.8 mm body, 12.0 mm lead span, 1.27 mm pitch, 2.5 mm max (Sanyo MFP-24 3155M24VL as on the '
+             'LC7886M). From the Sanyo package drawing.', 'SOP SOP24 MFP24 Sanyo LC7886M', 'SOP-24_8.4x15.8mm')
+symbols.append(box_symbol(
+    'LC7886M', 'U',
+    [('3', 'AVDD', 'power_in'), ('6', 'AVDD', 'power_in'), ('12', 'DVDD', 'power_in'), None,
+     ('1', 'ADIN1', 'input'), ('23', 'ADIN2', 'input'), None, ('2', 'VH', 'input'), ('22', 'VL', 'input'), None,
+     ('7', 'FORM', 'input'), ('8', 'IFDA', 'input'), ('9', 'LRCK', 'input'), ('10', 'BCLK', 'input'), None,
+     ('19', 'AGND', 'power_in'), ('24', 'AGND', 'power_in'), ('13', 'DGND', 'power_in')],
+    [None, None, None, None, ('11', 'ADDATA', 'output'), None, ('4', 'VR1', 'output'), ('21', 'VR2', 'output'), None,
+     ('15', 'TEST1', 'input'), ('16', 'TEST2', 'input'), ('5', 'TEST3', 'passive'), ('17', 'TEST4', 'passive'),
+     ('20', 'TEST5', 'passive'), ('18', 'TEST6', 'input'), ('14', 'TSTOUT', 'bidirectional')],
+    f'{LIBNAME}:SOP-24_8.4x15.8mm_P1.27mm', 'https://www.datasheetarchive.com/?q=LC7886M',
+    'Sanyo LC7886M 18/16-bit 2-channel audio A/D converter: two charge-redistribution successive-approximation converters '
+    'with on-chip sample-and-hold and self-calibration, in-phase sampling, up to 96 kHz, single 5 V; serial MSB-first two\'s '
+    'complement output on ADDATA, BCLK = 64 x LRCK. FORM picks the LRCK level for channel 1, IFDA high = 18-bit, low = '
+    '16-bit; VR1/VR2 = (VH + VL)/2 reference outputs. TEST3 and TEST5 go to AGND, TEST1/2/4/6 and TSTOUT to DGND. 24-pin '
+    'MFP (3155M24VL, 15.8 x 8.4 mm). A/D converter (IC3, IC11) of the Sega Super Prologue 21 DSP board.',
+    'ADC audio 18-bit 16-bit LC7886 Sanyo', 'SOP*8.4x15.8mm*'))
+
+# --- NEC uPD6376GS (IC6, IC14, inferred; IC37/IC44 on the Roland 02-SE): 16-bit 2-channel audio DAC, 16-pin SOP 300 mil --
+# Pin configuration and functions from the NEC data sheet S12799EJ6V0DS00 (6th edition, 2002) pages 3-4; package
+# P16GM-50-300B-6 page 15: 10.2 x 5.6 mm, 7.7 mm span, 1.27 pitch, the same body as the uPD63200GS (stock SOIC-16W fits).
+symbols.append(box_symbol(
+    'uPD6376GS', 'U',
+    [('4', 'D.VDD', 'power_in'), ('7', 'A.VDD', 'power_in'), ('8', 'A.VDD', 'power_in'), None,
+     ('16', 'CLK', 'input'), ('15', 'SI/LSI', 'input'), ('14', 'LRSEL/RSI', 'input'), ('13', 'LRCK/WDCK', 'input'), None,
+     ('1', '4/8fs_SEL', 'input'), None, ('2', 'D.GND', 'power_in'), ('5', 'A.GND', 'power_in'), ('12', 'A.GND', 'power_in')],
+    [None, None, None, None, ('11', 'L.OUT', 'output'), ('10', 'L.REF', 'passive'), None, ('6', 'R.OUT', 'output'),
+     ('9', 'R.REF', 'passive'), None, None, ('3', 'NC', 'no_connect')],
+    'Package_SO:SOIC-16W_5.3x10.2mm_P1.27mm', 'https://www.datasheetarchive.com/?q=uPD6376',
+    'NEC uPD6376GS 16-bit 2-channel audio D/A converter: resistor-string DACs with zero-point offset and on-chip output '
+    'op-amps, L-R in-phase output, up to 8 fs (2 ch x 400 kHz), single 5 V; pin-compatible with the uPD6372 when pin 1 is '
+    'low. Pin 1 low/open (100k pull-down): time-division L/R data on SI with LRCK and LRSEL; high: L on LSI, R on RSI, '
+    'WDCK word clock. 16-pin SOP 300 mil (P16GM-50-300B-6: 10.2 x 5.6 mm, 7.7 mm span, SOIC-16W_5.3x10.2mm fits). Probable '
+    'D/A (IC6, IC14) of the Sega Super Prologue 21 DSP board; uPD6376 read on the Roland 02-SE board.',
+    'DAC audio 16-bit uPD6376 NEC', 'SOIC*16W*5.3x10.2mm*'))
+
+# --- Sharp LH64256BK-70 (IC5, IC13): 256K x 4 DRAM, the same part as the MN41C4256ASJ in the same 26/20 SOJ ------------
+# Sharp data sheet (LH64256B, SOJ026-P-0300, Figure 2) numbers the SOJ by its 26 positions: 1-5, 9-13, 14-18, 22-26.
+# The leads carry the MN41C4256ASJ's functions in the same places, so this is a derived symbol on the 20-numbered footprint.
+symbols.append(derived_symbol(
+    next(s for s in symbols if s.startswith('(symbol "MN41C4256ASJ"')), 'LH64256BK-70',
+    'https://www.datasheetarchive.com/?q=LH64256BK-70',
+    'Sharp LH64256BK-70 CMOS DRAM, 262,144 x 4 bit, 70 ns, fast page mode, 512 refresh cycles / 8 ms, 5 V; 26-pin '
+    '300 mil SOJ (SOJ026-P-0300) with 20 leads, the same part and package as the Panasonic MN41C4256ASJ. Pin numbers '
+    'here count the 20 leads (1-20, as the footprint); Sharp counts all 26 positions: Sharp 1-5 = 1-5, 9-13 = 6-10, '
+    '14-18 = 11-15, 22-26 = 16-20. DRAM (IC5, IC13) of the Sega Super Prologue 21 DSP board, one per MB87837.',
+    'DRAM 256Kx4 1Mbit fast page LH64256 Sharp SOJ'))
+
+
+# ======================================================= Sega Super Prologue 21 sound module board (Roland 01-SE, SC-88 core)
+# Sources: our best-effort packs for the two Roland custom chips (written by make_01se_custom_ds.py in the TechDocs
+# 01-SE research tools from the Roland SC-88 service notes; regenerate there, do not edit lib/best-effort/). 3D bodies
+# built by tools/build_models.py with the markings read on the board photo.
+
+# --- EIAJ 300 mil SOP-20, 5.3 mm body (01-SE IC12, the audio D/A: an unmarked brown SOP-20) ----------------------------
+# Photo survey of the 01-SE board: lead tips about 8.3 mm apart, 1.27 mm pitch, so the 5.3 mm EIAJ body rather than the
+# 7.5 mm JEDEC SOIC (10.3 mm span). Body 5.3 x 12.6 x 1.8 mm are typical EIAJ values, not measured. The pads are those
+# of SOP-14_5.3x10.3mm (centres +/-3.5, 1.9 long), which take lead spans from about 7.6 to 8.4 mm.
+so_footprint('SOP-20_5.3x12.6mm_P1.27mm', 20, 5.3, 12.6, 3.5, 1.9, 0.6, 1.27,
+             'SOP-20, 5.3 x 12.6 mm body (EIAJ 300 mil), 1.27 mm pitch; pads for 7.6-8.4 mm lead spans. Pitch and span '
+             'from a board photo (the Sega Super Prologue 21 01-SE audio D/A, IC12), body typical EIAJ, not measured.',
+             'SOP SOP20 EIAJ 300mil', 'SOP-20_5.3x12.6mm')
+
+# --- 4-resistor gull-wing chip network, 8 leads (01-SE RA1-RA6) ---------------------------------------------------------
+# Photo survey of the 01-SE board (rectified photo, about +/-0.7 %): body about 1.9 x 6.1 mm, 4 convex gull-wing leads a
+# side at about 1.3 mm (1.27 taken), about 5.0 mm tip to tip, lands centred 4.0-4.1 mm apart. Maker not identified, so
+# ESTIMATED throughout. Pads centred +/-2.05 mm, 1.4 x 0.7 mm (1.35-2.75 mm: the lead feet with margin both ways).
+# Symbol: stock Device:R_Pack04 (isolated elements 1-8, 2-7, 3-6, 4-5).
+so_footprint('R_Array_GullWing_4x_1.9x6.1mm_P1.27mm', 8, 1.9, 6.1, 2.05, 1.4, 0.7, 1.27,
+             'Chip resistor network, 4 elements, 8 convex gull-wing leads at 1.27 mm, body 1.9 x 6.1 mm, 5.0 mm lead span. '
+             'ESTIMATED from a board photo (Sega Super Prologue 21 01-SE RA1-RA6); maker not identified. Use with '
+             'Device:R_Pack04.', 'resistor network array gull-wing SOP-8 estimated', 'R_Array_GullWing_4x_1.9x6.1mm')
+
+# --- quad flat footprints ----------------------------------------------------------------------------------------------
+def qfp_footprint(name, n_lr, n_tb, pitch, body_x, body_y, pad_cx, pad_cy, pad_l, pad_w, descr, tags, model_name):
+    """Quad flat package in KiCad's numbering: pins 1..n_lr down the left side (pin 1 at the top), then along the bottom
+    left to right, up the right side and back along the top. Pad centres at +/-pad_cx (left/right rows) and +/-pad_cy
+    (top/bottom rows), pad_l x pad_w across the rows."""
+    run = lambda n: [(i - (n - 1) / 2) * pitch for i in range(n)]
+    items, num = [], 1
+    for side in ('L', 'B', 'R', 'T'):
+        if side in 'LR':
+            for y in (run(n_lr) if side == 'L' else run(n_lr)[::-1]):
+                items.append(pad_smd(num, -pad_cx if side == 'L' else pad_cx, y, pad_l, pad_w)); num += 1
+        else:
+            for x in (run(n_tb) if side == 'B' else run(n_tb)[::-1]):
+                items.append(pad_smd(num, x, pad_cy if side == 'B' else -pad_cy, pad_w, pad_l)); num += 1
+    hx, hy, ch = body_x / 2, body_y / 2, 1.0
+    items.append(f'(fp_poly (pts (xy {f(-hx + ch)} {f(-hy)}) (xy {f(hx)} {f(-hy)}) (xy {f(hx)} {f(hy)}) (xy {f(-hx)} {f(hy)})'
+                 f' (xy {f(-hx)} {f(-hy + ch)})) (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab") (uuid "{U()}"))')
+    sx, sy = hx + 0.11, hy + 0.11
+    ex, ey = run(n_tb)[-1] + pad_w / 2 + 0.3, run(n_lr)[-1] + pad_w / 2 + 0.3      # where the pad rows begin
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            items.append(fp_line(cx * sx, cy * sy, cx * ex, cy * sy, 'F.SilkS'))
+            items.append(fp_line(cx * sx, cy * sy, cx * sx, cy * ey, 'F.SilkS'))
+    items.append(fp_line(-(pad_cx + pad_l / 2 + 0.3), run(n_lr)[0] - pad_w / 2, -(pad_cx + pad_l / 2 + 0.3),
+                         run(n_lr)[0] + pad_w / 2, 'F.SilkS', 0.3))                  # pin 1
+    cx, cy = pad_cx + pad_l / 2 + 0.25, pad_cy + pad_l / 2 + 0.25
+    items.append(fp_rect(-cx, -cy, cx, cy, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + model_name + '.wrl'))
+    write_fp(name, footprint(name, descr, tags, 'smd', items, -(cy + 0.8), cy + 0.8))
+
+
+# --- Hitachi H8/510 (HD6415108F10, 01-SE IC15; SC-88 main CPU): 112-pin QFP FP-112 ------------------------------------
+# Pin arrangement from the Hitachi H8/510 Hardware Manual, Figure 1-2 and Table 1-2 (datasheetarchive copy); VCC 55, 88,
+# 108 and VSS 3, 20, 37, 46, 64, 81, 97, 100 agree with the Roland SC-88 service notes. Names give the port first, as for
+# the H8/3040; pins 4-11 are D0-D7 in modes 2/4 and P10-P17 in modes 1/3, pins 38-45 A16-A23 in modes 3/4 and P20-P27 in
+# modes 1/2. NMI is not overlined (its edge is programmable). The H8/510 has no on-chip ROM (expanded modes only).
+# FP-112 (Figure F-1): 20 x 20 mm body, 23.2 +/-0.3 mm over the leads, 0.65 mm pitch, 0.30 mm leads, 0.8 +/-0.3 mm foot,
+# 2.70 mm body on 0.1 mm, 3.05 mm max. KiCad's PQFP-112_20x20mm pads end at 11.5 mm, inside the 11.6 mm lead tips, so the
+# footprint uses the EIAJ land of KiCad's PQFP-80_14x14mm (FP-80A, the same lead form) moved out for the 20 mm body:
+# pads 1.75 x 0.4 centred +/-11.125 mm.
+qfp_footprint('QFP-112_20x20mm_P0.65mm_Hitachi_FP-112', 28, 28, 0.65, 20.0, 20.0, 11.125, 11.125, 1.75, 0.4,
+              'Hitachi FP-112 112-pin QFP: 20 x 20 mm body, 0.65 mm pitch, 23.2 mm lead span, 2.70 mm body, 3.05 mm max '
+              '(H8/510 hardware manual, Figure F-1). EIAJ land as KiCad PQFP-80_14x14mm, centred +/-11.125 mm. 3D: the '
+              'H8/510 as marked on the Sega Super Prologue 21 01-SE board.',
+              'QFP QFP-112 FP-112 Hitachi H8/510 H8/500', 'QFP-112_20x20mm_Hitachi_FP-112_H8-510')
+_h5 = lambda num, name, t='bidirectional': (str(num), name, t)
+h5_left = ([_h5(1, '~{RES}'), _h5(2, 'NMI', 'input'), _h5(112, '~{STBY}', 'input'), None,
+            _h5(109, 'MD0', 'input'), _h5(110, 'MD1', 'input'), _h5(111, 'MD2', 'input'), None,
+            _h5(98, 'EXTAL', 'input'), _h5(99, 'XTAL', 'passive'), _h5(101, 'ø', 'output'), _h5(102, 'E', 'output'), None]
+           + [_h5(4 + i, f'P1{i}/D{i}') for i in range(8)] + [_h5(12 + i, f'D{8 + i}') for i in range(8)] + [None]
+           + [_h5(21 + i, f'A{i}', 'output') for i in range(16)] + [_h5(38 + i, f'P2{i}/A{16 + i}') for i in range(8)] + [None]
+           + [_h5(103, '~{AS}', 'output'), _h5(104, '~{RD}', 'output'), _h5(105, '~{HWR}', 'output'),
+              _h5(106, '~{LWR}', 'output'), _h5(107, '~{RFSH}', 'output'),
+              _h5(47, 'P30/~{WAIT}'), _h5(48, 'P31/~{BACK}'), _h5(49, 'P32/~{BREQ}')])
+h5_right = ([_h5(55, 'VCC', 'power_in'), _h5(88, 'VCC', 'power_in'), _h5(108, 'VCC', 'power_in'), _h5(87, 'AVCC', 'power_in'), None]
+            + [_h5(n, 'VSS', 'power_in') for n in (3, 20, 37, 46, 64, 81, 97, 100)] + [_h5(82, 'AVSS', 'power_in'), None]
+            + [_h5(50 + i, f'P3{3 + i}') for i in range(5)] + [None]
+            + [_h5(56 + i, n) for i, n in enumerate(['P40/~{ADTRG}', 'P41/TMCI', 'P42/TMRI', 'P43/TMO', 'P44/FTI1',
+                                                     'P45/FTCI1', 'P46/FTI2', 'P47/FTCI2'])] + [None]
+            + [_h5(65 + i, n) for i, n in enumerate(['P50/FTOA1', 'P51/FTOB1', 'P52/FTOA2', 'P53/FTOB2', 'P54', 'P55',
+                                                     'P56', 'P57'])] + [None]
+            + [_h5(73 + i, f'P6{i}') for i in range(8)] + [None]
+            + [_h5(83 + i, f'P7{i}/AN{i}', 'input') for i in range(4)] + [None]
+            + [_h5(89 + i, n) for i, n in enumerate(['P80/~{IRQ0}', 'P81/~{IRQ1}', 'P82/SCK1/~{IRQ2}', 'P83/SCK2/~{IRQ3}',
+                                                     'P84/RXD1', 'P85/TXD1', 'P86/RXD2', 'P87/TXD2'])])
+assert sorted(int(p[0]) for p in h5_left + h5_right if p) == list(range(1, 113))
+symbols.append(box_symbol(
+    'HD6415108F', 'U', h5_left, h5_right, f'{LIBNAME}:QFP-112_20x20mm_P0.65mm_Hitachi_FP-112',
+    'https://www.datasheetarchive.com/datasheet/746c000145c9fffd',
+    'Hitachi H8/510 16-bit microcontroller (HD6415108F: H8/500 CPU, 1 KB RAM, no on-chip ROM, expanded modes 1-4, '
+    '10 MHz for -10), 112-pin QFP FP-112 (20 x 20 mm, 0.65 mm pitch). Pin names give the port and its bus or peripheral '
+    'function; MD2-0 select the mode (8- or 16-bit data bus, 64 KB or 16 MB address space). Host CPU (IC15) of the Sega '
+    'Super Prologue 21 sound module board 01-SE and of the Roland SC-88.',
+    'H8 H8/510 H8/500 HD6415108 Hitachi microcontroller QFP-112 SC-88', 'QFP*20x20mm*P0.65mm*'))
+
+# --- NEC uPD23C16000 16 Mbit mask ROM in the 44-pin SOP (01-SE IC4, IC6, IC7, IC8, marked D23C16000JGX) ------------------
+# Pin configuration from the NEC uPD23C16000W data sheet M10447EJ3V1DS00 (5 V, 120 ns) page 2, identical in the
+# uPD23C16000L data sheet M12525EJ3V0DS00 page 3; no data sheet for the J version on the boards was found, so its
+# pin-out is taken to be the same (every SOP-44 sheet in the family agrees). Package P44GX-50-600A-3: body 27.83 x 13.24
+# mm, 16.04 mm over the leads, 1.27 pitch, 0.42 leads, 0.8 mm foot, 2.7 mm body on 0.15 mm, 3.0 mm max. KiCad's
+# SOP-44_13.3x28.2mm pads (+/-7.575, 1.85 x 0.6) fit it; that stock footprint names a 3D model KiCad does not ship, so
+# this one carries ours.
+so_footprint('SOP-44_13.2x27.8mm_P1.27mm', 44, 13.24, 27.83, 7.575, 1.85, 0.6, 1.27,
+             'SOP-44, 600 mil: 13.24 x 27.83 mm body, 16.04 mm lead span, 1.27 mm pitch, 3.0 mm max (NEC P44GX-50-600A-3, '
+             'uPD23C16000 mask ROMs). Pads as KiCad SOP-44_13.3x28.2mm. From the NEC package drawing.',
+             'SOP SOP44 600mil NEC P44GX mask ROM uPD23C16000', 'SOP-44_13.2x27.8mm')
+symbols.append(box_symbol(
+    'uPD23C16000GX', 'U',
+    [_h5(n, f'A{i}', 'input') for i, n in enumerate((11, 10, 9, 8, 7, 6, 5, 4, 42, 41, 40, 39, 38, 37, 36, 35, 34, 3, 2, 43))]
+    + [None, _h5(12, '~{CE}', 'input'), _h5(14, '~{OE}/OE/DC', 'input'), _h5(33, 'WORD/~{BYTE}', 'input')],
+    [_h5(23, 'VCC', 'power_in'), None]
+    + [_h5(n, f'O{i}', 'tri_state') for i, n in enumerate((15, 17, 19, 21, 24, 26, 28, 30, 16, 18, 20, 22, 25, 27, 29))]
+    + [_h5(31, 'O15/A-1'), None, _h5(1, 'NC', 'no_connect'), _h5(44, 'NC', 'no_connect'), None,
+       _h5(13, 'GND', 'power_in'), _h5(32, 'GND', 'power_in')],
+    f'{LIBNAME}:SOP-44_13.2x27.8mm_P1.27mm', 'https://www.datasheetarchive.com/datasheet/af7f800da8403fe4',
+    'NEC uPD23C16000 16 Mbit mask ROM, 2M x 8 or 1M x 16 (WORD/~BYTE high = word mode; in byte mode pin 31 is the '
+    'lowest address A-1 and O8-O14 float), 44-pin SOP 600 mil (P44GX-50-600A-3, GX suffix). Pin 14 is a mask option: '
+    '~OE, OE or don\'t care, set per ROM code. Pin-out from the uPD23C16000W (5 V, 120 ns) and uPD23C16000L data '
+    'sheets; the D23C16000JGX parts on Roland boards are taken to be the same. Wave ROMs (IC4, IC6, IC7, IC8) of the '
+    'Sega Super Prologue 21 01-SE board; -235 to -238 in the Roland SC-88.',
+    'mask ROM 16Mbit uPD23C16000 NEC SOP-44 wave ROM SC-88', 'SOP*44*'))
+
+# --- Roland XP tone generator (15239239), Fujitsu MBCS30109B, 160-pin QFP 28 x 28 (our best-effort pack) ----------------
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'MBCS30109', 'MBCS30109.kicad_sym'), 'MBCS30109', 'MBCS30109',
+    f'{LIBNAME}:QFP-160_28x28mm_P0.65mm_MBCS30109', DS_LOCAL + 'MBCS30109_best-effort-datasheet_public.pdf',
+    'Roland XP (15239239) PCM tone generator with reverb/chorus, Fujitsu MBCS30109(B); 160-pin QFP, 0.65 mm pitch. '
+    'BEST-EFFORT, unofficial: pin names from the Roland SC-88 service notes (p13); 11 pins (16, 18 and the wave-address '
+    'pins 62-65, 82-86, named with "?") are UNCERTAIN, see the pinout CSV. Host bus CA0-13/CD0-15, wave ROM bus '
+    'WA0-23/WD0-15 with /WCS0-7, effect DRAM EA0-8/ED0-7, serial audio ports A-D, CK 24.576 MHz. Unit A signals, unit B '
+    'power. Roland SC-88 (IC15) and the Sega Super Prologue 21 sound module board 01-SE (IC3).',
+    'Roland XP MBCS30109 Fujitsu tone generator Sound Canvas SC-88 custom best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'MBCS30109', 'QFP_MBCS30109.kicad_mod'),
+                   'QFP-160_28x28mm_P0.65mm_MBCS30109',
+                   'Roland XP / Fujitsu MBCS30109 160-pin QFP, BEST-EFFORT: KiCad standard PQFP-160_28x28mm_P0.65mm pads; '
+                   '28 x 28 mm body INFERRED (about 26 mm on a perspective photo), 0.65 mm pitch and 40 leads a side from the '
+                   'photo. 3D: our body printed Roland / R15239239 / MBCS30109B / 9443 E50, 3.2 mm thick (assumed).',
+                   'QFP Roland XP MBCS30109 SC-88 best-effort', MODEL + 'QFP-160_28x28mm_MBCS30109.wrl')
+
+# --- Roland gate array (00349690), NEC uPD65622GF-138-3B9, 80-pin QFP 14 x 20 (our best-effort pack) --------------------
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'uPD65622GF-138', 'uPD65622GF-138.kicad_sym'), 'uPD65622GF-138', 'uPD65622GF-138',
+    f'{LIBNAME}:QFP-80_14x20mm_P0.8mm_uPD65622GF-138', DS_LOCAL + 'uPD65622GF-138_best-effort-datasheet_public.pdf',
+    'Roland custom gate array (00349690), NEC uPD65622GF-138-3B9: SC-88 bus glue (chip selects /CS0-7, interrupt merge, '
+    'LCD/LED/switch scan); 80-pin QFP 14 x 20 mm, 0.8 mm pitch (NEC P80GF-80-3B9). BEST-EFFORT, unofficial: pin names from '
+    'the Roland SC-88 service notes (p13), types INFERRED. Unit A signals, unit B power. Roland SC-88 (IC27), SC-88Pro (IC2) '
+    'and the Sega Super Prologue 21 sound module board 01-SE (IC9, INFERRED from a faint marking).',
+    'Roland gate array uPD65622 NEC Sound Canvas SC-88 custom best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'uPD65622GF-138', 'QFP_uPD65622GF-138.kicad_mod'),
+                   'QFP-80_14x20mm_P0.8mm_uPD65622GF-138',
+                   'Roland gate array / NEC uPD65622GF-138-3B9 80-pin QFP: KiCad standard PQFP-80_14x20mm_P0.8mm pads, which '
+                   'fit NEC P80GF-80-3B9 (14 x 20 mm body, 23.6 x 17.6 mm over the leads, 0.8 mm foot, 2.7 mm body, 3.0 mm max; '
+                   'NEC uPD75P308 manual). 3D: our body printed Roland / R00349690 / D65622GF138.',
+                   'QFP NEC GF-3B9 uPD65622 Roland gate array SC-88 best-effort', MODEL + 'QFP-80_14x20mm_uPD65622GF-138.wrl')
 
 
 # --- Kycon STX-3120-3B 3.5 mm stereo jack (Adafruit 1699 "breadboard-friendly") -----

@@ -121,6 +121,13 @@ for name, ref, x, y, rot in (('QFP-144_28x28mm_P0.65mm_TC170C140AF-003', 'U13', 
                              ('SOP-8_3.1x5.0mm_P1.27mm', 'U12', 352, 20, 0),
                              ('Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads', 'X1', 363, 14, 90)):
     centre_at(add(LIB, name, ref, rot), x, y)
+# DSP-board ICs, in the free strip above the PSB-1: the BOSS LSP, the BOSS H8/336 (FP-80A) and the Sanyo MFP-24
+for name, ref, x, y, rot in (('QFP-80_14x20mm_P0.8mm_MB87837', 'U14', 20, 12.5, 90),
+                             ('QFP-80_14x14mm_P0.65mm_FP-80A_R00671467', 'U15', 48, 12.5, 0),
+                             ('SOP-24_8.4x15.8mm_P1.27mm', 'U16', 70, 12.5, 90),
+                             ('QFP-80_14x20mm_P0.8mm_uPD65622GF-138', 'U17', 100, 12.5, 90)):
+    centre_at(add(LIB, name, ref, rot), x, y)
+# (the 28 x 28 mm MBCS30109 has no free 33 mm square on this board and is left out)
 # kicad-cli pcb render leaves out the 3D models of footprints flagged SMD, so for this mock board every footprint is
 # flagged through-hole (the library footprints themselves keep their real attribute)
 for fp in board.GetFootprints():
