@@ -876,6 +876,261 @@ write_fp('C_Rect_L7.2mm_W5.0mm_H10.0mm_P5.00mm_WIMA_MKS2', footprint(
     '0.8 mm drills for the 0.5 mm pins. Same pads as Capacitor_THT:C_Rect_L7.2mm_W5.0mm_P5.00mm. From the WIMA MKS 2 '
     'datasheet.', 'wima mks2 film capacitor pet 5mm', 'through_hole', items, -3.5, 3.5))
 
+# ======================================================= Sega Super Prologue 21 harmony board (Roland 01-HR-SE) parts
+# Sources: our own best-effort packs for the two Roland custom chips (no maker datasheet exists; pin tables compiled
+# from the Roland VS-880EX service notes by the HarmonyBoard research session, whose make_custom_ds.py writes the
+# symbol, footprint and PDF kept under lib/best-effort/ and docs/datasheets/; regenerate there, do not edit here), the
+# Hitachi H8/3040 hardware manual, and the maker datasheets of the other ICs (see docs/components.md).
+
+DS_LOCAL = '${TBD_KICAD_DIR}/docs/datasheets/'
+BEST_EFFORT = os.path.join(LIB, 'best-effort')
+
+# --- Roland RSP2 = Ricoh RF5C332, 100-pin QFP (our best-effort pack; unit A signals, unit B power) --------------------------------
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'RF5C332', 'RF5C332.kicad_sym'), 'RF5C332', 'RF5C332',
+    f'{LIBNAME}:QFP-100_14x20mm_P0.65mm_RF5C332', DS_LOCAL + 'RF5C332_best-effort-datasheet_public.pdf',
+    'Roland RSP2 (R00785101) custom audio signal processor, made by Ricoh as RF5C332; 100-pin QFP. BEST-EFFORT, '
+    'unofficial: pin numbers and names KNOWN from the Roland VS-880EX service notes, electrical types INFERRED from '
+    'the names, supply probably 5 V. Unit A signals, unit B power. Used in the Roland VS-880/VS-880EX and on the Sega '
+    'Super Prologue 21 harmony board (IC12).', 'Roland RSP2 RF5C332 Ricoh custom DSP VS-880 harmony best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'RF5C332', 'QFP-100_14x20mm_P0.65mm_RF5C332.kicad_mod'),
+                   'QFP-100_14x20mm_P0.65mm_RF5C332',
+                   'Roland RSP2 / Ricoh RF5C332 100-pin QFP, BEST-EFFORT: KiCad standard PQFP-100_14x20mm_P0.65mm pads '
+                   '(30/20/30/20); body 14 x 20 mm and 0.65 mm pitch inferred from photos, lead length and outline not '
+                   'measured. 3D: KiCad generic PQFP body.', 'QFP Roland RSP2 RF5C332 best-effort',
+                   '${KICAD9_3DMODEL_DIR}/Package_QFP.3dshapes/PQFP-100_14x20mm_P0.65mm.step')
+
+# --- Roland ESP2 = Toshiba TC170C140AF-003, 144-pin QFP (our best-effort pack; unit A signals, unit B power) ---------------------
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'TC170C140AF-003', 'TC170C140AF-003.kicad_sym'), 'TC170C140AF-003', 'TC170C140AF-003',
+    f'{LIBNAME}:QFP-144_28x28mm_P0.65mm_TC170C140AF-003', DS_LOCAL + 'TC170C140AF-003_best-effort-datasheet_public.pdf',
+    'Roland ESP2 (R00892556) custom effects / pitch-shift DSP, Toshiba gate array TC170C140AF-003; 144-pin QFP. '
+    'BEST-EFFORT, unofficial: pin numbers and names KNOWN from two drawings in the Roland VS-880EX service notes, '
+    'electrical types INFERRED from the names, supply probably 5 V. Unit A signals, unit B power. Used in the Roland '
+    'VS-880/VS-880EX and on the Sega Super Prologue 21 harmony board (IC4).',
+    'Roland ESP2 TC170C140AF-003 Toshiba custom DSP effects VS-880 harmony best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'TC170C140AF-003', 'QFP-144_28x28mm_P0.65mm_TC170C140AF-003.kicad_mod'),
+                   'QFP-144_28x28mm_P0.65mm_TC170C140AF-003',
+                   'Roland ESP2 / Toshiba TC170C140AF-003 144-pin QFP, BEST-EFFORT: KiCad standard PQFP-144_28x28mm_P0.65mm '
+                   'pads; body 28 x 28 mm and 0.65 mm pitch inferred from photos, lead length and outline not measured. '
+                   '3D: KiCad generic PQFP body.', 'QFP Roland ESP2 TC170C140AF-003 best-effort',
+                   '${KICAD9_3DMODEL_DIR}/Package_QFP.3dshapes/PQFP-144_28x28mm_P0.65mm.step')
+
+
+# --- gull-wing / J-lead small-outline footprints ---------------------------------------------------------------------
+def so_footprint(name, n, body_w, body_l, pad_x, pad_l, pad_w, pitch, descr, tags, model_name, j_lead=False, gaps=()):
+    """Dual-row small-outline package, pins 1..n/2 down the -X side (pin 1 top-left), n/2+1..n up the +X side.
+    body_w x body_l (x by y), pad centres at +/-pad_x, pad_l x pad_w. gaps: list of (after_pin_index, extra_mm) for
+    SOJ bodies with missing positions."""
+    rows = n // 2
+    ys, y = [], 0.0
+    for i in range(rows):
+        ys.append(y)
+        y += pitch + sum(e for a, e in gaps if a == i + 1)
+    yc = (ys[0] + ys[-1]) / 2
+    ys = [v - yc for v in ys]
+    items = []
+    for i in range(rows):
+        items.append(pad_smd(i + 1, -pad_x, ys[i], pad_l, pad_w))
+        items.append(pad_smd(n - i, pad_x, ys[i], pad_l, pad_w))
+    hw, hl = body_w / 2, body_l / 2
+    ch = min(1.0, body_w / 4)                                          # pin-1 chamfer on F.Fab
+    items.append(f'(fp_poly (pts (xy {f(-hw + ch)} {f(-hl)}) (xy {f(hw)} {f(-hl)}) (xy {f(hw)} {f(hl)}) (xy {f(-hw)} {f(hl)})'
+                 f' (xy {f(-hw)} {f(-hl + ch)})) (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab") (uuid "{U()}"))')
+    # silk: the two short ends of the body, continued down the long sides until just before the pad rows
+    sx = hw + 0.11
+    ye = -ys[0] - pad_w / 2 - 0.3                                       # where the pad row begins (abs y)
+    for sy in (-1, 1):
+        items.append(fp_line(-sx, sy * hl, sx, sy * hl, 'F.SilkS'))
+        if hl > ye + 0.2:
+            items.append(fp_line(-sx, sy * hl, -sx, sy * ye, 'F.SilkS'))
+            items.append(fp_line(sx, sy * hl, sx, sy * ye, 'F.SilkS'))
+    items.append(fp_line(-(pad_x + pad_l / 2 + 0.3), ys[0] - pad_w / 2, -(pad_x + pad_l / 2 + 0.3), ys[0] + pad_w / 2, 'F.SilkS', 0.3))
+    cx, cy = pad_x + pad_l / 2 + 0.25, max(hl, -ys[0] + pad_w / 2) + 0.25
+    items.append(fp_rect(-cx, -cy, cx, cy, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 0, 'F.Fab', min(1.0, body_w / 5), 0.15))
+    items.append(model(MODEL + model_name + '.wrl'))
+    write_fp(name, footprint(name, descr, tags, 'smd', items, -(cy + 0.8), cy + 0.8))
+
+# Toshiba SOP14-P-300-1.27A (TC74HC00AF, IC23): body 10.3 x 5.3 mm, lead span 7.8 +/-0.3, pitch 1.27, lead 0.43 wide,
+# foot 0.8 +/-0.2, 1.9 mm max tall (Toshiba TC74HC00AP/AF datasheet 2026-04-21, outline page). No stock KiCad
+# footprint has this 5.3 mm body with 14 leads at 1.27 mm (SOIC-14 is 3.9 mm, SOIC-14W 7.5 mm).
+so_footprint('SOP-14_5.3x10.3mm_P1.27mm', 14, 5.3, 10.3, 3.5, 1.9, 0.6, 1.27,
+             'SOP-14, 5.3 x 10.3 mm body, 7.8 mm lead span, 1.27 mm pitch, 1.9 mm tall (EIAJ 300 mil SOP; Toshiba '
+             'SOP14-P-300-1.27A as on the TC74HC00AF). From the Toshiba outline drawing.',
+             'SOP SOP14 EIAJ Toshiba TC74HC00AF 74HC', 'SOP-14_5.3x10.3mm')
+# Renesas/Mitsubishi 8P2S-A = P-SOP8-4.4x5-1.27 (M51953AFP IC7, M5218AFP IC20/22) and NEC P-LSOP8-4.4x5.2-1.27 = G2
+# "225 mil" (uPC4570G2, IC16-18/21/24): body 4.4 wide x 5.0/5.2 long, lead span HE 5.9-6.5 mm, pitch 1.27, lead 0.4,
+# foot 0.2-0.6, 1.9 mm max tall (M51953A/B datasheet REJ03D0776-0200 page 10; uPC4570 R03DS0135EJ0200 page 10).
+so_footprint('SOP-8_4.4x5.0mm_P1.27mm', 8, 4.4, 5.0, 2.95, 1.7, 0.6, 1.27,
+             'SOP-8, 4.4 x 5.0 mm body, 6.2 mm lead span, 1.27 mm pitch (Mitsubishi/Renesas 8P2S-A, P-SOP8-4.4x5-1.27; '
+             'also NEC P-LSOP8-4.4x5.2-1.27, the 225 mil G2). From the M51953A and uPC4570 datasheet drawings.',
+             'SOP SOP8 8P2S-A M51953AFP M5218AFP uPC4570G2 225mil', 'SOP-8_4.4x5.0mm')
+# Toshiba SOP8-P-1.27 (TC7WU04F, IC11): body 5.0 x 3.1 mm, lead span 4.5 +0.3/-0.2, pitch 1.27, lead 0.35, 1.5 mm tall
+# (TC7WU04F/FU/FK datasheet 2009-09-30 page 5).
+so_footprint('SOP-8_3.1x5.0mm_P1.27mm', 8, 3.1, 5.0, 2.2, 1.5, 0.6, 1.27,
+             'SOP-8, 3.1 x 5.0 mm body, 4.5 mm lead span, 1.27 mm pitch, 1.5 mm tall (Toshiba SOP8-P-1.27 as on the '
+             'TC7WU04F). From the Toshiba package drawing.', 'SOP SOP8 Toshiba TC7WU04F 7W', 'SOP-8_3.1x5.0mm')
+# Panasonic SOJ026-P-0300A (MN41C4256ASJ-07, IC9): 20 J-leads in 26 positions, 300 mil: body 17.15 x 7.62 mm (8.4 over
+# the leads), pitch 1.27 with a 5.08 mm gap (1.27 x 4, 5.08, 1.27 x 4), 3.5 mm tall, lead 0.45 wide, 6.8 mm between the
+# J-bends (datasheet MN41C4256A/AL/ASJ page 22). Pads as KiCad's SOJ-24_7.62x15.875mm (+/-3.6, 2.1 x 0.6).
+so_footprint('SOJ-20-26_7.62x17.15mm_P1.27mm', 20, 7.62, 17.15, 3.6, 2.1, 0.6, 1.27,
+             'SOJ-20 in a 26-position 300 mil body, 17.15 x 7.62 mm (8.4 mm over the J-leads), 1.27 mm pitch with a 5.08 mm '
+             'centre gap (Panasonic SOJ026-P-0300A, MN41C4256ASJ 256K x 4 DRAM). From the Panasonic drawing.',
+             'SOJ SOJ-20 SOJ-26 DRAM MN41C4256ASJ', 'SOJ-20-26_7.62x17.15mm', j_lead=True, gaps=((5, 5.08),))
+
+# --- Seiko Epson SG-531P half-size DIP oscillator with its leads formed outward for surface mounting (X2, X4) ---------
+# SG-51/531 datasheet: body 13.7 max x 6.6 x 5.3 mm max, four 0.51 mm leads on a 7.62 x 7.62 mm square (DIP-8 corner
+# positions 1, 4, 5, 8); pin 1 OE, 4 GND, 5 OUT, 8 VDD. On the harmony board the leads are bent outward at the body base
+# (photo IMG_1397): pads 2.4 mm long on the 7.62 mm pitch, starting just outside the 6.6 mm body. Pad reach from the photo.
+sg_items = []
+for num, sx, sy in (('1', -1, 1), ('4', 1, 1), ('5', 1, -1), ('8', -1, -1)):
+    sg_items.append(pad_smd(num, sx * 3.81, sy * 4.6, 1.2, 2.4))
+sg_items += [fp_rect(-6.85, -3.3, 6.85, 3.3, 'F.Fab'),
+             fp_line(-6.85, -2.3, -5.85, -3.3, 'F.Fab'),
+             fp_rect(-6.96, -3.41, 6.96, 3.41, 'F.SilkS'),
+             fp_line(-4.7, 3.9, -4.7, 5.9, 'F.SilkS', 0.3),                     # pin-1 mark beside pad 1
+             fp_rect(-7.1, -6.05, 7.1, 6.05, 'F.CrtYd', 0.05),
+             fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15),
+             fp_text('1 OE 4 GND 5 OUT 8 VDD', 0, 1.8, 'F.Fab', 0.6, 0.1),
+             model(MODEL + 'Oscillator_SG-531P_SMD.wrl')]
+write_fp('Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads',
+         footprint('Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads',
+                   'Seiko Epson SG-531P / SG-531PH half-size DIP crystal oscillator (13.7 x 6.6 x 5.3 mm) surface-mounted with '
+                   'its four leads bent outward, as Roland fits it: pads on the 7.62 x 7.62 mm DIP-8 corner positions 1, 4, 5, 8. '
+                   'Body from the Epson SG-51/531 datasheet, lead reach from a board photo. Symbol: stock Oscillator:SG-531.',
+                   'oscillator SG-531 SG-531PH Epson SMD formed leads Roland', 'smd', sg_items, -7.0, 7.0))
+
+
+# --- Hitachi H8/3040 (HD6433040F16, IC1): 100-pin QFP FP-100B ----------------------------------------------------------
+# Pin assignment from the H8/3040 Series Hardware Manual, Figure 1-2 and Table 1-2 (FP-100B/TFP-100B). Names give the
+# port first and the bus/peripheral alternates after it (mode 5 style); the mode pins MD2-0 select which function the
+# address and data pins have. Active-low names carry the manual's overlines.
+def _h8(num, name, t='bidirectional'):
+    return (str(num), name, t)
+h8_left = [_h8(62, '~{RES}', 'input'), _h8(61, '~{STBY}', 'input'), _h8(63, '~{NMI}', 'input'), _h8(9, '~{RESO}', 'open_collector'),
+           None, _h8(72, 'MD0', 'input'), _h8(73, 'MD1', 'input'), _h8(74, 'MD2', 'input'),
+           None, _h8(65, 'EXTAL', 'input'), _h8(66, 'XTAL', 'passive'), _h8(60, 'ø', 'output'),
+           None, _h8(17, 'P40/D0'), _h8(18, 'P41/D1'), _h8(19, 'P42/D2'), _h8(20, 'P43/D3'), _h8(22, 'P44/D4'), _h8(23, 'P45/D5'),
+           _h8(24, 'P46/D6'), _h8(25, 'P47/D7'), _h8(26, 'P30/D8'), _h8(27, 'P31/D9'), _h8(28, 'P32/D10'), _h8(29, 'P33/D11'),
+           _h8(30, 'P34/D12'), _h8(31, 'P35/D13'), _h8(32, 'P36/D14'), _h8(33, 'P37/D15'),
+           None, _h8(35, 'P10/A0'), _h8(36, 'P11/A1'), _h8(37, 'P12/A2'), _h8(38, 'P13/A3'), _h8(39, 'P14/A4'), _h8(40, 'P15/A5'),
+           _h8(41, 'P16/A6'), _h8(42, 'P17/A7'), _h8(44, 'P20/A8'), _h8(45, 'P21/A9'), _h8(46, 'P22/A10'), _h8(47, 'P23/A11'),
+           _h8(48, 'P24/A12'), _h8(49, 'P25/A13'), _h8(50, 'P26/A14'), _h8(51, 'P27/A15'), _h8(52, 'P50/A16'), _h8(53, 'P51/A17'),
+           _h8(54, 'P52/A18'), _h8(55, 'P53/A19'),
+           None, _h8(68, 'P63/~{AS}'), _h8(69, 'P64/~{RD}'), _h8(70, 'P65/~{HWR}'), _h8(71, 'P66/~{LWR}'), _h8(57, 'P60/~{WAIT}'),
+           _h8(58, 'P61/~{BREQ}'), _h8(59, 'P62/~{BACK}')]
+h8_right = [_h8(34, 'VCC', 'power_in'), _h8(67, 'VCC', 'power_in'), _h8(100, 'VCC', 'power_in'), _h8(75, 'AVCC', 'power_in'),
+            _h8(76, 'VREF', 'input'), None,
+            _h8(10, 'VSS', 'power_in'), _h8(21, 'VSS', 'power_in'), _h8(43, 'VSS', 'power_in'), _h8(56, 'VSS', 'power_in'),
+            _h8(64, 'VSS', 'power_in'), _h8(91, 'VSS', 'power_in'), _h8(85, 'AVSS', 'power_in'), None,
+            _h8(90, 'P84/~{CS0}'), _h8(89, 'P83/~{CS1}/~{IRQ3}'), _h8(88, 'P82/~{CS2}/~{IRQ2}'), _h8(87, 'P81/~{CS3}/~{IRQ1}'),
+            _h8(86, 'P80/~{RFSH}/~{IRQ0}'), None,
+            _h8(11, 'P90/TxD0'), _h8(12, 'P91/TxD1'), _h8(13, 'P92/RxD0'), _h8(14, 'P93/RxD1'), _h8(15, 'P94/SCK0/~{IRQ4}'),
+            _h8(16, 'P95/SCK1/~{IRQ5}'), None,
+            _h8(77, 'P70/AN0', 'input'), _h8(78, 'P71/AN1', 'input'), _h8(79, 'P72/AN2', 'input'), _h8(80, 'P73/AN3', 'input'),
+            _h8(81, 'P74/AN4', 'input'), _h8(82, 'P75/AN5', 'input'), _h8(83, 'P76/AN6/DA0'), _h8(84, 'P77/AN7/DA1'), None,
+            _h8(92, 'PA0/TP0/~{TEND0}/TCLKA'), _h8(93, 'PA1/TP1/~{TEND1}/TCLKB'), _h8(94, 'PA2/TP2/TIOCA0/TCLKC'),
+            _h8(95, 'PA3/TP3/TIOCB0/TCLKD'), _h8(96, 'PA4/TP4/TIOCA1/A23'), _h8(97, 'PA5/TP5/TIOCB1/A22'),
+            _h8(98, 'PA6/TP6/TIOCA2/A21'), _h8(99, 'PA7/TP7/TIOCB2/A20'), None,
+            _h8(1, 'PB0/TP8/TIOCA3'), _h8(2, 'PB1/TP9/TIOCB3'), _h8(3, 'PB2/TP10/TIOCA4'), _h8(4, 'PB3/TP11/TIOCB4'),
+            _h8(5, 'PB4/TP12/TOCXA4'), _h8(6, 'PB5/TP13/TOCXB4'), _h8(7, 'PB6/TP14/~{DREQ0}'), _h8(8, 'PB7/TP15/~{DREQ1}/~{ADTRG}')]
+assert sorted(int(p[0]) for p in h8_left + h8_right if p) == list(range(1, 101))
+symbols.append(box_symbol(
+    'HD6433040F', 'U', h8_left, h8_right, 'Package_QFP:LQFP-100_14x14mm_P0.5mm',
+    'https://www.renesas.com/en/document/mah/h83040-series-hardware-manual',
+    'Hitachi H8/3040 16-bit microcontroller (HD6433040F: 64 KB mask ROM, 2 KB RAM, 16 MHz), 100-pin QFP FP-100B '
+    '(14 x 14 mm body, 0.5 mm pitch, 16 mm lead span, 2.7 mm thick; the LQFP-100_14x14mm land pattern fits). Pin names '
+    'give the port and its bus or peripheral alternate; MD2-0 select the operating mode. Also covers the HD6433041/42 '
+    'and the HD6473042 PROM part in the same package. Control CPU (IC1) of the Sega Super Prologue 21 harmony board.',
+    'H8 H8/3040 HD6433040 Hitachi microcontroller QFP-100 harmony', 'LQFP*14x14mm*P0.5mm* QFP*14x14mm*P0.5mm*'))
+
+# --- Mitsubishi M51953AFP (IC7): voltage-detecting reset IC, 8-pin SOP ------------------------------------------------
+# Pin arrangement from the M51953A/B, M51954A/B datasheet (Renesas REJ03D0776-0200): 4 GND, 5 delay capacitor,
+# 6 output, 7 power supply, 1/2/3/8 NC. "A" = output with constant-current load (internal pull-up), "L" reset type:
+# the output is low while VCC is below the 4.2 V (typ.) threshold and for the delay set by Cd (td = 0.34 us per pF).
+symbols.append(box_symbol(
+    'M51953AFP', 'U', [('7', 'VCC', 'power_in'), None, ('5', 'Cd', 'passive'), None, ('4', 'GND', 'power_in')],
+    [None, ('6', '~{RESET}', 'output'), None, ('1', 'NC', 'no_connect'), ('2', 'NC', 'no_connect'), ('3', 'NC', 'no_connect'),
+     ('8', 'NC', 'no_connect')],
+    f'{LIBNAME}:SOP-8_4.4x5.0mm_P1.27mm', 'https://www.renesas.com/en/document/dst/m51953ab-m51954ab-datasheet',
+    'Mitsubishi (Renesas) M51953AFP voltage-detecting / system-reset IC: active-low reset output with constant-current '
+    'pull-up, 4.2 V typ. threshold, power-on delay set by the capacitor on Cd (td = 0.34 us x Cd[pF]), VCC 2-17 V. '
+    '8-pin SOP 8P2S-A (4.4 x 5.0 mm); pins 1, 2, 3, 8 NC. Power-on reset (IC7) on the Sega Super Prologue 21 harmony board.',
+    'reset supervisor voltage detector M51953 Mitsubishi Renesas', 'SOP*4.4x5*'))
+
+# --- Panasonic MN41C4256ASJ-07 (IC9): 256K x 4 fast-page DRAM, SOJ-26/20 --------------------------------------------
+# Pin assignment (SOJ, top view) from the MN41C4256A/AL/ASJ datasheet page 1: 1 DQ1, 2 DQ2, 3 WE, 4 RAS, 5 NC, 6-9 A0-A3,
+# 10 VCC, 11-15 A4-A8, 16 OE, 17 CAS, 18 DQ3, 19 DQ4, 20 VSS.
+symbols.append(box_symbol(
+    'MN41C4256ASJ', 'U',
+    [('6', 'A0', 'input'), ('7', 'A1', 'input'), ('8', 'A2', 'input'), ('9', 'A3', 'input'), ('11', 'A4', 'input'),
+     ('12', 'A5', 'input'), ('13', 'A6', 'input'), ('14', 'A7', 'input'), ('15', 'A8', 'input'), None,
+     ('4', '~{RAS}', 'input'), ('17', '~{CAS}', 'input'), ('3', '~{WE}', 'input'), ('16', '~{OE}', 'input')],
+    [('10', 'VCC', 'power_in'), None, ('1', 'DQ1', 'bidirectional'), ('2', 'DQ2', 'bidirectional'), ('18', 'DQ3', 'bidirectional'),
+     ('19', 'DQ4', 'bidirectional'), None, None, None, None, None, ('5', 'NC', 'no_connect'), None, ('20', 'VSS', 'power_in')],
+    f'{LIBNAME}:SOJ-20-26_7.62x17.15mm_P1.27mm', 'https://www.datasheetarchive.com/?q=MN41C4256ASJ',
+    'Panasonic MN41C4256ASJ-07 CMOS DRAM, 262,144 x 4 bit, 70 ns, fast page mode, 512 refresh cycles / 8 ms, 5 V; '
+    '20-pin SOJ in a 26-position 300 mil body. Pins 1 DQ1, 2 DQ2, 3 WE, 4 RAS, 5 NC, 6-9 A0-A3, 10 VCC, 11-15 A4-A8, '
+    '16 OE, 17 CAS, 18 DQ3, 19 DQ4, 20 VSS. Delay memory (IC9) on the Sega Super Prologue 21 harmony board.',
+    'DRAM 256Kx4 1Mbit fast page MN41C4256 Panasonic SOJ', 'SOJ*20*'))
+
+# --- NEC uPD63200GS (IC14): 18-bit 2-channel audio DAC, 16-pin SOP 300 mil -------------------------------------------
+# Pin connection (top view) from the Japanese datasheet S10300JJ2V0DS00 (1995-07) page 2; package P16GM-50-300B-1
+# page 17: body 10.46 max x 5.6 mm, lead span 7.7 +/-0.3, pitch 1.27, 1.8 mm tall: KiCad SOIC-16W_5.3x10.2mm_P1.27mm fits.
+symbols.append(box_symbol(
+    'uPD63200GS', 'U',
+    [('4', 'DVDD', 'power_in'), ('7', 'AVDD', 'power_in'), ('8', 'AVDD', 'power_in'), None,
+     ('16', 'CLK', 'input'), ('15', 'SI/LSI', 'input'), ('14', 'LRSEL/RSI', 'input'), ('13', 'LRCK/WDCK', 'input'), None,
+     ('1', '4/8FS_SEL', 'input'), ('3', '16/18BIT_SEL', 'input'), None,
+     ('2', 'DGND', 'power_in'), ('5', 'AGND', 'power_in'), ('12', 'AGND', 'power_in')],
+    [None, None, None, None, ('11', 'L.OUT', 'output'), ('10', 'L.REF', 'passive'), None, ('6', 'R.OUT', 'output'),
+     ('9', 'R.REF', 'passive')],
+    'Package_SO:SOIC-16W_5.3x10.2mm_P1.27mm', 'https://www.datasheetarchive.com/?q=uPD63200GS',
+    'NEC uPD63200GS 18-bit 2-channel audio D/A converter, 8x oversampling digital filter, serial (MSB first) or 16/18-bit '
+    'parallel-word input, 5 V, 16-pin SOP 300 mil (P16GM-50-300B-1: 10.46 x 5.6 mm, 7.7 mm span, SOIC-16W_5.3x10.2mm fits). '
+    'Pins 1 4/8fs select, 2 DGND, 3 16/18-bit select, 4 DVDD, 5/12 AGND, 6 R out, 7/8 AVDD, 9 R ref, 10 L ref, 11 L out, '
+    '13 LRCK/WDCK, 14 LRSEL/RSI, 15 SI/LSI, 16 CLK. Audio DAC (IC14) on the Sega Super Prologue 21 harmony board.',
+    'DAC audio 18-bit uPD63200 NEC', 'SOIC*16W*5.3x10.2mm*'))
+
+# --- AKM AK5345-VS (IC13): 16-bit 2-channel delta-sigma ADC, 28-pin SOP. BEST-EFFORT pin map --------------------------
+# No AK5345 datasheet could be found (2026-12-03: not on AKM's site, alldatasheet, datasheetarchive, digchip; the AK5343,
+# AK5344 and AK5350 named beside it in the AKM catalogue are missing too, and the AKD5350 board belongs to the AK5350, a
+# 28-pin VSOP with a different pin order). The map below is the AK5340-VS, the 18-bit member of the same 28-pin SOP
+# family (alldatasheet.com document 128449, "C-MOS 18-BIT 2 CHANNEL A/D CONVERTER", pin-reference page): INFERRED for the
+# AK5345, whose 16-bit output matches the AK5340 with SEL18 (pin 9) low. Verify against the board before trusting it.
+symbols.append(box_symbol(
+    'AK5345-VS', 'U',
+    [('4', 'AVDD', 'power_in'), ('18', 'DVDD', 'power_in'), ('24', 'DVDD', 'power_in'), None,
+     ('1', 'AINL+', 'input'), ('2', 'AINL-', 'input'), ('28', 'AINR+', 'input'), ('27', 'AINR-', 'input'), None,
+     ('3', 'VREF_IN', 'input'), ('26', 'VREF_OUT', 'output'), None,
+     ('20', 'CLK', 'input'), ('12', 'CMODE', 'input'), ('13', 'SMODE', 'input'), ('9', 'SEL18', 'input'), ('10', '~{PD}', 'input'),
+     None, ('5', 'AGND', 'power_in'), ('19', 'DGND', 'power_in')],
+    [None, None, None, None, ('16', 'SDATA', 'output'), ('15', 'SCLK', 'bidirectional'), ('14', 'L/R', 'bidirectional'),
+     ('17', 'FSYNC', 'bidirectional'), None, ('8', 'TST1', 'bidirectional'), ('11', 'TST2', 'input'), ('21', 'TST3', 'bidirectional'),
+     ('22', 'TST4', 'input'), None, ('6', 'NC', 'no_connect'), ('7', 'NC', 'no_connect'), ('23', 'NC', 'no_connect'),
+     ('25', 'NC', 'no_connect')],
+    'Package_SO:SOIC-28W_7.5x18.7mm_P1.27mm', 'https://www.alldatasheet.com/datasheet-pdf/pdf/128449/ETC1/AK5340-VS.html',
+    'AKM AK5345-VS 16-bit 2-channel 64x delta-sigma audio ADC, 5 V, serial output, 28-pin SOP 7.5 x 18.7 x 2.2 mm '
+    '(stock SOIC-28W_7.5x18.7mm fits). BEST-EFFORT: no AK5345 datasheet found; pin names and numbers are those of the '
+    'AK5340-VS, the 18-bit member of the same family (alldatasheet document 128449), INFERRED for the AK5345. Pins 1/2 '
+    'AINL+/-, 27/28 AINR-/+, 3 VREF in, 26 VREF out, 4 AVDD, 5 AGND, 18/24 DVDD, 19 DGND, 20 CLK, 9 SEL18, 10 PD, 12 CMODE, '
+    '13 SMODE, 14 L/R, 15 SCLK, 16 SDATA, 17 FSYNC, 8/11/21/22 TST1-4, 6/7/23/25 NC. Mic-path ADC (IC13) on the Sega Super '
+    'Prologue 21 harmony board.', 'ADC audio 16-bit delta-sigma AK5345 AK5340 AKM best-effort', 'SOIC*28W*7.5x18.7mm*'))
+
+# --- Toshiba TC7WU04F (IC11): triple unbuffered inverter, SOP-8 ------------------------------------------------------
+# Pin configuration from the TC7WU04F/FU/FK datasheet (2009-09-30) page 2: 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y,
+# 8 VCC. Unbuffered (single-stage) inverters, meant for crystal oscillators; VCC 2-6 V.
+symbols.append(box_symbol(
+    'TC7WU04F', 'U',
+    [('8', 'VCC', 'power_in'), None, ('1', '1A', 'input'), ('3', '2A', 'input'), ('6', '3A', 'input'), None, ('4', 'GND', 'power_in')],
+    [None, None, ('7', '1Y', 'output'), ('5', '2Y', 'output'), ('2', '3Y', 'output')],
+    f'{LIBNAME}:SOP-8_3.1x5.0mm_P1.27mm', 'https://toshiba.semicon-storage.com/info/TC7WU04F_datasheet_en_20090930.pdf',
+    'Toshiba TC7WU04F triple unbuffered CMOS inverter (crystal-oscillator inverter), VCC 2-6 V, 8-pin SOP8-P-1.27 '
+    '(3.1 x 5.0 mm). Pins 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC. Drives the 22.5792 MHz crystal (IC11/X6) on '
+    'the Sega Super Prologue 21 harmony board.', 'inverter unbuffered oscillator 7WU04 TC7WU04 Toshiba', 'SOP*3.1x5*'))
+
+
 # --- Kycon STX-3120-3B 3.5 mm stereo jack (Adafruit 1699 "breadboard-friendly") -----
 # Kycon STX-3120 drawing: body 12.0 wide x 10.0 tall, 14.1 deep including a 3.5 mm bezel (dia 6.8, hole 3.6 at 6.5
 # above the PCB); pins 1.0 x 0.5 mm: pin 1 (sleeve) centred, 3.0 mm behind the bezel; pins 2 (tip) and 5 (ring)

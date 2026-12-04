@@ -49,6 +49,16 @@ dimension and what is still unverified. Regenerate the library with `python3 too
 | Sharp PC900V photocoupler | `PC900V` | stock `Package_DIP:DIP-6_W7.62mm` | exact (Sharp drawing) |
 | Toshiba TLP2962 photocoupler | `TLP2962` | stock `Package_DIP:DIP-8_W7.62mm` | exact (Toshiba drawing) |
 | ProtoSupplies PSB-1 proto board | none (mechanical) | `ProtoSupplies_PSB-1`, `_DCKit`, `_Grid`, `PSB-1_Header_*` + STEP | outline/holes/grid exact, input-section parts +/-0.15 mm, V-rail continuity unverified |
+| Roland RSP2 / Ricoh RF5C332 (best-effort) | `RF5C332` | `QFP-100_14x20mm_P0.65mm_RF5C332` + stock PQFP STEP | pins KNOWN (VS-880EX service notes); body 14 x 20 mm, 0.65 mm pitch INFERRED from photos; pin types INFERRED |
+| Roland ESP2 / Toshiba TC170C140AF-003 (best-effort) | `TC170C140AF-003` | `QFP-144_28x28mm_P0.65mm_TC170C140AF-003` + stock PQFP STEP | pins KNOWN (two VS-880EX drawings); body 28 x 28 mm, 0.65 mm pitch INFERRED; pin types INFERRED |
+| Hitachi H8/3040 HD6433040F | `HD6433040F` | stock `Package_QFP:LQFP-100_14x14mm_P0.5mm` | exact (H8/3040 manual Table 1-2, Fig. F-1) |
+| Mitsubishi M51953AFP reset IC | `M51953AFP` | `SOP-8_4.4x5.0mm_P1.27mm` + VRML/STEP | exact (Renesas REJ03D0776-0200) |
+| Panasonic MN41C4256ASJ DRAM | `MN41C4256ASJ` | `SOJ-20-26_7.62x17.15mm_P1.27mm` + VRML/STEP | exact (Panasonic datasheet page 22) |
+| NEC uPD63200GS audio DAC | `uPD63200GS` | stock `Package_SO:SOIC-16W_5.3x10.2mm_P1.27mm` | exact pins (NEC S10300JJ2V0DS00); body 5.6 vs 5.3 mm |
+| Toshiba TC7WU04F inverter | `TC7WU04F` | `SOP-8_3.1x5.0mm_P1.27mm` + VRML/STEP | exact (Toshiba 2009-09-30) |
+| AKM AK5345-VS audio ADC (best-effort) | `AK5345-VS` | stock `Package_SO:SOIC-28W_7.5x18.7mm_P1.27mm` | pin map INFERRED from the AK5340-VS sibling; package from the AKM catalogue |
+| Toshiba TC74HC00AF EIAJ SOP-14 | stock `74xx:74HC00` | `SOP-14_5.3x10.3mm_P1.27mm` + VRML/STEP | exact (Toshiba 2026-04-21) |
+| Epson SG-531P oscillator, formed leads | stock `Oscillator:SG-531` | `Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads` + VRML/STEP | body and lead positions exact (Epson); lead reach from a photo |
 
 Redistributable vendored sources live in `lib/vendor/` (Teensy: MIT; Espressif: CC-BY-SA 4.0; Adafruit EagleCAD boards: CC-BY-SA 3.0); 3D models in `lib/3d/`. Vendor documents and models without redistribution terms (DFRobot CAD/PDFs, lcdwiki drawing, Waveshare images, Lonely Binary guide and STEP) stay in the private overlay repo and are only linked here. Footprints reference models as
 `${TBD_KICAD_DIR}/lib/3d/...`; set the `TBD_KICAD_DIR` path variable to the checkout (Preferences > Configure Paths).
@@ -433,3 +443,124 @@ versions are drop-ins with the same pad numbers, origin and orientation; the dra
 - 8-pin DIP 11-10C4S: body 9.66 x 6.4 mm, 7.62 mm row, 2.54 mm pitch, 0.5 x 0.25 mm leads; pins 2 anode, 3 cathode,
   5 GND, 6 VO, 8 VCC, 1/4/7 NC (Toshiba sheet rev 4.0, 2016-12-14). Stock `Package_DIP:DIP-8_W7.62mm` matches.
 
+## Sega Super Prologue 21 harmony board (Roland 01-HR-SE), 2026-12-03
+
+The harmony board is the Roland-made vocal-harmony card inside the Sega Super Prologue 21 karaoke machine. Its
+143-row component list (`HarmonyBoard_components.csv` in the TechDocs harmony-board research folder) was gone
+through part by part; this section records what the library gained from it, what stock KiCad already covered, and
+what could not be added. Two editions of a best-effort datasheet exist for each Roland chip: the public one is in
+`docs/datasheets/` here and is what the symbols link to; the private one (TechDocs paths, photo crops) stays in
+TechDocs and is linked from tbd-kicad-private. The packs' `Photos/` folders (crops of third-party photos) are not
+in either repository.
+
+### Roland custom chips (own best-effort packs, `lib/best-effort/`)
+
+No maker datasheet exists for either chip. The symbol, footprint, pinout CSV and PDF in `lib/best-effort/<chip>/`
+and `docs/datasheets/` are our own compilations, written by `make_custom_ds.py` in the TechDocs harmony-board tools
+from the Roland VS-880EX service notes; regenerate them there rather than editing the copies here. `gen_lib.py`
+reads them unchanged, only re-pointing the footprint and datasheet fields.
+
+- **RF5C332, Roland RSP2 (R00785101), Ricoh; IC12.** 100-pin QFP, 30/20/30/20 leads. Pin numbers and names KNOWN
+  from the VS-880EX IC26 symbol (one drawing, so no cross-check). Audio I/O and processing hub: serial audio in
+  (AIN*), out (DAD*), its own 16-bit memory bus (YD*/YA*/RAS*), a 16-bit host register port (MD*/MA*), the C-port
+  link to the ESP2, clocks (YCK from a 50 MHz oscillator in the VS-880). VDD 27/45/66/95, GND 14/39/57/90/99. Body
+  14 x 20 mm and 0.65 mm pitch INFERRED from photos against the 1.27 mm pitch of IC23; lead length and outline never
+  measured, so the footprint is KiCad's `PQFP-100_14x20mm_P0.65mm` pads renamed and the 3D body is KiCad's generic
+  PQFP STEP (`${KICAD9_3DMODEL_DIR}`), not a model of the real part. Pin electrical types INFERRED from names; supply
+  probably 5 V (INFERRED).
+- **TC170C140AF-003, Roland ESP2 (R00892556), Toshiba gate array; IC4.** 144-pin QFP. All 144 pin names KNOWN and
+  identical in two independent VS-880EX drawings (IC28, IC703). Effects / pitch-shift DSP: 24-bit memory bus
+  (ED0-23, EA0-9, RAS/CAS/WE), 8-bit host port (CD0-7, CA0-13, CS/RD/WR, INT0/1, RST1/2), serial audio in/out, TRS/TRR
+  transfer ports to the RSP2, OSC in (67.7376 MHz on the harmony board). 33 power pins. Body 28 x 28 mm, 0.65 mm
+  pitch INFERRED from photos; footprint = stock `PQFP-144_28x28mm_P0.65mm` pads renamed, generic PQFP 3D body.
+- Both symbols have unit A (signals grouped by function) and unit B (power). Treat ERC results on them with care.
+
+### Other ICs (maker datasheets in TechDocs unless noted)
+
+- **IC1 Hitachi HD6433040F16, H8/3040** (64 KB mask ROM, 16 MHz): symbol `HD6433040F` from the H8/3040 Series
+  Hardware Manual, Figure 1-2 and Table 1-2. Pin 1 top-left, counter-clockwise, as KiCad's QFP footprints. Names
+  give the port and its alternate (`P10/A0`, `P63/~{AS}`...); which alternate is live depends on the mode pins
+  MD2-0, set on the harmony board by the straps R100-R103/R114 (mapping unresolved). FP-100B: 14 x 14 mm body,
+  0.5 mm pitch, 16.0 mm lead span (manual Fig. F-1), so stock `Package_QFP:LQFP-100_14x14mm_P0.5mm` is the land
+  pattern; the real body is 2.7 mm thick, not the LQFP's 1.4 mm.
+- **IC3 ST M27C512-10F1** 64K x 8 UV EPROM in FDIP28W (600 mil windowed ceramic), socketed: stock
+  `Memory_EPROM:27C512` + `Package_DIP:DIP-28_W15.24mm` (`_Socket` for the socket).
+- **IC7 Mitsubishi M51953AFP** reset IC: symbol `M51953AFP` from the Renesas M51953A/B datasheet (4 GND, 5 Cd,
+  6 output, 7 VCC, 1/2/3/8 NC; 4.2 V typ. threshold, delay 0.34 us per pF on Cd). Package 8P2S-A (P-SOP8-4.4x5-1.27):
+  body 5.0 x 4.4 mm, lead span HE 5.9-6.5 mm, pitch 1.27, lead 0.35-0.5, foot 0.2-0.6 mm, 1.9 mm max tall: footprint
+  `SOP-8_4.4x5.0mm_P1.27mm` (pads +/-2.95, 1.7 x 0.6). Not a stock size (stock SOIC-8 is 3.9 mm, SOIC-8 5.3 x 5.3 the
+  EIAJ 5.3 mm).
+- **IC9 Panasonic MN41C4256ASJ-07** 256K x 4 DRAM, 70 ns: symbol `MN41C4256ASJ` from the Panasonic datasheet page 1
+  (SOJ top view). Package SOJ026-P-0300A: 20 J-leads in 26 positions (5, gap of 4, 5 per side: 1.27 x 4, 5.08,
+  1.27 x 4), body 17.15 x 7.62 mm, 8.4 mm over the leads, 3.5 mm tall, lead 0.45 wide, 6.8 mm between the J-bends
+  (page 22): footprint `SOJ-20-26_7.62x17.15mm_P1.27mm` with the pad geometry of stock `SOJ-24_7.62x15.875mm`.
+- **IC11 Toshiba TC7WU04F** triple unbuffered inverter (crystal oscillator for X6 22.5792 MHz with R11 1 M and
+  C16/C17): symbol `TC7WU04F` from the Toshiba TC7WU04F/FU/FK datasheet (fetched 2026-12-03, kept in
+  tbd-kicad-private): 1 1A, 2 3Y, 3 2A, 4 GND, 5 2Y, 6 3A, 7 1Y, 8 VCC. Package SOP8-P-1.27: body 5.0 x 3.1 mm,
+  lead span 4.5 +0.3/-0.2, pitch 1.27, lead 0.35, 1.5 mm tall: footprint `SOP-8_3.1x5.0mm_P1.27mm`. The part was
+  identified from its marking only (INFERRED in the component list).
+- **IC13 AKM AK5345-VS** 16-bit 2-ch ADC: symbol `AK5345-VS`, BEST-EFFORT. No AK5345 datasheet exists anywhere
+  reachable (AKM, alldatasheet, datasheetarchive, digchip, the ALSA and Arrow AKM archives; the Internet Archive was
+  offline on 2026-12-03). The TechDocs file is an AKM catalogue page that names the AK5343 and AK5344 as compatible
+  parts and the AKD5350 evaluation board: the AK5343/AK5344 have no datasheet online either, and the AKD5350 belongs
+  to the AK5350, a 20-bit part in a 28-pin VSOP whose block diagram on that page gives a different pin order
+  (AINR+/- 3/4, VREF 5, VA 6, AGND 7, AINL+/- 8/9, TST1-5 10-13/16-17, VD 14, DGND 15, PD 18, MCLK 19, SCLK 20, L/R 21,
+  FSYNC 22, SDATA 23, CMODE 24, SMODE 25, VB 26). What alldatasheet does hold is a pin-reference page for the
+  **AK5340-VS**, the 18-bit member of the same 28-pin SOP family (document 128449, "C-MOS 18-BIT 2 CHANNEL A/D
+  CONVERTER"): 1 AINL+, 2 AINL-, 3 VREF in, 4 AVDD, 5 AGND, 6/7 NC, 8 TST1, 9 SEL18, 10 PD, 11 TST2, 12 CMODE,
+  13 SMODE, 14 L/R, 15 SCLK, 16 SDATA, 17 FSYNC, 18 DVDD, 19 DGND, 20 CLK, 21 TST3, 22 TST4, 23 NC, 24 DVDD, 25 NC,
+  26 VREF out, 27 AINR-, 28 AINR+. The symbol uses that map, INFERRED for the AK5345 (a 16-bit part looks like the
+  AK5340 with SEL18 low); the pin-1 end and the power pins can be checked against the board photo once a sharper one
+  exists. Package per the catalogue 28-pin SOP 7.5 x 18.7 x 2.2 mm: stock `Package_SO:SOIC-28W_7.5x18.7mm_P1.27mm`.
+  The AK5340-VS page image is kept in tbd-kicad-private.
+- **IC14 NEC uPD63200GS** 18-bit 2-ch audio DAC: symbol `uPD63200GS` from the Japanese datasheet S10300JJ2V0DS00
+  page 2 (1 4/8fs SEL, 2 DGND, 3 16/18bit SEL, 4 DVDD, 5 AGND, 6 R.OUT, 7/8 AVDD, 9 R.REF, 10 L.REF, 11 L.OUT,
+  12 AGND, 13 LRCK/WDCK, 14 LRSEL/RSI, 15 SI/LSI, 16 CLK). Package P16GM-50-300B-1 (page 17): 10.46 max x 5.6 mm
+  body, lead span 7.7 +/-0.3, pitch 1.27, lead 0.40, foot 0.6, 1.8 mm tall. Stock `Package_SO:SOIC-16W_5.3x10.2mm_P1.27mm`
+  has the same span and pitch with a 0.3 mm narrower body outline, so it is used instead of a new footprint.
+- **IC15** unmarked SOT-89 (probably a small regulator): stock `Package_TO_SOT_SMD:SOT-89-3`, no symbol possible.
+- **IC16, 17, 18, 21, 24 NEC uPC4570G2** and **IC20, 22 Mitsubishi M5218AFP** dual op-amps: standard 8-pin dual
+  op-amp pinout (1 OUT1, 2 -IN1, 3 +IN1, 4 V-, 5 +IN2, 6 -IN2, 7 OUT2, 8 V+), so any stock dual op-amp symbol
+  (`Amplifier_Operational:NJM4580`, `NE5532`...) serves. Packages: NEC G2 = P-LSOP8-4.4x5.2-1.27 "225 mil"
+  (4.4 mm body, 5.72 mm nominal span) and Mitsubishi 8P2S-A: both fit `SOP-8_4.4x5.0mm_P1.27mm`.
+- **IC23 Toshiba TC74HC00AF** quad NAND in the EIAJ SOP14-P-300-1.27A: body 10.3 x 5.3 mm, lead span 7.8 +/-0.3,
+  pitch 1.27, lead 0.43, foot 0.8 +/-0.2, 1.9 mm max tall (Toshiba datasheet 2026-04-21, outline page). No stock
+  footprint has this body (SOIC-14 is 3.9 mm, SOIC-14W 7.5 mm): footprint `SOP-14_5.3x10.3mm_P1.27mm` (pads
+  +/-3.5, 1.9 x 0.6). Symbol: stock `74xx:74HC00`.
+- **IC2 Sharp LH52B256N-70** SRAM: not fitted on the units examined (unit C only); its SOP-28 land pattern was
+  not measured, so nothing was added.
+
+### Oscillators, crystals and the formed-lead SG-531
+
+- **X2 Epson SG-531PH C 50.0000M and X4 SG-531PTN C 67.7376M.** The Epson SG-51/531 datasheet shows the SG-531
+  series as a half-size DIP oscillator (13.7 max x 6.6 x 5.3 mm max, four 0.51 mm leads on a 7.62 x 7.62 mm
+  square at the DIP-8 corner positions 1 OE, 4 GND, 5 OUT, 8 VDD; "PH" is the 26-66.7 MHz grade, not a package).
+  On the harmony board the leads are bent outward at the body base and the part is surface-mounted (photo
+  IMG_1397, silkscreen 8 and 5 beside the pads). Footprint `Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads`: pads
+  1.2 x 2.4 mm centred 4.6 mm from the axis on the 7.62 mm pitch, reaching from just outside the body to about
+  5.8 mm; the reach is estimated from the photo (the body and pin positions are datasheet values). Use the stock
+  `Oscillator:SG-531` symbol. For the unmodified DIP part use stock `Oscillator:Oscillator_SeikoEpson_SG-8002DC`.
+- **X1 16.000 MHz and X6 22.5792 MHz** moulded 2-terminal SMD crystals: size not measured, so no footprint was
+  chosen; stock `Device:Crystal` with a `Crystal:Crystal_SMD_*` footprint once measured.
+
+### Transistors, diodes, passives, connectors
+
+- **Q2, Q3, Q8, Q9** marking codes 14 / 24 read as Rohm DTA114E / DTC114E digital transistors (unverified): stock
+  `Transistor_BJT:DTA114E` / `DTC114E` with `Package_TO_SOT_SMD:SOT-23` or `SC-59`. **Q4, Q5** S-Mini codes read
+  as Toshiba 2SA1162 / 2SC2712: stock `Device:Q_PNP_BEC` / `Q_NPN_BEC` with `SC-59`. **Q6, Q7, DA1, DA2** unknown.
+- **RA4** 10 k resistor network, terminal count unresolved; **L6-L8, L12** SMD chokes, size not measured; chip
+  resistors, ceramic and SMD electrolytic capacitors: sizes not measured (the mode straps are noted as 0603), so
+  stock passives footprints once measured. Nothing to add for the 12 PCB-marking rows.
+- **CN7, CN8, CN12, CN15, CN16, CN17** single-row shrouded wire-to-board headers, pitch about 2.5 mm (JST XH class:
+  stock `Connector_JST:JST_XH_BnB-XH-A_1xNN_P2.50mm_Vertical` candidates); **CN10, PH4P** about 2.0 mm (JST PH:
+  `JST_PH_B3B/B4B-PH-K`); **CN13, CN14** pitch not measured. Pitches are photo estimates, not measurements.
+- **26-pin header** (2 x 13, not fitted), **TEST** 2-pin header, **IC3 socket**: stock
+  `Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical`, `PinHeader_1x02`, `Package_DIP:DIP-28_W15.24mm_Socket`.
+
+### Reference files
+
+Public best-effort datasheets: `docs/datasheets/RF5C332_best-effort-datasheet_public.pdf`,
+`TC170C140AF-003_best-effort-datasheet_public.pdf` (10 pages each; cite Roland documents by title, no local paths,
+third-party photos credited but not embedded). tbd-kicad-private lists the TechDocs locations of the private
+editions, the photo crops and the maker datasheets, and keeps the Toshiba TC7WU04F and Epson SG-531 PDFs fetched
+for this work.

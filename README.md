@@ -2,7 +2,8 @@
 
 KiCad 9 symbols, footprints and 3D models for hobby-electronics modules that are awkward to find ready-made:
 development boards, display modules, audio DACs, level-shifter breakouts, an encoder module, optocouplers, solderable
-breadboard and proto boards, a 3.5 mm jack and a MIDI shield. Each part is complete: a symbol with sensible pin types, a footprint
+breadboard and proto boards, a 3.5 mm jack, a MIDI shield, and the ICs of a 1990s Roland audio board including two Roland
+custom chips documented best-effort. Each part is complete: a symbol with sensible pin types, a footprint
 with the real hole pattern, a 3D body for the viewer, and a note on where every dimension came from.
 
 Everything here is generated from Python scripts, so a measurement fix rebuilds the whole library consistently. Use
@@ -61,6 +62,18 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | **Optocouplers** | | | | |
 | Sharp PC900V OPIC photocoupler (MIDI in) | `PC900V` | stock `Package_DIP:DIP-6_W7.62mm` | stock | Sharp drawing (exact) |
 | Toshiba TLP2962 15 MBd photocoupler | `TLP2962` | stock `Package_DIP:DIP-8_W7.62mm` | stock | Toshiba drawing (exact) |
+| **Sega Super Prologue 21 harmony board (Roland 01-HR-SE) ICs** | | | | |
+| Roland RSP2 custom audio DSP (Ricoh RF5C332), 100-pin QFP, best-effort | `RF5C332` (unit A signals, B power) | `QFP-100_14x20mm_P0.65mm_RF5C332` | stock PQFP body | pins from the Roland VS-880EX service notes; body 14 x 20 mm, 0.65 mm pitch inferred from photos; own datasheet in `docs/datasheets/` |
+| Roland ESP2 custom effects DSP (Toshiba TC170C140AF-003), 144-pin QFP, best-effort | `TC170C140AF-003` (unit A signals, B power) | `QFP-144_28x28mm_P0.65mm_TC170C140AF-003` | stock PQFP body | pins from two VS-880EX drawings; body 28 x 28 mm, 0.65 mm pitch inferred from photos; own datasheet in `docs/datasheets/` |
+| Hitachi H8/3040 microcontroller (HD6433040F, FP-100B) | `HD6433040F` | stock `Package_QFP:LQFP-100_14x14mm_P0.5mm` | stock | H8/3040 hardware manual (exact); the real body is 2.7 mm thick |
+| Mitsubishi M51953AFP reset IC, SOP-8 8P2S-A | `M51953AFP` | `SOP-8_4.4x5.0mm_P1.27mm` | VRML + STEP | Renesas datasheet (exact); the footprint also fits the NEC uPC4570G2 and Mitsubishi M5218AFP op-amps |
+| Panasonic MN41C4256ASJ 256K x 4 DRAM, SOJ-20 in 26 positions | `MN41C4256ASJ` | `SOJ-20-26_7.62x17.15mm_P1.27mm` | VRML + STEP | Panasonic datasheet (exact) |
+| NEC uPD63200GS 18-bit audio DAC, SOP-16 300 mil | `uPD63200GS` | stock `Package_SO:SOIC-16W_5.3x10.2mm_P1.27mm` | stock | NEC datasheet (body 5.6 mm, 0.3 mm wider than the stock outline, same span) |
+| AKM AK5345-VS 16-bit stereo audio ADC, SOP-28, best-effort | `AK5345-VS` | stock `Package_SO:SOIC-28W_7.5x18.7mm_P1.27mm` | stock | no AK5345 datasheet exists online; pin map taken from its 18-bit sibling AK5340-VS (inferred), package from the AKM catalogue |
+| Toshiba TC7WU04F triple unbuffered inverter, SOP8-P-1.27 | `TC7WU04F` | `SOP-8_3.1x5.0mm_P1.27mm` | VRML + STEP | Toshiba datasheet (exact) |
+| Toshiba TC74HC00AF quad NAND, EIAJ SOP-14 5.3 mm | stock `74xx:74HC00` | `SOP-14_5.3x10.3mm_P1.27mm` | VRML + STEP | Toshiba datasheet (exact) |
+| NEC uPC4570G2 / Mitsubishi M5218AFP dual op-amps, SOP-8 4.4 mm | stock dual op-amp with the standard pinout, e.g. `Amplifier_Operational:NJM4580` | `SOP-8_4.4x5.0mm_P1.27mm` | VRML + STEP | NEC and Mitsubishi datasheets (exact) |
+| Seiko Epson SG-531P / SG-531PH oscillator surface-mounted with formed leads | stock `Oscillator:SG-531` | `Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads` | VRML + STEP | Epson datasheet (body, lead positions exact); lead reach from a board photo |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
@@ -74,6 +87,9 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | Würth 61304011121 / 61302011821 headers, Samtec SSW-122-01-T-S socket | stock `Connector_Generic:Conn_01xNN` | stock `PinHeader_1x40`, `PinSocket_1x20`, `PinSocket_1x22` | stock | datasheets |
 | 3M N2516-6002RB 2x8 box header | stock `Connector_Generic:Conn_02x08_Odd_Even` | stock `Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical` | stock | |
 | Panasonic EEU-FC1J470 (47 µF 63 V, 8 x 11.5, 3.5 mm) and EEU-FC1H220 (22 µF 50 V, 5 x 11, 2 mm) | stock `Device:C_Polarized` | stock `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm`, `CP_Radial_D5.0mm_P2.00mm` | stock | distributor data |
+| ST M27C512-10F1 EPROM (harmony board IC3, in a socket) | stock `Memory_EPROM:27C512` | stock `Package_DIP:DIP-28_W15.24mm`, `_Socket` | stock | ST datasheet (FDIP28W, 600 mil) |
+| Rohm DTA114E / DTC114E digital transistors, Toshiba 2SA1162 / 2SC2712 (harmony board Q2-Q9, markings read, not verified) | stock `Transistor_BJT:DTA114E`, `DTC114E`, `Device:Q_PNP_BEC` / `Q_NPN_BEC` | stock `Package_TO_SOT_SMD:SOT-23`, `SC-59` | stock | marking codes |
+| Shrouded wire-to-board headers (harmony board CN7-CN17, PH4P): about 2.5 and 2.0 mm pitch, not measured | stock `Connector_Generic:Conn_01xNN` | stock `Connector_JST:JST_XH_BnB-XH-A_1xNN_P2.50mm_Vertical`, `JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical` as candidates | stock | pitch estimated from photos |
 | **Prototyping boards** | | | | |
 | ElectroCookie full-size solderable breadboard PCB | (mechanical) | `ElectroCookie_Breadboard_Full` | | vendor drawing (exact), rails from photos |
 | ProtoSupplies PSB-1 MCU proto board with DC input | (mechanical) | `ProtoSupplies_PSB-1`, `ProtoSupplies_PSB-1_DCKit` | board STEP (bare / with kit); the DCKit carrier shows the kit parts | vendor drawing, CAD renders, the board itself |
@@ -92,6 +108,7 @@ Requires KiCad 9.0 (the files use the 9.0 formats).
 1. Clone or download this repository somewhere permanent, for example `~/kicad/tbd-kicad`.
 2. In KiCad, open *Preferences > Configure Paths* and add a variable `TBD_KICAD_DIR` whose value is that directory.
    The footprints reference their 3D models as `${TBD_KICAD_DIR}/lib/3d/...`, so without it the models do not show.
+   The two best-effort datasheets in `docs/datasheets/` are linked from their symbols through the same variable.
 3. *Preferences > Manage Symbol Libraries*, Global tab: add `${TBD_KICAD_DIR}/lib/tbd.kicad_sym` with nickname `tbd`.
 4. *Preferences > Manage Footprint Libraries*, Global tab: add `${TBD_KICAD_DIR}/lib/tbd.pretty` with nickname `tbd`.
 

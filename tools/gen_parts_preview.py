@@ -112,6 +112,15 @@ for name, ref, x, y, rot in (('IDC-Header_2x10_P2.54mm_Vertical_AdamTech_BHR-20-
                              ('BarrelJack_SameSky_PJ-102AH_Horizontal', 'J13', 150, 139, 0),
                              ('C_Rect_L7.2mm_W5.0mm_H10.0mm_P5.00mm_WIMA_MKS2', 'C1', 160, 146, 0)):
     centre_at(add(LIB, name, ref, rot), x, y)
+# harmony-board ICs: the two Roland custom chips, the EIAJ small-outline packages and the formed-lead oscillator
+for name, ref, x, y, rot in (('QFP-144_28x28mm_P0.65mm_TC170C140AF-003', 'U13', 135, 55, 0),
+                             ('QFP-100_14x20mm_P0.65mm_RF5C332', 'U8', 312, 15, 0),
+                             ('SOJ-20-26_7.62x17.15mm_P1.27mm', 'U9', 331, 14, 0),
+                             ('SOP-14_5.3x10.3mm_P1.27mm', 'U10', 342, 14, 0),
+                             ('SOP-8_4.4x5.0mm_P1.27mm', 'U11', 352, 9, 0),
+                             ('SOP-8_3.1x5.0mm_P1.27mm', 'U12', 352, 20, 0),
+                             ('Oscillator_SeikoEpson_SG-531P_SMD_FormedLeads', 'X1', 363, 14, 90)):
+    centre_at(add(LIB, name, ref, rot), x, y)
 # kicad-cli pcb render leaves out the 3D models of footprints flagged SMD, so for this mock board every footprint is
 # flagged through-hole (the library footprints themselves keep their real attribute)
 for fp in board.GetFootprints():

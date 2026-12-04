@@ -519,6 +519,36 @@ def wima_mks2_1u():
     return g
 
 
+
+# --- small-outline IC bodies for the harmony-board parts (dimensions in tools/gen_lib.py) -----------------------------
+def so_model(n, w, l, h, span, pitch):
+    """Gull-wing SOP: body w x l (x by y), leads reaching the span, pin 1 top-left (3D +y)."""
+    g = []
+    leaded(g, 0, 0, 0, w, l, h, n // 2, pitch, 0, lead=(span - w) / 2, colour=DARK)
+    return g
+
+
+def soj_20_26():
+    """Panasonic SOJ026-P-0300A: 17.15 x 7.62 body, 20 J-leads in 26 positions (5, gap of 4, 5 per side), 3.5 tall."""
+    g = [(box(-3.81, 3.81, -8.575, 8.575, 0.6, 3.5), DARK), (cyl(0.5, 0.03, (-2.9, 7.0, 3.5)), GREY)]
+    for y in (-7.62, -6.35, -5.08, -3.81, -2.54, 2.54, 3.81, 5.08, 6.35, 7.62):
+        for sx in (-1, 1):
+            g.append((box(min(sx * 3.4, sx * 4.2), max(sx * 3.4, sx * 4.2), y - 0.225, y + 0.225, 0.0, 0.5), SILVER))   # J foot
+            g.append((box(min(sx * 3.81, sx * 4.2), max(sx * 3.81, sx * 4.2), y - 0.225, y + 0.225, 0.5, 2.2), SILVER))  # riser
+    return g
+
+
+def sg531_smd():
+    """Epson SG-531P half-size DIP oscillator, 13.7 x 6.6 x 5.3, its four 0.51 mm leads bent outward at the base."""
+    g = [(box(-6.85, 6.85, -3.3, 3.3, 0.3, 5.3), DARK), (cyl(0.9, 0.05, (-5.3, 0, 5.3)), GREY)]
+    silk(g, 'SG-531P', 0.8, 0.9, 5.3, 1.1)
+    silk(g, 'E  50.0000M', 0.8, -0.9, 5.3, 1.0)
+    for sx in (-3.81, 3.81):
+        for sy in (-1, 1):
+            g.append((box(sx - 0.255, sx + 0.255, min(sy * 3.55, sy * 5.8), max(sy * 3.55, sy * 5.8), 0.0, 0.51), SILVER))
+            g.append((box(sx - 0.255, sx + 0.255, min(sy * 3.3, sy * 3.81), max(sy * 3.3, sy * 3.81), 0.0, 1.0), SILVER))
+    return g
+
 def stx3120():
     """Kycon STX-3120-3B jack in the footprint frame: pin 1 at the origin, opening toward footprint -Y (3D +Y)."""
     g = []
@@ -969,6 +999,10 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('IDC-Header_2x06_AdamTech_BHR-VUA', lambda: bhr_header(12), True), ('IDC-Header_2x10_AdamTech_BHR-VUA', lambda: bhr_header(20), True),
                             ('Jack_6.35mm_Neutrik_NMJ6HCD2', nmj6hcd2, True), ('BarrelJack_SameSky_PJ-102AH', pj102ah, True),
                             ('C_Rect_L7.2mm_W5.0mm_H10.0mm_WIMA_MKS2', wima_mks2_1u, True),
+                            ('SOP-14_5.3x10.3mm', lambda: so_model(14, 5.3, 10.3, 1.9, 7.8, 1.27), True),
+                            ('SOP-8_4.4x5.0mm', lambda: so_model(8, 4.4, 5.0, 1.8, 6.2, 1.27), True),
+                            ('SOP-8_3.1x5.0mm', lambda: so_model(8, 3.1, 5.0, 1.5, 4.5, 1.27), True),
+                            ('SOJ-20-26_7.62x17.15mm', soj_20_26, True), ('Oscillator_SG-531P_SMD', sg531_smd, True),
                             ('STX-3120-3B', stx3120, True),
                             ('Beetle_RP2350_DFR1188', beetle_rp2350, True), ('RP2040-Zero', rp2040_zero, True),
                             ('TFT_2.8in_ILI9341_SPI_MSP2806', tft_28, True), ('OLED_1.5in_SH1107_I2C', oled_15, True), ('OLED_2.42in_SSD1309_I2C', oled_242, True), ('ESP32-S3-DevKitC-1', esp32_s3_devkitc, True),
