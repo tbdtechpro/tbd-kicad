@@ -712,3 +712,42 @@ the gate array, the SOP-44 and SOP-20 footprints, the gull-wing resistor network
   stock footprints `JST_PH_S{n}B-PH-K_1x{n}_P2.00mm_Horizontal`, whose outline is 8.6 mm including the part behind the pins).
   Roland's silkscreen '1' at the right-hand end means its numbering runs opposite to JST's, so keep the body facing the way
   the photo shows and map the pin numbers in the schematic rather than turning the footprint.
+
+## Sega Super Prologue 21 I/O unit (Denon GU-2902-2, SKC-1000C), 2026-12-04
+
+The I/O unit carries the SP21's CPU (H8/3003), serial and parallel I/O and the rear-panel jacks. Its photos (iFixRetro,
+third-party) were used only to read markings and layouts; the jack identities come from the SP21 panel survey. Package
+and connector drawings were collected from maker documents where one exists; stand-ins are named as such.
+
+- **IC423, Fujitsu MB89371AH dual USART.** Pin table from an "MB89371APF" IC sheet (an equipment maker's, IL00D,
+  pp.1-2); its I/O column contradicts its own signal list for pins 23 (DSR2) and 37 (DTR1), and the list is used. Active
+  levels are not printed (the 8251 equivalents are active low). No source names the package: Fujitsu FPT-48P-M16 (12 x 12
+  mm, 0.8 mm pitch, 17.2 mm span with 1.8 mm feet, 2.70 mm max; drawing F48026S-1C-1 in the MB89170 data sheet) matches the
+  board, where the 12 mm body's feet reach about 2.5 mm past it on long lands. `QFP-48_12x12mm_P0.8mm_MB89371A`: pads
+  3.0 x 0.5 mm centred 7.9 mm out (the feet sit 6.8-8.6 mm out). No stock KiCad footprint has this package.
+- **IC422, Fujitsu MB89363BH** (dual 8255-class PPI): stock `PQFP-80_14x20mm_P0.8mm` with the model
+  `QFP-80_14x20mm_MB89363BH`, built to Fujitsu FPT-80P-M06 (14 x 20 mm, 23.9 x 17.9 mm over the leads; the candidate
+  package, not named by a source), marked as on the board.
+- **IC421, Hitachi H8/3003**: the FP-112 footprint with the model `QFP-112_20x20mm_Hitachi_FP-112_H8-3003`.
+- **IC426, Catalyst CAT28C64BP-15**: stock `DIP-28_W15.24mm` with `DIP-28_W15.24mm_CAT28C64BP` (1996 Catalyst data book
+  PDIP outline: 36.7 x 13.7 x 3.95 mm on 0.9 mm), marked CSI / CAT28C64BP / -15 O9551G.
+- **IC451, IC452, TI TMS27C010A-10JL** in DIP-32 sockets: stock `DIP-32_W15.24mm_Socket` (its model is an open socket)
+  plus `CERDIP-32_W15.24mm_Window_TMS27C010A` at offset (0, 0, 4.0). TI drawing 4040084/B gives the 41.9 mm length, a
+  4.0 mm body on 0.8 mm and the leads, but not which of its two widths applies (14.0 mm measured) nor the window size (a
+  round 7.6 mm window is assumed). Lid marking TMS JL / 27C010A-10; the two parts' lot and country lines differ and are
+  left off. The boards' paper labels are built from specs kept outside this repository.
+- **IC453/454 Samsung KM681000BLG-7L, IC456/457 Toshiba TC518129CFWL-10** (128K x 8 SRAMs, 525 mil SOP-32):
+  `SOP-32_11.3x20.5mm_P1.27mm` with KiCad's SOP-32_11.305x20.495mm pads (the stock 3D model is not shipped); body typical
+  (11.3 x 20.5 x 2.6 mm, about 14.1 mm span); marked variants `SOP-32_11.3x20.5mm_KM681000BLG-7L` and `..._TC518129CFWL-10`.
+- **CN921: 2 stacked RCA**: `RCA_Jack_2x1_Stacked_SameSky_RCJ-22_Horizontal` from the Same Sky RCJ-22 drawing (Kycon
+  KLP42X-60 has the same body); 20 mm wide with the ear, as on the board. **CN923: 2 x 2 RCA**: Switchcraft PJRAS2X2S01
+  (14 mm column pitch against 14.3-15.1 mm measured; drawn black). Which centre hole is the upper jack is not given.
+  No Japanese stacked RCA drawing could be retrieved.
+- **CN922 (S-video) and CN924 (two remote jacks): 4-pin mini-DIN** `MiniDIN-4_SameSky_MD-40SM_Horizontal`, the
+  fully dimensioned pre-2022 Same Sky layout; no drawing of a dual side-by-side block was found, so CN924 is two of these
+  at the measured ~18 mm pitch. **CN925**: `DIN-8_262deg_SameSky_SDS-80J` stands in for the panel survey's 8-pin DIN (low
+  confidence: the board's collar is about 8.6 mm across with a 2.8 mm hole, which does not look like a DIN socket).
+- Stock fits: S001 `SW_DIP_SPSTx08_Piano_10.8x21.88mm_W7.62mm_P2.54mm` (its model is already blue), X601
+  `Crystal_SMD_SeikoEpson_MA406-4Pin_11.7x4.0mm` (9.6 mm land pitch against 9.55 measured), the modular jack
+  `RJ12_Amphenol_54601-x06_Horizontal` (6-position stand-in; the board's shielded jack is larger), CN920 DE-9 socket.
+  LF901-LF912 (3-lead axial EMI filters) have no footprint: lead spacing unknown.

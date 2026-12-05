@@ -571,7 +571,7 @@ def gull_lead(e, t, zs, w, th=0.15, foot=0.8):
 
 
 def qfp_marked(L, W, h, n_long, n_short, pitch, span_l, span_w, lead_w, marks, ejectors=(), dot=None, logo=None,
-               standoff=0.1, zs=1.1, notch=None, extra=()):
+               standoff=0.1, zs=1.1, notch=None, extra=(), foot=0.8):
     """Quad flat package built as it is read: body L along X by W along Y, pins 1..n_long along the bottom edge from the
     left (the marking upright, pin 1 lower left), n_short on the short edges (0 for a dual small-outline package); then
     turned -90 degrees into KiCad's frame (pin 1 at the top of the left side, numbering counter-clockwise). marks:
@@ -596,7 +596,7 @@ def qfp_marked(L, W, h, n_long, n_short, pitch, span_l, span_w, lead_w, marks, e
     for n, e, t, angle in ((n_long, W / 2, span_w / 2, -90), (n_short, L / 2, span_l / 2, 0),
                            (n_long, W / 2, span_w / 2, 90), (n_short, L / 2, span_l / 2, 180)):
         for i in range(n):
-            lead = moved(gull_lead(e, t, zs, lead_w), 0, (i - (n - 1) / 2) * pitch, 0)
+            lead = moved(gull_lead(e, t, zs, lead_w, foot=foot), 0, (i - (n - 1) / 2) * pitch, 0)
             parts.append((rotz(lead, angle), SILVER))
     return [(rotz(s, -90), c) for s, c in parts]
 
@@ -660,6 +660,234 @@ def h8_510():
                       [('H8/510', -2.6, 4.3, 8.9, 1.9, FONT), ('4F3', -2.4, 1.85, 2.9, 1.2, FONT), ('R', 3.75, 1.85, 0.75, 1.2, FONT),
                        ('HD6415108F10', -7.75, -0.6, 15.0, 1.5, FONT), ('JAPAN', 1.9, -3.2, 4.4, 1.1, FONT)],
                       ejectors=((-7.0, 7.0, 1.0), (7.5, -6.9, 1.0)), extra=emblem)
+
+
+def h8_3003():
+    """Hitachi H8/3003 (HD6413003F10) in FP-112, the same body as h8_510 (H8/3003 hardware manuals use the same FP-112
+    drawing as the H8/510's). Marking measured on the SP21 GU-2902 I/O unit photo (IC421): Hitachi emblem as two plain
+    rings, H8/3003 / 6A3 T / HD6413003F10 / JAPAN, mould marks top-left and bottom-right."""
+    top = 0.1 + 2.7
+    emblem = [(ring(-5.1, 3.83, top, top + 0.04, 1.33, 1.12), EPOXY_MARK), (ring(-5.1, 3.83, top, top + 0.04, 0.6, 0.4), EPOXY_MARK)]
+    return qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3,
+                      [('H8/3003', -3.23, 3.83, 10.33, 2.0, FONT), ('6A3', -4.5, 1.2, 3.83, 1.27, FONT), ('T', 2.5, 1.2, 0.83, 1.27, FONT),
+                       ('HD6413003F10', -8.17, -0.87, 14.93, 1.6, FONT), ('JAPAN', 1.17, -3.38, 4.57, 1.1, FONT)],
+                      ejectors=((-7.17, 7.23, 0.75), (6.93, -6.73, 0.75)), extra=emblem)
+
+
+# --- right-angle RCA and mini-DIN jacks, in their footprint frame (pin 1 at the origin, opening toward 3D +Y) ------------
+RCA_INSULATOR = (0.80, 0.74, 0.60)
+
+
+def rca_barrel(g, x, face, z, proj, collar_d, collar_t, barrel_d=8.3):
+    """One RCA socket on the face plane (3D y = face): metal collar, nickel barrel reaching proj ahead, insulator with the
+    centre-pin hole recessed 0.5 mm."""
+    g.append((ring_y(x, face, face + collar_t, z, collar_d / 2, barrel_d / 2 - 0.3), SILVER))
+    g.append((ring_y(x, face, face + proj, z, barrel_d / 2, barrel_d / 2 - 1.0), SILVER))
+    ins = cyl(barrel_d / 2 - 1.0, proj - 0.5, (x, face, z), (0, 1, 0)).cut(cyl(1.0, proj, (x, face, z), (0, 1, 0)))
+    g.append((ins, RCA_INSULATOR))
+
+
+def ring_y(x, y0, y1, z, r_out, r_in):
+    return cyl(r_out, y1 - y0, (x, y0, z), (0, 1, 0)).cut(cyl(r_in, y1 - y0 + 0.2, (x, y0 - 0.1, z), (0, 1, 0)))
+
+
+def rcj22():
+    """Same Sky RCJ-22 (two stacked RCA jacks): 16 x 27.6 mm housing from the face (7.0 ahead of pin 1) back 11.2 mm, side ear
+    with a 2.4 mm hole at 13.7 mm, axes 6.7 / 20.7 mm, Ø8.3 barrels 7.8 mm ahead with Ø10.2 x 1.4 collars."""
+    face = 7.0
+    ear = box(-12.0, -8.0, face - 1.0, face, 8.0, 19.0).cut(cyl(1.2, 2.0, (-9.0, face - 1.5, 13.7), (0, 1, 0)))
+    g = [(box(-8.0, 8.0, face - 11.2, face, 0, 27.6).fuse(ear), BLACK)]
+    for z in (6.7, 20.7):
+        rca_barrel(g, 0.0, face, z, 7.8, 10.2, 1.4)
+    pins = [cyl(0.5, 4.5, (0, 0, -4.0)), cyl(0.5, 4.5, (-4.0, -3.25, -4.0)), cyl(0.5, 5.2, (4.0, -4.5, -4.7))]
+    pins += [box(x - 0.2, x + 0.2, -1.75, 0.75, -3.3, 0.5) for x in (-7.25, 7.25)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def pjras2x2():
+    """Switchcraft PJRAS2X2S01 (2 x 2 RCA jacks), drawn with a black housing as on the SP21 I/O unit: 27 x 28.5 mm, 13.7 mm
+    deep behind the face (5.25 ahead of pin 1), axes 6.5 / 20.5 mm, columns at x = 3.75 / 17.75, Ø8.3 barrels 8.2 mm
+    ahead with Ø10.5 x 1.5 collars, Ø3.3 screw hole between the columns at 13.5 mm."""
+    face = 5.25
+    body = box(-2.75, 24.25, face - 13.7, face, 0, 28.5).cut(cyl(1.65, 4.0, (10.75, face - 3.9, 13.5), (0, 1, 0)))
+    g = [(body, BLACK)]
+    for x in (3.75, 17.75):
+        for z in (6.5, 20.5):
+            rca_barrel(g, x, face, z, 8.2, 10.5, 1.5)
+    pins = [cyl(0.6, 4.5, (x, 0, -4.0)) for x in (0.0, 14.0)] + [cyl(0.5, 4.5, (x, -7.25, -4.0)) for x in (0.0, 7.5, 14.0, 21.5)]
+    pins += [box(x - 0.2, x + 0.2, -4.75, -2.25, -3.5, 0.5) for x in (-2.4, 23.9)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def md40sm():
+    """Same Sky MD-40SM 4-pin mini-DIN, side shielded: black body 14 x 13 x 13 mm from the face (8.5 ahead of pin 1), metal
+    shield over the top and sides, Ø8 socket on an axis 6.5 mm up with a keyed insulator and four contacts."""
+    face, ax, xc = 8.5, 6.5, 3.25
+    bore = cyl(4.0, 9.0, (xc, face + 0.1, ax), (0, -1, 0))
+    body = box(-3.75, 10.25, face - 13.0, face - 0.05, 0, 13.0).cut(bore)
+    shield = box(-3.9, 10.4, face - 12.6, face, 0, 13.15).cut(box(-3.75, 10.25, face - 13.0, face + 0.1, -0.1, 13.0)).cut(bore)
+    ins = cyl(3.55, 7.0, (xc, face - 1.2, ax), (0, -1, 0)).cut(box(xc - 0.6, xc + 0.6, face - 3.0, face, ax - 3.6, ax - 2.4))
+    for dx, dz in ((-1.7, -0.9), (1.7, -0.9), (-1.4, 1.4), (1.4, 1.4)):
+        ins = ins.cut(cyl(0.45, 2.0, (xc + dx, face - 1.1, ax + dz), (0, -1, 0)))
+    g = [(body, BLACK), (shield, SILVER), (ins, (0.12, 0.12, 0.13)), (ring_y(xc, face - 8.0, face - 0.3, ax, 4.0, 3.75), SILVER)]
+    pins = [cyl(0.4, 4.0, (x, y, -3.5)) for x, y in ((0, 0), (6.5, 0), (0, -2.5), (6.5, -2.5))]
+    pins += [box(xc - 1.0, xc + 1.0, 3.6, 4.0, -3.5, 0.5)] + [box(x - 0.27, x + 0.27, 3.0, 4.6, -3.0, 0.5) for x in (-3.45, 9.95)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def fujitsu_emblem(u0, u1, v0, v1, top):
+    """The Fujitsu mark of the 1990s parts, stood in for by a stem and three bars (upright frame)."""
+    bh = (v1 - v0) * 0.18
+    parts = [box(u0, u0 + (u1 - u0) * 0.2, v0, v1, top, top + 0.04)]
+    for v in (v0, (v0 + v1) / 2 - bh / 2, v1 - bh):
+        parts.append(box(u0, u1, v, v + bh, top, top + 0.04))
+    return [(Part.makeCompound(parts), EPOXY_MARK)]
+
+
+def mb89371ah():
+    """Fujitsu MB89371AH (dual USART) in a 48-pin QFP matching Fujitsu FPT-48P-M16 (drawing F48026S-1C-1, MB89170 data sheet
+    DS07-12518-7E; a candidate, no source names this chip's package): 12 x 12 mm, 12 leads a side at 0.8 mm, 17.2 mm over
+    the long leads with a 1.8 mm foot, 0.30 mm leads, 2.70 mm max (body 2.3 mm on 0.15 assumed). Marking measured on the
+    SP21 GU-2902 I/O unit photo (IC423)."""
+    top = 0.15 + 2.3
+    return qfp_marked(12.0, 12.0, 2.3, 12, 12, 0.8, 17.2, 17.2, 0.3,
+                      [('JAPAN', -1.1, 3.1, 4.7, 1.0, FONT), ('MB89371AH', -4.4, 1.45, 8.65, 1.25, FONT), ('9551 Z15', -4.4, -0.4, 7.15, 1.15, FONT)],
+                      dot=(-4.4, -4.6, 0.45), standoff=0.15, zs=1.0, foot=1.8, extra=fujitsu_emblem(-4.4, -2.25, 2.6, 4.6, top))
+
+
+def mb89363bh():
+    """Fujitsu MB89363BH (dual 8255-class PPI) in an 80-pin QFP matching Fujitsu FPT-80P-M06 (drawing F80010S-3C-2, MB89870
+    data sheet DS07-12516-4E; a candidate): 14 x 20 mm, 24 / 16 leads at 0.8 mm, 23.9 x 17.9 mm over the leads, 0.35 mm
+    leads, 0.8 mm foot, body 2.75 mm on 0.25 (from the 2002 re-issue's 3.05 mm height). Marking measured on the SP21
+    GU-2902 I/O unit photo (IC422)."""
+    top = 0.25 + 2.75
+    return qfp_marked(20.0, 14.0, 2.75, 24, 16, 0.8, 23.9, 17.9, 0.35,
+                      [('JAPAN', -0.94, 4.69, 5.0, 1.4, FONT), ('MB89363BH', -4.22, 2.73, 9.53, 1.56, FONT),
+                       ('9546 K44', -4.16, 0.58, 7.5, 1.5, FONT)],
+                      ejectors=((-6.25, 0.3, 0.86), (5.94, 0.3, 0.86)), dot=(-8.28, -4.7, 0.25), standoff=0.25, zs=1.2,
+                      extra=fujitsu_emblem(-4.22, -2.66, 3.98, 6.17, top))
+
+
+def dip_marks_to_frame(parts, rows):
+    """Turn shapes laid out in the upright frame (long axis along X, pin 1 lower left, centred on the body) into the stock
+    DIP frame (pin 1 at the origin, pins down -Y, second row at x = 15.24)."""
+    cy = -2.54 * (rows - 1) / 2
+    return [(moved(rotz(s, -90), 7.62, cy, 0), c) for s, c in parts]
+
+
+def pdip_marked(rows, L, W, thick, standoff, pin_len, marks, notch=0.8, dot=None):
+    """Plastic DIP, 600 mil, in the stock Package_DIP frame: body L x W, thick on standoff, shoulders 1.3 mm wide down to
+    the seating plane, 0.46 mm pins pin_len below it, half-round notch at the pin-1 end; marks (text, x_left, y_centre,
+    w, h, font) in the upright frame."""
+    cx, cy = 7.62, -2.54 * (rows - 1) / 2
+    top = standoff + thick
+    body = rounded_box(cx - W / 2, cx + W / 2, cy - L / 2, cy + L / 2, standoff, top, 0.3, r_top=0.25, r_bottom=0.2)
+    body = body.cut(cyl(notch, thick + 1, (cx, cy + L / 2, standoff - 0.5)))
+    g = [(body, DARK)]
+    up = []
+    for text, x, y, w, h, font in marks:
+        silk(up, text, x, y, top, colour=EPOXY_MARK, align='l', font=font, fit=(w, h))
+    if dot:
+        up.append((cyl(dot[2], 0.01, (dot[0], dot[1], top)), GREY))
+    g += dip_marks_to_frame(up, rows)
+    leads, zm = [], standoff + thick / 2
+    for i in range(rows):
+        y = -2.54 * i
+        for xc, xa, xb in ((0.0, -0.125, cx - W / 2 + 0.3), (15.24, cx + W / 2 - 0.3, 15.365)):
+            leads.append(box(xa, xb, y - 0.65, y + 0.65, zm - 0.125, zm + 0.125))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.65, y + 0.65, 0.0, zm + 0.125))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.23, y + 0.23, -pin_len, 0.0))
+    g.append((Part.makeCompound(leads), SILVER))
+    return g
+
+
+def cat28c64bp():
+    """Catalyst CAT28C64BP-15 (64K EEPROM), 28-pin 600 mil PDIP from the 1996 Catalyst data book (p.13-40): body 36.7 x 13.7
+    mm, 3.95 mm thick on 0.9 mm, pins 3.3 mm below the seating plane (mid values). Marking measured on the SP21 GU-2902
+    I/O unit photo (IC426): CSI / CAT28C64BP / -15 O9551G."""
+    return pdip_marked(14, 36.7, 13.7, 3.95, 0.9, 3.3,
+                       [('CSI', -6.9, 3.15, 5.84, 2.1, FONT_BOLD), ('CAT28C64BP', -6.69, 0.33, 14.17, 1.87, FONT),
+                        ('-15', -5.02, -2.31, 2.9, 1.75, FONT), ('O9551G', 0.81, -2.31, 8.5, 1.75, FONT)],
+                       dot=(-16.9, -5.4, 0.75))
+
+
+def cerdip32_tms27c010a(label=None):
+    """TI TMS27C010A-10JL (1M UV EPROM), 32-pin windowed ceramic DIP, TI drawing 4040084/B (J, R-CDIP-T**; data sheet
+    SMLS110C p.12): body 41.9 mm long, 14.0 mm wide (measured on the board; TI lists 13.06-13.74 and 14.50-15.19 columns),
+    4.0 mm thick on 0.8 mm, shoulders 1.4 mm to the seating plane, 0.46 mm pins 3.2 mm long, pin 1 1.9 mm from the end.
+    The window size is not given: a round 7.6 mm quartz window is assumed. Two-part ceramic with a frit seal as the
+    M27C512 body. Lid marking TMS JL / 27C010A-10 reading along the body, after the SP21 GU-2902 photo (the lot and country
+    lines differ between the board's two parts and are left off; TI logo omitted).
+    label: optional paper label over the window (see paper_label)."""
+    rows = 16
+    cx, cy, hw, hl = 7.62, -2.54 * (rows - 1) / 2, 7.0, 20.95
+    z0, zs0, zs1, top = 0.8, 3.05, 3.35, 4.8
+    floor = zs0 - 0.75
+    notch = cyl(0.75, 6.0, (cx, cy + hl, -0.5))
+    window = cyl(3.8, top - zs0 + 0.2, (cx, cy, zs0 - 0.1))
+    cavity = box(cx - 3.2, cx + 3.2, cy - 3.6, cy + 3.6, floor, zs0 + 0.01)
+    base = rounded_box(cx - hw, cx + hw, cy - hl, cy + hl, z0, zs0, 0.5, r_bottom=0.25).cut(notch).cut(cavity)
+    frit = rounded_box(cx - hw + 0.05, cx + hw - 0.05, cy - hl + 0.05, cy + hl - 0.05, zs0, zs1, 0.45).cut(notch).cut(window)
+    lid = rounded_box(cx - hw, cx + hw, cy - hl, cy + hl, zs1, top, 0.5, r_top=0.3).cut(notch).cut(window)
+    g = [(base, CER_BASE), (frit, FRIT), (lid, CER_LID)]
+    leads = []
+    for i in range(rows):
+        y = -2.54 * i
+        for xc, xa, xb in ((0.0, -0.125, cx - hw + 0.4), (15.24, cx + hw - 0.4, 15.365)):
+            leads.append(box(xa, xb, y - 0.7, y + 0.7, zs0 + 0.025, zs1 - 0.025))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.7, y + 0.7, 0.0, zs1 - 0.025))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.23, y + 0.23, -3.2, 0.0))
+    g.append((Part.makeCompound(leads), SILVER))
+    g.append((box(cx - 3.2, cx + 3.2, cy - 3.6, cy + 3.6, floor, floor + 0.02), GOLD))
+    dt = floor + 0.37
+    g.append((box(cx - 2.2, cx + 2.2, cy - 3.0, cy + 3.0, floor + 0.02, dt), DIE))
+    g.append((Part.makeCompound([box(xa, xb, cy - 2.5, cy + 2.5, dt, dt + 0.01) for xa, xb in ((cx - 1.9, cx - 0.15), (cx + 0.15, cx + 1.9))]), ARRAY))
+    pads, wires = [], []
+    for sy in (-1, 1):
+        for k in range(8):
+            px = cx - 1.75 + k * 0.5
+            pads.append(box(px - 0.08, px + 0.08, cy + sy * 2.8 - 0.08, cy + sy * 2.8 + 0.08, dt, dt + 0.012))
+            wires.append(wire_between((px, cy + sy * 2.8, dt + 0.01), (cx + (px - cx) * 1.5, cy + sy * 3.5, zs0 + 0.1)))
+    g.append((Part.makeCompound(pads), ALU))
+    g.append((Part.makeCompound(wires), GOLD))
+    g.append((cyl(3.8, 0.9, (cx, cy, top - 0.9)), QUARTZ))
+    g.append((ring(cx, cy, top - 0.02, top + 0.01, 4.0, 3.8), FRIT))
+    up = []
+    for text, x, y, w, h in (('TMS JL', -1.08, -8.03, 5.61, 1.68), ('27C010A-10', -4.66, -10.86, 9.35, 1.77)):
+        silk(up, text, -y, x, top, rot=90, colour=MARK, align='l', font=FONT_NARROW, fit=(w, h))
+    g += dip_marks_to_frame(up, rows)
+    if label:
+        paper_label(g, label, top)
+    return g
+
+def sop32_525(marks=(), dot=None, notch=None):
+    """525 mil SOP-32: 20.5 x 11.3 mm body, 2.6 mm on 0.1 mm, about 14.1 mm over the leads (typical values). Marked
+    variants measured on the SP21 GU-2902 I/O unit photo (marking upright with pin 1 at the lower left)."""
+    return qfp_marked(20.495, 11.305, 2.6, 16, 0, 1.27, 0, 14.1, 0.42, list(marks), dot=dot, notch=notch, standoff=0.1, zs=1.1)
+
+
+def din8_sds80j():
+    """Same Sky SDS-80J DIN-8 socket in its footprint frame (pin 2 at the origin, face toward 3D +Y, 12.5 mm ahead of pin 2):
+    20 x 21.1 mm front plate 1.8 mm thick, 18.4 mm tall housing behind it to 12.1 mm, 19.5 mm rear cover to 18.5 mm, socket
+    axis 10.0 mm up with a 13.95 mm bore and a recessed insulator, pins 3.5 mm below the board (SDS-J datasheet page 5)."""
+    ax, face = 10.0, 12.5
+    bore = cyl(6.975, 10.0, (0, face + 0.1, ax), (0, -1, 0))
+    front = box(-10.0, 10.0, face - 1.8, face, 0, 21.1).cut(bore)
+    for a in (90, 205, 335):                                          # three 1.6 mm holes on the 19 mm circle
+        front = front.cut(cyl(0.8, 2.2, (9.5 * math.cos(math.radians(a)), face + 0.1, ax + 9.5 * math.sin(math.radians(a))), (0, -1, 0)))
+    housing = box(-9.5, 9.5, face - 12.1, face - 1.8, 0, 18.4).cut(bore)
+    cover = box(-9.5, 9.5, face - 18.5, face - 12.1, 0, 19.5)
+    insulator = cyl(5.8, 7.0, (0, face - 2.5, ax), (0, -1, 0))
+    for x, y in ((0.0, 3.4), (2.9, 1.7), (-2.9, 1.7), (3.4, -1.0), (-3.4, -1.0), (2.0, -3.0), (-2.0, -3.0), (0.0, 0.0)):
+        insulator = insulator.cut(cyl(0.55, 3.0, (x, face - 2.4, ax + y), (0, -1, 0)))
+    g = [(front.fuse(housing).fuse(cover), BLACK), (insulator, (0.16, 0.16, 0.17))]
+    pins = [cyl(0.5, 4.0, (x, -y, -3.5)) for x, y in ((-5, 0), (0, 0), (5, 0), (-2.5, 2.5), (2.5, 2.5), (-7.5, 2.5), (7.5, 2.5), (0, 5))]
+    pins += [cyl(0.5, 4.0, (x, 10.0, -3.5)) for x in (-2.5, 2.5)] + [cyl(1.1, 3.5, (x, 5.0, -3.0)) for x in (-7.5, 7.5)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
 
 
 def sop44_nec(marks=()):
@@ -833,7 +1061,8 @@ def fdip28w_eprom(label=None):
 def paper_label(g, spec, z):
     """A paper label lying on a surface at height z.  spec (footprint mm, y down; contents relative to the label's top-left):
     {"x", "y", "w", "h", "t": thickness,
-     "texts": [{"t", "x", "y", "w", "h"}]                     text centred at x, y, its outline box w x h,
+     "texts": [{"t", "x", "y", "w", "h"[, "rot"]}]            text centred at x, y, its outline box w x h (before an
+                                                              optional rotation in degrees, -90 reads down the footprint),
      "rows":  [{"chars", "x": [...], "y", "h"}]               one character at each x, glyphs h tall,
      "lines": [{"x0", "x1", "y", "w"}]                        printed rules,
      "dots":  [{"x", "y", "r"}]}                              hand-inked dots, under the print."""
@@ -848,7 +1077,7 @@ def paper_label(g, spec, z):
     if rules:
         g.append((Part.makeCompound(rules), INK))
     for s in spec.get('texts', []):
-        silk(g, s['t'], x0 + s['x'], -(y0 + s['y']), zt, colour=INK, font=FONT_BOLD, fit=(s.get('w'), s['h']))
+        silk(g, s['t'], x0 + s['x'], -(y0 + s['y']), zt, rot=s.get('rot', 0), colour=INK, font=FONT_BOLD, fit=(s.get('w'), s['h']))
     for r in spec.get('rows', []):
         for ch, x in zip(r['chars'], r['x']):
             # every digit the same height, so a narrow '1' keeps its own width
@@ -1316,6 +1545,21 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('QFP-160_28x28mm_MBCS30109', mbcs30109, True), ('QFP-80_14x20mm_uPD65622GF-138', upd65622, True),
                             ('QFP-160_28x28mm_R00677245', rhr2342, True),
                             ('QFP-112_20x20mm_Hitachi_FP-112_H8-510', h8_510, True),
+                            ('QFP-112_20x20mm_Hitachi_FP-112_H8-3003', h8_3003, True),
+                            ('DIN-8_SDS-80J', din8_sds80j, True),
+                            ('RCA_Jack_2x1_Stacked_SameSky_RCJ-22', rcj22, True),
+                            ('RCA_Jack_2x2_Stacked_Switchcraft_PJRAS2X2S01', pjras2x2, True),
+                            ('MiniDIN-4_SameSky_MD-40SM', md40sm, True),
+                            ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
+                            ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
+                            ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),
+                            ('SOP-32_11.3x20.5mm', lambda: sop32_525(dot=(-8.6, -3.33, 0.5)), True),
+                            ('SOP-32_11.3x20.5mm_KM681000BLG-7L', lambda: sop32_525(
+                                [('SEC', -5.55, 1.73, 3.75, 2.5, FONT), ('KOREA', 3.08, 2.18, 4.25, 1.85, FONT), ('550Y', 3.95, -0.33, 3.38, 1.85, FONT),
+                                 ('KM681000BLG-7L', -5.43, -2.83, 12.75, 1.85, FONT)], dot=(-8.6, -3.33, 0.75)), True),
+                            ('SOP-32_11.3x20.5mm_TC518129CFWL-10', lambda: sop32_525(
+                                [('TOSHIBA', -6.88, 1.8, 6.7, 1.15, FONT_BOLD), ('TC518129CFWL-10', -6.83, -0.08, 13.3, 1.6, FONT),
+                                 ('JAPAN', -6.83, -1.88, 3.58, 1.05, FONT), ('9545HAK', 1.55, -1.88, 4.9, 1.05, FONT)], notch=0.8), True),
                             ('DIP-42_W15.24mm_Socket_Open', lambda: dip_socket(42, ribs=(-17.78, -33.02)), True),
                             ('CERDIP-40_W15.24mm_Window_TC574200D', wdip40_tc574200d, True),
                             ('SOP-44_13.2x27.8mm', sop44_nec, True),
@@ -1343,13 +1587,15 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
 # A windowed EPROM with a paper label over its window, from a label spec kept outside this repo; builds only that model:
 #     EPROM_LABEL=/path/to/label.json freecad.cmd tools/build_models.py
 # The JSON holds "name" (model file name), "out" (output folder, relative to the JSON file), "label" (see paper_label)
-# and optionally "body": "fdip28w" (ST M27C512, the default) or "wdip40_tc574200d" (Toshiba TC574200D).
+# and optionally "body": "fdip28w" (ST M27C512, the default), "wdip40_tc574200d" (Toshiba TC574200D) or
+# "cerdip32_tms27c010a" (TI TMS27C010A).
 if os.environ.get('EPROM_LABEL'):
     import json
     spec_path = os.path.abspath(os.environ['EPROM_LABEL'])
     spec = json.load(open(spec_path))
     out = os.path.normpath(os.path.join(os.path.dirname(spec_path), spec['out']))
-    g = {'fdip28w': fdip28w_eprom, 'wdip40_tc574200d': wdip40_tc574200d}[spec.get('body', 'fdip28w')](spec['label'])
+    g = {'fdip28w': fdip28w_eprom, 'wdip40_tc574200d': wdip40_tc574200d,
+         'cerdip32_tms27c010a': cerdip32_tms27c010a}[spec.get('body', 'fdip28w')](spec['label'])
     write_vrml(os.path.join(out, spec['name'] + '.wrl'), g)
     write_step(os.path.join(out, spec['name'] + '.step'), g)
     print('built', spec['name'], len(g), 'groups ->', out)

@@ -1362,6 +1362,49 @@ symbols.append(box_symbol(
     'Sega Super Prologue 21 01-SE board; -235 to -238 in the Roland SC-88.',
     'mask ROM 16Mbit uPD23C16000 NEC SOP-44 wave ROM SC-88', 'SOP*44*'))
 
+# --- SOP-32, 525 mil (SP21 GU-2902 I/O unit SRAMs: Samsung KM681000BLG IC453/454, Toshiba TC518129CFWL IC456/457) ---------
+# KiCad's SOP-32_11.305x20.495mm_P1.27mm pads (+/-6.55, 2.05 x 0.6; ISSI 525 mil SOP), whose stock 3D model is not
+# shipped; this one carries ours. Body 11.3 x 20.5 mm, about 14.1 mm over the leads, 2.6 mm on 0.1 mm: typical 525 mil
+# SOP values (no maker drawing of these two parts was used). Marked variants after the board photo.
+so_footprint('SOP-32_11.3x20.5mm_P1.27mm', 32, 11.305, 20.495, 6.55, 2.05, 0.6, 1.27,
+             'SOP-32, 525 mil: 11.3 x 20.5 mm body, about 14.1 mm lead span, 1.27 mm pitch (128K x 8 SRAMs such as Samsung '
+             'KM681000BLG, Toshiba TC518129CFWL). Pads as KiCad SOP-32_11.305x20.495mm; body typical, not from a drawing.',
+             'SOP SOP32 525mil SRAM KM681000 TC518129', 'SOP-32_11.3x20.5mm')
+
+# --- Fujitsu MB89371A(H) dual USART, 48-pin QFP (SP21 GU-2902 I/O unit IC423) -------------------------------------------
+# Pin table from the "MB89371APF" IC sheet (an equipment maker's sheet, IL00D, pp.1-2; datasheetarchive DSAZSAA000951);
+# its I/O column marks pin 23 DSR2 as an output and 37 DTR1 as an input, contradicting its own signal list (DSRn inputs,
+# DTRn outputs), which is used here. Active levels are not given (the 8251 equivalents of W, R, CSn, DTRn, RTSn, DSRn,
+# CTSn are active low). Package: no source names it; Fujitsu FPT-48P-M16 (12 x 12 mm, 0.8 mm, 17.2 mm span, 1.8 mm feet,
+# drawing F48026S-1C-1) matches the board (12 x 12 mm body, feet reaching about 2.5 mm past it) and is used. Pads for those
+# long feet (6.8-8.6 mm from the centre): 3.0 x 0.5 mm centred 7.9 mm out.
+qfp_footprint('QFP-48_12x12mm_P0.8mm_MB89371A', 12, 12, 0.8, 12.0, 12.0, 7.9, 7.9, 3.0, 0.5,
+              '48-pin QFP, 12 x 12 mm body, 0.8 mm pitch, 17.2 mm lead span with 1.8 mm feet (Fujitsu FPT-48P-M16, drawing '
+              'F48026S-1C-1, taken as the MB89371A(H) package: it matches the board, no source names it). 3D: the MB89371AH '
+              'as marked on the Sega Super Prologue 21 I/O unit.', 'QFP QFP-48 Fujitsu FPT-48P-M16 MB89371', 'QFP-48_12x12mm_MB89371AH')
+_m = lambda num, name, t: (str(num), name, t)
+symbols.append(box_symbol(
+    'MB89371A', 'U',
+    [_m(40, 'VDD', 'power_in'), None] + [_m(n, f'DB{i}', 'bidirectional') for i, n in enumerate((41, 42, 44, 45, 1, 2, 3, 4))]
+    + [None, _m(7, 'CS1', 'input'), _m(12, 'CS2', 'input'), _m(9, 'R', 'input'), _m(6, 'W', 'input'), _m(8, 'RSLCT0', 'input'),
+       _m(11, 'RSLCT1', 'input'), _m(34, 'RST', 'input'), _m(33, 'CLOCK', 'input'), None,
+       _m(14, 'NC', 'no_connect'), _m(24, 'NC', 'no_connect'), _m(38, 'NC', 'no_connect'), _m(48, 'NC', 'no_connect'),
+       _m(19, 'OPEN', 'no_connect'), _m(43, 'OPEN', 'no_connect'), None, _m(47, 'GND', 'power_in')],
+    [_m(46, 'RCVDT1', 'input'), _m(32, 'TRNDT1', 'output'), _m(39, 'RCVCLK1', 'input'), _m(5, 'TRNCLK1', 'input'),
+     _m(10, 'RCVRDY1', 'output'), _m(28, 'TRNRDY1', 'output'), _m(31, 'TRNEMP1/ST1-1', 'output'), _m(29, 'SYNC/BRK1', 'bidirectional'),
+     _m(36, 'RTS1', 'output'), _m(30, 'CTS1', 'input'), _m(37, 'DTR1', 'output'), _m(35, 'DSR1', 'input'), None,
+     _m(13, 'RCVDT2', 'input'), _m(22, 'TRNDT2', 'output'), _m(27, 'RCVCLK2', 'input'), _m(15, 'TRNCLK2', 'input'),
+     _m(16, 'RCVRDY2', 'output'), _m(17, 'TRNRDY2', 'output'), _m(21, 'TRNEMP2/ST1-2', 'output'), _m(18, 'SYNC/BRK2', 'bidirectional'),
+     _m(25, 'RTS2', 'output'), _m(20, 'CTS2', 'input'), _m(26, 'DTR2', 'output'), _m(23, 'DSR2', 'input')],
+    f'{LIBNAME}:QFP-48_12x12mm_P0.8mm_MB89371A',
+    'https://datasheet.datasheetarchive.com/originals/library/Datasheets-ZSAA1/DSAZSAA000951.pdf',
+    'Fujitsu MB89371A / MB89371AH CMOS dual serial transmitter/receiver: two 8251A-compatible USART channels, each with '
+    'its own baud-rate generator (CLOCK 4.9152 MHz reference), up to 240 kbaud, 5 V; 48-pin QFP (also a 42-pin DIP). Pin '
+    'names as the MB89371APF IC sheet prints them; active levels not given there (the 8251 equivalents of W, R, CSn, '
+    'RTSn, DTRn, CTSn, DSRn are active low). NC pins are free; OPEN pins must never be connected. Serial controller '
+    '(IC423) of the Sega Super Prologue 21 I/O unit GU-2902.',
+    'USART dual serial 8251 MB89371 Fujitsu', 'QFP*12x12mm*P0.8mm*'))
+
 # --- Roland XP tone generator (15239239), Fujitsu MBCS30109B, 160-pin QFP 28 x 28 (our best-effort pack) ----------------
 symbols.append(vendored_symbol(
     os.path.join(BEST_EFFORT, 'MBCS30109', 'MBCS30109.kicad_sym'), 'MBCS30109', 'MBCS30109',
@@ -1889,6 +1932,104 @@ write_fp('DIN-5_180deg_SameSky_SDS-50J', footprint(
     'toward -Y: pins 1/3 at +/-7.5 mm, 4/5 at +/-5 mm 2.5 mm back, two 2.4 mm mounting lugs 5 mm and two ground pins (E) '
     '10 mm toward the face, face 12.5 mm ahead of the pin row, 20 x 21.1 x 15.8 mm housing. SDS-J datasheet 09/12/2024.',
     'din-5 midi socket same sky cui sds-50j', 'through_hole', items, face - 2, face + bd + 2))
+
+# Same Sky SDS-80J DIN-8 (262 deg) socket, exact from the SDS-J datasheet (09/12/2024, page 5), in the SDS-50J's frame:
+# pin 2 at the origin, opening toward -Y, face 12.5 mm ahead of pin 2; the drawing's top view turned 180 degrees.
+# Stand-in for the SP21 GU-2902 I/O unit's CN925 (an 8-pin DIN by the panel survey; maker unknown).
+SDS80J = {'pins': {'1': (-5.0, 0.0), '2': (0.0, 0.0), '3': (5.0, 0.0), '4': (-2.5, 2.5), '5': (2.5, 2.5), '6': (-7.5, 2.5),
+                   '7': (7.5, 2.5), '8': (0.0, 5.0)},
+          'ground': ((-2.5, -10.0), (2.5, -10.0)), 'lugs': ((-7.5, -5.0), (7.5, -5.0))}
+items = []
+for num, (x, y) in SDS80J['pins'].items():
+    items.append(pad_tht(num, x, y, 2.0, 1.3, 'rect' if num == '1' else 'circle'))
+for x, y in SDS80J['ground']:
+    items.append(f'(pad "" thru_hole circle (at {f(x)} {f(y)}) (size 2.0 2.0) (drill 1.3) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "{U()}"))')
+for x, y in SDS80J['lugs']:
+    items.append(f'(pad "" thru_hole circle (at {f(x)} {f(y)}) (size 3.6 3.6) (drill 2.4) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "{U()}"))')
+for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+    items.append(fp_rect(-10.0, -12.5, 10.0, 6.0, layer, w))
+items.append(fp_rect(-10.25, -12.75, 10.25, 6.25, 'F.CrtYd', 0.05))
+items.append(fp_text('opening', 0, -14.0, 'F.Fab', 0.7, 0.1)); items.append(fp_text('${REFERENCE}', 0, 3.0, 'F.Fab', 0.8, 0.12))
+items.append(model(MODEL + 'DIN-8_SDS-80J.wrl'))
+write_fp('DIN-8_262deg_SameSky_SDS-80J', footprint(
+    'DIN-8_262deg_SameSky_SDS-80J',
+    'Same Sky (CUI Devices) SDS-80J 8-pin DIN receptacle, right angle, pin 2 at the origin and the opening toward -Y: '
+    'pins 1/3 at -/+5 mm, 4/5 at -/+2.5 mm and 6/7 at -/+7.5 mm 2.5 mm back, 8 at 5 mm back, two 2.4 mm lugs 5 mm and two '
+    'ground pins (E) 10 mm toward the face, face 12.5 mm ahead of pin 2; 20 x 21.1 x 18.5 mm, axis 10 mm up. SDS-J '
+    'datasheet 09/12/2024.', 'din-8 din socket same sky cui sds-80j', 'through_hole', items, -15.5, 8.0))
+
+# --- Right-angle RCA and mini-DIN jacks (stand-ins for the SP21 GU-2902 I/O unit's CN921, CN923, CN922, CN924) -----------
+# All in one frame: pin 1 at the origin, the opening toward -Y (the drawings' top views turned to face up), holes as
+# dimensioned by the makers; slot positions derived from the overall edge-to-edge figures where the drawing gives those.
+def slot_pad(num, x, y, dw, dh, ring=0.45):
+    return (f'(pad "{num}" thru_hole oval (at {f(x)} {f(y)}) (size {f(dw + 2 * ring)} {f(dh + 2 * ring)}) (drill oval {f(dw)} '
+            f'{f(dh)}) (layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "{U()}"))')
+
+
+def jack_fp(name, descr, tags, pads, body, fronts, model_name, extra=()):
+    """pads: (num, x, y, drill[, w, h for a slot]); body: (x0, y0, x1, y1) behind the face; fronts: (x0, y0, x1, y1) of the
+    barrels / collars ahead of it (fab only, usually past the board edge)."""
+    items = []
+    for p in pads:
+        if len(p) == 4:
+            num, x, y, d = p
+            items.append(pad_tht(num, x, y, d + 0.8, d, 'rect' if num == '1' else 'circle'))
+        else:
+            num, x, y, _, dw, dh = p
+            items.append(slot_pad(num, x, y, dw, dh))
+    x0, y0, x1, y1 = body
+    for layer, w in (('F.Fab', 0.1), ('F.SilkS', 0.12)):
+        items.append(fp_rect(x0, y0, x1, y1, layer, w))
+    for fx0, fy0, fx1, fy1 in fronts:
+        items.append(fp_rect(fx0, fy0, fx1, fy1, 'F.Fab', 0.1))
+    items += list(extra)
+    xs = [x0, x1] + [b[0] for b in fronts] + [b[2] for b in fronts] + [p[1] for p in pads]
+    ys = [y0, y1] + [b[1] for b in fronts] + [p[2] for p in pads]
+    cx0, cx1, cy0, cy1 = min(xs) - 1.25, max(xs) + 1.25, min(ys) - 0.25, max(ys) + 1.5
+    items.append(fp_rect(cx0, cy0, cx1, cy1, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', (x0 + x1) / 2, (y0 + y1) / 2, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + model_name + '.wrl'))
+    write_fp(name, footprint(name, descr, tags, 'through_hole', items, cy0 - 1.0, cy1 + 1.0))
+
+
+# Same Sky RCJ-22 (datasheet 09/15/2026, page 2): two RCA jacks stacked, 14 mm apart, axes 6.7 and 20.7 mm up, 16 mm wide
+# housing (20 mm with the side ear), 11.2 mm behind the face datum; Ø8.3 barrels 7.8 mm ahead of it. Pin 1 = common sleeve
+# 7.0 mm behind the face, 2 = lower jack centre (X2) at -4 mm / 10.25, 3 = upper jack centre (X1) at +4 mm / 11.5, Ø1.2;
+# two 1.7 x 3.0 mounting slots 7.5 mm back, centred +/-7.25 (16.2 mm over their outer edges). Kycon KLP42X-60 shares it.
+jack_fp('RCA_Jack_2x1_Stacked_SameSky_RCJ-22_Horizontal',
+        'Same Sky (CUI) RCJ-22 two RCA (phono) jacks stacked, right angle: pin 1 common sleeve at the origin, 2 lower-jack '
+        'centre, 3 upper-jack centre, two mounting tabs; axes 6.7 and 20.7 mm up, opening toward -Y, housing 16 x 27.6 mm '
+        '(ear to 20 mm), face 7.0 mm ahead of pin 1. From the Same Sky drawing.',
+        'RCA phono jack stacked 2 right angle same sky cui rcj-22 kycon klp42',
+        [('1', 0, 0, 1.2), ('2', -4.0, 3.25, 1.2), ('3', 4.0, 4.5, 1.2), ('', -7.25, 0.5, 0, 1.7, 3.0), ('', 7.25, 0.5, 0, 1.7, 3.0)],
+        (-8.0, -7.0, 8.0, 4.2), [(-4.15, -14.8, 4.15, -7.0), (-12.0, -7.0, -8.0, -6.0)], 'RCA_Jack_2x1_Stacked_SameSky_RCJ-22')
+
+# Switchcraft PJRAS2X2S01 (Bulletin 535, page 3): 2 x 2 RCA jacks, columns and rows 14 mm apart, axes 6.5 and 20.5 mm up,
+# 27 x 28.5 mm housing 13.7 mm behind the datum, Ø8.3 barrels 8.2 mm ahead. Per column a Ø1.5 sleeve hole 5.25 mm behind the
+# face at the column axis -3.75 and two Ø1.3 centre-terminal holes 12.5 mm back at the axis +/-3.75 (which is the upper and
+# which the lower jack is not stated); two 1.7 x 3.0 slots 8.75 mm back, centred +/-13.15 (24.6 / 28.0 over their edges).
+jack_fp('RCA_Jack_2x2_Stacked_Switchcraft_PJRAS2X2S01_Horizontal',
+        'Switchcraft PJRAS2X2S01 2 x 2 RCA (phono) jacks, right angle: pins 1-3 left column (1 sleeve, 2/3 centre terminals), '
+        '4-6 right column, two mounting tabs; columns and rows 14 mm apart, axes 6.5 and 20.5 mm up, opening toward -Y, 27 x '
+        '28.5 mm housing, face 5.25 mm ahead of pin 1. Which centre hole is the upper jack is not given. From Switchcraft '
+        'Bulletin 535.', 'RCA phono jack 2x2 stacked right angle switchcraft pjras2x2s01',
+        [('1', 0, 0, 1.5), ('2', 0, 7.25, 1.3), ('3', 7.5, 7.25, 1.3), ('4', 14.0, 0, 1.5), ('5', 14.0, 7.25, 1.3), ('6', 21.5, 7.25, 1.3),
+         ('', -2.4, 3.5, 0, 1.7, 3.0), ('', 23.9, 3.5, 0, 1.7, 3.0)],
+        (-2.75, -5.25, 24.25, 8.45), [(3.75 - 4.15, -13.45, 3.75 + 4.15, -5.25), (17.75 - 4.15, -13.45, 17.75 + 4.15, -5.25)],
+        'RCA_Jack_2x2_Stacked_Switchcraft_PJRAS2X2S01')
+
+# Same Sky MD-40SM (md-sm datasheet, page 2, PCB layout for date codes before 03/03/2022, fully dimensioned): 4-pin mini-DIN,
+# right angle, side shielded: 14.0 x 13.0 x 13.0 mm, axis 6.5 mm up, face at the board edge; pins 1/2 8.5 mm and 3/4 11.0 mm
+# behind the face, 6.5 mm apart (Ø1.0), earth tab slot 2.5 x 1.0 and two Ø2.5 shield-leg holes 13.4 mm apart, 4.7 mm back.
+# Two of these at the measured axis spacing stand in for a dual side-by-side block (no drawing of one was found).
+jack_fp('MiniDIN-4_SameSky_MD-40SM_Horizontal',
+        'Same Sky (CUI) MD-40SM 4-pin mini-DIN (S-video type) receptacle, right angle, side shielded: pins 1/2 at the origin '
+        'row, 3/4 2.5 mm behind, 6.5 mm apart; earth tab and two shield legs (SH) 3.8 mm ahead of pin 1; axis 6.5 mm up, '
+        'opening toward -Y, 14 x 13 x 13 mm, face 8.5 mm ahead of pin 1. Pre-2022 Same Sky PCB layout.',
+        'mini-din 4 s-video connector right angle shielded same sky cui md-40sm',
+        [('1', 0, 0, 1.0), ('2', 6.5, 0, 1.0), ('3', 0, 2.5, 1.0), ('4', 6.5, 2.5, 1.0), ('SH', 3.25, -3.8, 0, 2.5, 1.0),
+         ('SH', -3.45, -3.8, 2.5), ('SH', 9.95, -3.8, 2.5)],
+        (-3.75, -8.5, 10.25, 4.5), [], 'MiniDIN-4_SameSky_MD-40SM')
 
 # CUI UJ2-AH-4-TH USB 2.0 type A receptacle, horizontal through-hole (pattern from the vendor data: pins at 0, 2.5,
 # 4.5, 7.0 mm, shell pegs 2.67 mm ahead on a 10 mm pitch, shell 13 wide x 15.3 deep opening toward -Y)

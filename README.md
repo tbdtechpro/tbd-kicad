@@ -94,6 +94,14 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | 4-resistor gull-wing chip network, 8 leads at 1.27 mm, 1.9 x 6.1 mm body (01-SE RA1-RA6), maker unknown | stock `Device:R_Pack04` | `R_Array_GullWing_4x_1.9x6.1mm_P1.27mm` | VRML + STEP | ESTIMATED from a board photo |
 | **Sega Super Prologue 21 sound module board (Roland 02-SE) ICs** | | | | |
 | Roland R00677245 'RHR-2342' = Fujitsu MB87B105PF, second-source XP (02-SE IC5), 160-pin QFP, best-effort | `R00677245` (unit A signals, B power) | `QFP-160_28x28mm_P0.65mm_R00677245` | VRML + STEP, marked as on the board | XP pinout, per the Roland G-800 service notes; land as the XP's; own datasheet in `docs/datasheets/` |
+| **Sega Super Prologue 21 I/O unit (Denon GU-2902-2) parts** | | | | |
+| Fujitsu MB89371A(H) dual USART (two 8251A channels), 48-pin QFP | `MB89371A` | `QFP-48_12x12mm_P0.8mm_MB89371A` | VRML + STEP, marked as on the board | pins from an MB89371APF IC sheet; package Fujitsu FPT-48P-M16 (matches the board, not named by any source) |
+| 2 stacked RCA jacks, right angle (CN921) | stock `Connector:Conn_Coaxial` x2 or a 3-pin connector | `RCA_Jack_2x1_Stacked_SameSky_RCJ-22_Horizontal` | VRML + STEP | Same Sky RCJ-22 drawing (exact) |
+| 2 x 2 RCA jacks, right angle (CN923) | (as above) | `RCA_Jack_2x2_Stacked_Switchcraft_PJRAS2X2S01_Horizontal` | VRML + STEP (black, as on the board) | Switchcraft Bulletin 535 (exact) |
+| 4-pin mini-DIN (S-video), right angle, shielded (CN922, CN924 as two) | stock `Connector:Mini-DIN-4` | `MiniDIN-4_SameSky_MD-40SM_Horizontal` | VRML + STEP | Same Sky MD-40SM pre-2022 layout (exact) |
+| 8-pin DIN socket (CN925 stand-in) | stock `Connector:DIN-8` | `DIN-8_262deg_SameSky_SDS-80J` | VRML + STEP | Same Sky SDS-J datasheet (exact) |
+| 128K x 8 SRAMs in a 525 mil SOP-32 (Samsung KM681000BLG, Toshiba TC518129CFWL) | (part symbol) | `SOP-32_11.3x20.5mm_P1.27mm` | VRML + STEP, plain and two marked | stock pads; body typical 525 mil |
+| Marked bodies for stock footprints: H8/3003 (FP-112), MB89363BH (`PQFP-80_14x20mm_P0.8mm`), CAT28C64BP (`DIP-28_W15.24mm`), windowed TMS27C010A in a DIP-32 socket | | (stock or library footprint; set the model) | VRML + STEP | Hitachi, Fujitsu FPT-80P-M06 (candidate), Catalyst and TI drawings; markings from the board photo |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
