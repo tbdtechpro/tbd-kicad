@@ -2439,14 +2439,22 @@ so_footprint('SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA', 40, 10.16, 25.8, 4.9
              'CP-40DA, HM514270C data sheet; Hyundai HY514260 JC within it). Pads as KiCad SOJ-44_10.16x28.575mm.',
              'SOJ SOJ40 400mil Hitachi CP-40DA HM514270 HY514260', 'SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA')
 
-# Hitachi FP-64B (HD404920FS, the Saturn SMPC 315-5744; the FS suffix is FP-64B in Hitachi's ordering tables, e.g. the
-# HD404708/709 in the 1989 4-bit microcomputer data book #U76, whose p.20 has the drawing): 20 x 14 mm body, 24.8 x 18.8
+# Hitachi FP-64B (the FS suffix in Hitachi's ordering tables, e.g. the HD404708/709 in the 1989 4-bit microcomputer data
+# book #U76, whose p.20 has the drawing): 20 x 14 mm body, 24.8 x 18.8
 # +/-0.4 mm over the leads, 19 + 13 leads a side at 1.0 mm, 0.35 mm leads, 1.2 mm foot, 2.9 mm max. Pads 2.1 x 0.55 mm from
 # 0.3 mm inside the heel to 0.5 mm past the tip (also covering FP-64, the 25.6 x 19.6 mm variant with a 1.7 mm foot).
+# Hitachi FP-64, the same 20 x 14 mm body and numbering with longer leads (data book #U76 p.19): 25.6 x 19.6 +/-0.4 mm over
+# the leads, 1.7 +/-0.3 mm foot. The SP21 main board's 315-5744 (HD404920FS) measures as FP-64 on the photo (19.7 mm toe to
+# toe across the long rows, a method that reads 0.3-0.95 mm short on the SH-2s), against the FS = FP-64B suffix rule.
+# Pads 2.5 x 0.55 mm from 0.3 mm inside the heel to 0.5 mm past the tip.
+qfp_footprint('QFP-64_14x20mm_P1.0mm_Hitachi_FP-64', 19, 13, 1.0, 14.0, 20.0, 9.05, 12.05, 2.5, 0.55,
+              'QFP-64, 14 x 20 mm, 1.0 mm pitch, 19 + 13 leads a side (Hitachi FP-64: 25.6 x 19.6 mm over the leads, 1.7 mm '
+              'foot, 2.9 mm max; 4-bit microcomputer data book #U76 p.19).',
+              'QFP-64 FP-64 Hitachi HD404920 SMPC 315-5744', 'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64')
 qfp_footprint('QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B', 19, 13, 1.0, 14.0, 20.0, 8.9, 11.95, 2.1, 0.55,
               'QFP-64, 14 x 20 mm, 1.0 mm pitch, 19 + 13 leads a side (Hitachi FP-64B: 24.8 x 18.8 mm over the leads, 2.9 mm max; '
               '4-bit microcomputer data book #U76 p.20). Lands also fit FP-64 (25.6 x 19.6 mm).',
-              'QFP-64 FP-64B Hitachi HD404920 SMPC 315-5744', 'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B')
+              'QFP-64 FP-64B Hitachi', 'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B')
 
 
 # Epson SG-615P SMD crystal oscillator (Epson quartz catalogue 1999 p.30; SPXO catalogue 2006 p.33): 14.0 x 8.65 mm, 4.7 mm
@@ -2511,7 +2519,7 @@ def emi3_fp():
     name = 'Filter_EMI_3Pin_SMD_P2.50mm_SP21'
     write_fp(name, footprint(name, 'Three-terminal SMD EMI filter land as on the Sega Super Prologue 21 main board (EM2-EM35): '
                              'three 1.5 x 1.4 mm pads 2.5 mm apart in an 8.4 x 2.6 mm silk box; the orange disc body leans toward '
-                             '-Y. Part not identified: ESTIMATED from a board photo. Pin 2 (centre) assumed ground.',
+                             '-Y. Part not identified: ESTIMATED from a board photo. Pin 2 (centre) is ground.',
                              'emi filter 3 terminal sega sp21', 'smd', items, -7.0, 2.3))
 
 

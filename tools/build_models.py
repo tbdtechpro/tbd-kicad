@@ -1049,6 +1049,13 @@ def fp64b(marks=(), ejectors=()):
                       standoff=0.15, zs=1.15, foot=1.2)
 
 
+def fp64(marks=(), ejectors=()):
+    """Hitachi FP-64 (data book #U76, p.19): the FP-64B body (20 x 14 mm, 19 + 13 leads at 1.0 mm, 0.35 mm leads, 2.9 mm
+    max) with longer leads: 25.6 x 19.6 mm over them, 1.7 mm foot."""
+    return qfp_marked(20.0, 14.0, 2.6, 19, 13, 1.0, 25.6, 19.6, 0.35, list(marks), ejectors=ejectors,
+                      standoff=0.15, zs=1.15, foot=1.7)
+
+
 def mdr50_ra():
     """3M MDR 102-series 50-position right-angle shielded receptacle (TS-0531-B), footprint frame with the mating face
     toward footprint -Y: mounting holes 46.5 mm apart on the second tail row from the rear (the origin), flange face 8.6 mm
@@ -1085,6 +1092,57 @@ def emi_disc3():
     g = [(moved(disc, 0, 0.3, 0.8), ORANGE)]
     for x in (-2.5, 0.0, 2.5):
         g.append((Part.makeCompound([box(x - 0.3, x + 0.3, -0.6, 0.6, 0.0, 0.25), box(x - 0.2, x + 0.2, -0.1, 0.2, 0.0, 1.4)]), SILVER))
+    return g
+
+
+def plcc68_mc68ec000():
+    """Motorola MC68EC000FN12 (SP21 main board IC18) in a JEDEC MO-047 PLCC-68: 24.2 mm body, 25.15 mm over the leads,
+    4.5 mm tall. Marking measured on the board photo (top-face centre, which parallax moves ~2 mm from the footprint)."""
+    g = plcc_marked(17, 24.2, 25.15, 3.9, 0.6,
+                    [('MC68EC000FN12', -7.31, 3.28, 14.7, 1.56, FONT, 0), ('2F30A', -2.63, 0.78, 5.44, 1.56, FONT, 0),
+                     ('SSAE9603B', -4.81, -1.09, 10.0, 1.56, FONT, 0)])
+    top = 4.5
+    g.append((ring(-0.13, 5.63, top, top + 0.04, 0.95, 0.8), EPOXY_MARK))                  # Motorola emblem
+    silk(g, 'M', -0.58, 5.6, top, colour=EPOXY_MARK, align='l', font=FONT_BOLD, fit=(0.9, 0.85))
+    for x, y in ((-7.94, 7.94), (8.75, -8.75)):
+        g.append((cyl(1.2, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
+    return g
+
+
+def to220_4_tabdown(marks=(), extra=()):
+    """TO-220 with four leads at 2.54 mm lying tab-down, in KiCad's TO-220-4_Horizontal_TabDown frame (pin 1 at the
+    origin, pins along +X, body toward footprint -Y): 10.0 mm wide plastic body 9.25 mm long and 4.5 mm thick, a 1.3 mm
+    tab 6.4 mm beyond it with the Ø3.5 hole at 16.66 mm, leads 0.75 x 0.5 mm bent down 3.81 mm from the body."""
+    g = [(box(-1.19, 8.81, 3.81, 13.06, 0.0, 4.5), DARK)]
+    tab = box(-1.19, 8.81, 13.06, 19.46, 0.0, 1.3).cut(cyl(1.75, 2.0, (3.81, 16.66, -0.3)))
+    g.append((tab, SILVER))
+    leads = []
+    for i in range(4):
+        x = 2.54 * i
+        leads += [box(x - 0.375, x + 0.375, -0.25, 3.9, 2.0, 2.5), box(x - 0.375, x + 0.375, -0.25, 0.25, -3.0, 2.5)]
+    g.append((Part.makeCompound(leads), SILVER))
+    for text, x, y, w, hh, font in marks:
+        silk(g, text, x, y, 4.5, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+    return g + list(extra)
+
+
+def idc_latch_vertical(rows, lat=9.5):
+    """2 x rows 2.54 mm box header with ejector latches (closed) in KiCad's IDC-Header_2x..._Latch9.5mm_Vertical frame
+    (pin 1 at the origin, even row at x = 2.54, pins down footprint +Y): shroud as the footprint's F.Fab (9.02 mm wide,
+    7.62 mm beyond the end pins plus 3.5 mm walls), 8.9 mm tall with the polarising slot on the pin-1 side, latches 4.6 mm
+    wide standing at both ends, 13 mm tall. Generic: not a particular maker's part."""
+    L = 2.54 * (rows - 1)
+    y0, y1 = -(L + 11.08), 11.08                                    # model y (footprint y negated)
+    sh = box(-3.24, 5.78, y0, y1, 0, 8.9).cut(box(-1.93, 4.47, -(L + 3.92), 3.92, 2.5, 9.0))
+    sh = sh.cut(box(-3.3, -1.92, -(L / 2 + 2.05), -(L / 2 - 2.05), 2.5, 9.0))
+    g = [(sh, BLACK)]
+    for ys, s in ((y1, 1), (y0, -1)):
+        base = box(-1.04, 3.58, min(ys, ys + s * 2.6), max(ys, ys + s * 2.6), 0, 3.0)
+        arm = box(-0.84, 3.38, min(ys + s * 0.3, ys + s * 2.3), max(ys + s * 0.3, ys + s * 2.3), 2.0, 13.0)
+        hook = box(-0.84, 3.38, min(ys - s * 1.2, ys + s * 2.3), max(ys - s * 1.2, ys + s * 2.3), 12.0, 13.0)
+        g.append((base.fuse(arm).fuse(hook), BLACK))
+    pins = [box(x - 0.32, x + 0.32, -2.54 * i - 0.32, -2.54 * i + 0.32, -3.0, 8.4) for i in range(rows) for x in (0.0, 2.54)]
+    g.append((Part.makeCompound(pins), GOLD))
     return g
 
 
@@ -1172,12 +1230,23 @@ MAIN_BOARD_QFPS = {
         [('SG-615P', -4.1, 1.17, 7.4, 1.0, FONT), ('B', 4.83, 1.17, 0.93, 1.0, FONT), ('8.0000M', -1.4, -0.58, 7.3, 1.17, FONT),
          ('6060A', 0.5, -2.48, 5.4, 1.23, FONT)]),
     'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B': fp64b,
-    'QFP-64_14x20mm_Hitachi_FP-64B_315-5744': lambda: fp64b(
+    'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64': fp64,
+    'QFP-64_14x20mm_Hitachi_FP-64_315-5744': lambda: fp64(
         [('SEGA', -2.31, 1.94, 3.13, 1.0, FONT), ('315-5744', -5.81, 0.94, 6.25, 1.0, FONT), ('A05', 0.81, 0.94, 2.31, 1.0, FONT),
          ('HD404920FS', -5.81, -0.78, 8.63, 0.94, FONT), ('6B3', -5.81, -1.72, 2.38, 0.94, FONT),
          ('JAPAN', 0.44, -1.72, 4.56, 0.94, FONT)], ejectors=((-7.81, 4.38, 0.94), (6.06, -3.75, 0.94))),
     'Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal': mdr50_ra,
     'Filter_EMI_Disc_3Pin_P2.50mm_SP21': emi_disc3,
+    'PLCC-68_24.2x24.2mm_MC68EC000FN12': plcc68_mc68ec000,
+    'TO-220-4_Horizontal_TabDown_PQ30RV21': lambda: to220_4_tabdown(
+        [('PQ30RV21', 0.08, 10.8, 7.34, 1.25, FONT), ('SHARP', 0.75, 8.92, 6.08, 1.0, FONT_BOLD), ('24', 0.42, 7.0, 1.9, 1.16, FONT),
+         ('FN', 4.75, 7.0, 1.92, 1.16, FONT)],
+        extra=[(ring(3.58, 7.0, 4.5, 4.54, 0.5, 0.36), EPOXY_MARK),
+               (rotz(box(-0.24, 0.24, -0.24, 0.24, 4.5, 4.54), 45).translated(Vector(6.6, 7.0, 0)), EPOXY_MARK)]),
+    'IDC-Header_2x25_P2.54mm_Latch9.5mm_Vertical': lambda: idc_latch_vertical(25),
+    'JST_PHD_B18B-PHDSS_2x09_P2.00mm_Vertical': lambda: phd_top(18),
+    'JST_PHD_S16B-PHDSS_2x08_P2.00mm_Horizontal': lambda: phd_side(16),
+    'JST_PHD_S18B-PHDSS_2x09_P2.00mm_Horizontal': lambda: phd_side(18),
     'PLCC-44_16.6x16.6mm_WD33C93BJM': lambda: plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
         [('WDC', -1.03, -2.0, 5.94, 2.06, FONT_BOLD, 90), ('WD33C93BJM', 1.88, -6.69, 9.06, 1.0, FONT, 90),
          ('00-06 9601 E', 3.09, -6.69, 10.94, 0.94, FONT, 90), ('42216A4-1921', 4.44, -6.69, 11.06, 1.13, FONT, 90)],

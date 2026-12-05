@@ -784,8 +784,8 @@ is said below.
 - **IC20, Sega 315-5746 (Saturn clock PLL)**: `QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746` with its own model. No drawing
   exists; from the photo: about 7 x 7 mm, 10 lead positions a side at 0.65 mm; two opposite sides carry 3 leads, two
   ~1.0 mm tabs, 3 leads, the other two 4 leads, one tab, 4 leads (28 leads, tabs T1-T6 of unknown function), about
-  10.6 mm over the leads. Pin 1 at the body's index dot, numbering counter-clockwise skipping the tabs. The 28 + 6 count
-  agrees with the VA0.5 footprint. Lands (0.4 / 1.05 x 1.9 mm at ±4.65) and the 2.0 mm body are our estimates.
+  10.6 mm over the leads. Pin 1 at the body's index dot, numbering counter-clockwise skipping the tabs; the board's own
+  silkscreen (1 with an arrow, 7, 15, 20) confirms it. The 28 + 6 count agrees with the VA0.5 footprint. Lands (0.4 / 1.05 x 1.9 mm at ±4.65) and the 2.0 mm body are our estimates.
 - **Sega customs on stock footprints**, marked as on the board; Sega published no drawings, so body heights are typical
   EIAJ / JEDEC values (28 x 28: 3.3 mm on 0.25; 14 x 20: 2.7 mm on 0.1), flagged as assumed: IC5 315-5688
   (`QFP-208_28x28mm_315-5688` on `PQFP-208_28x28mm_P0.5mm`), IC10 315-5883 (`QFP-168_28x28mm_315-5883`), IC14
@@ -820,12 +820,16 @@ is said below.
 - **X201 / X202, Epson SG-615P** (19.6608 and 8.0000 MHz): `Oscillator_SeikoEpson_SG-615P`, Epson quartz catalogue (1999)
   p.30: 14.0 x 8.65 mm, 4.7 mm max, J-leads on 5.08 x 7.62 mm, Epson's land (1.3 x 3.0 mm pads on 5.08 x 8.8 mm centres);
   pin 1 OE by the index notch, 2 GND, 3 OUT, 4 VDD. Marked models `Oscillator_SG-615P_19.6608MHz`, `..._8.0000MHz`.
-  X401 ('1?.934M', a ~4.9 x 10.6 mm two-terminal SMD body) is not identified and has no footprint here.
-- **IC9, Sega 315-5744 = Hitachi HD404920FS (Saturn SMPC)**: `QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B`. No HD404920 sheet
-  was found; FS is FP-64B by Hitachi's suffix rule (HD404708/709 ordering table, 1989 4-bit microcomputer data book #U76).
-  FP-64B (same book, p.20): 20 x 14 mm, 24.8 x 18.8 ±0.4 mm over the leads, 19 + 13 leads at 1.0 mm, 0.35 mm leads, 1.2 mm
-  foot, 2.9 mm max. The photo cannot separate it from FP-64 (25.6 x 19.6 mm, 1.7 mm foot), so the 2.1 mm pads reach both.
-  Body 2.6 mm on 0.15 assumed. Marked model `QFP-64_14x20mm_Hitachi_FP-64B_315-5744`.
+  X401 (marked '16.934M 621', i.e. 16.9344 MHz; a ~4.9 x 10.6 mm SMD body, probably a two-terminal crystal) is not
+  identified and has no footprint here.
+- **IC9, Sega 315-5744 = Hitachi HD404920FS (Saturn SMPC)**: `QFP-64_14x20mm_P1.0mm_Hitachi_FP-64` with the marked
+  model `QFP-64_14x20mm_Hitachi_FP-64_315-5744`. No HD404920 sheet was found. Hitachi's suffix rule (HD404708/709 ordering
+  table, 1989 4-bit microcomputer data book #U76) makes FS = FP-64B (p.20: 24.8 x 18.8 ±0.4 mm over the leads, 1.2 mm
+  foot), but the board photo measures 19.7 mm toe to toe across the long rows (a method that reads 0.3-0.95 mm short on
+  the SH-2s' FP-144J), which only FP-64 fits (p.19: 20 x 14 mm body, 25.6 x 19.6 ±0.4 mm over the leads, 19 + 13 leads at
+  1.0 mm, 0.35 mm leads, 1.7 mm foot, 2.9 mm max); INFERRED. The board's silkscreen (19, 33, 51, 52, 64 at the row
+  ends) numbers the leads 1-19 / 20-32 / 33-51 / 52-64 counter-clockwise, as Hitachi does. Body 2.6 mm on 0.15 assumed. `QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B`
+  is kept for FP-64B parts; its 2.1 mm pads would also take an FP-64.
 - **CN501 / CN502, half-pitch 50-position right-angle sockets**: `Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal`, a
   candidate (the board's tails are hidden under the shells). 3M TS-0531-B sheets 2-3: four tail rows 1.90 mm apart at
   1.27 mm, positions 1-25 alternating on the two rear rows and 26-50 on the two front rows (26 behind 1), Ø0.70 mm holes;
@@ -835,6 +839,15 @@ is said below.
 - **EM2-EM35, orange 3-terminal EMI filters**: `Filter_EMI_3Pin_SMD_P2.50mm_SP21`, ESTIMATED: the empty positions show
   three square pads about 1.5 x 1.4 mm, 2.5 mm apart, in an 8.4 x 2.6 mm silk box; the fitted parts are ~6 mm epoxy discs
   on formed leads leaning over their neighbours. No maker drawing matches (Murata NFM40R / 41R / 61R and TDK ACF451832 are
-  far smaller chips), so the part is not identified; pin 2 (centre) is assumed to be ground.
+  far smaller chips); they look like an SMD form of Murata's leaded DSS306 disc filters, but no such part was found. Pin 2
+  (centre) is ground, as every one of the VA0.5 reproduction's 35 equivalent filters is wired.
+- **Bodies for stock footprints with no model in this install** (KiCad's VRML export silently drops them):
+  IC18 Motorola MC68EC000FN12 (`PLCC-68_24.2x24.2mm_MC68EC000FN12` on `PLCC-68_24.2x24.2mm_P1.27mm`; JEDEC MO-047 typical:
+  24.2 mm body, 25.15 mm over the J-leads, 4.5 mm; marked MC68EC000FN12 / 2F30A / SSAE9603B with the Motorola emblem, the
+  last character 'B' or '8'); IC39 Sharp PQ30RV21 (`TO-220-4_Horizontal_TabDown_PQ30RV21` on the stock tab-down footprint:
+  10.0 x 9.25 x 4.5 mm body, tab and Ø3.5 hole at KiCad's positions; marked PQ30RV21 / SHARP / 24 (logo) FN); CN203, a
+  generic 2 x 25 latched box header (`IDC-Header_2x25_P2.54mm_Latch9.5mm_Vertical`, the shroud as the stock footprint's
+  F.Fab, 8.9 mm tall, latches closed); JST PHD `JST_PHD_B18B-PHDSS_2x09_P2.00mm_Vertical`, `JST_PHD_S16B-PHDSS_2x08_P2.00mm_Horizontal`
+  and `JST_PHD_S18B-PHDSS_2x09_P2.00mm_Horizontal` (also used on the 02-SE) from `phd_top` / `phd_side`.
 - **CN202, red 2 x 19 2.0 mm header**: stock `PinHeader_2x19_P2.00mm_Vertical` with the model
   `PinHeader_2x19_P2.00mm_Vertical_Red`, KiCad's model with the housing recoloured by `tools/colour_stock_models.py`.
