@@ -101,6 +101,7 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | 4-pin mini-DIN (S-video), right angle, shielded (CN922, CN924 as two) | stock `Connector:Mini-DIN-4` | `MiniDIN-4_SameSky_MD-40SM_Horizontal` | VRML + STEP | Same Sky MD-40SM pre-2022 layout (exact) |
 | 8-pin DIN socket (CN925 stand-in) | stock `Connector:DIN-8` | `DIN-8_262deg_SameSky_SDS-80J` | VRML + STEP | Same Sky SDS-J datasheet (exact) |
 | 128K x 8 SRAMs in a 525 mil SOP-32 (Samsung KM681000BLG, Toshiba TC518129CFWL) | (part symbol) | `SOP-32_11.3x20.5mm_P1.27mm` | VRML + STEP, plain and two marked | stock pads; body typical 525 mil |
+| 3D bodies for stock footprints that ship none: JST PHD B28B-PHDSS (vertical) and S26B-PHDSS (side entry), and a shielded 6-position modular jack on `RJ12_Amphenol_54601-x06_Horizontal` | | stock footprints; set the model (`JST_PHD_...`, `RJ11_6P_Shielded_17.6x17.0x15mm`) | VRML + STEP | JST PHD catalogue (exact); the jack to the board photo (estimated) |
 | Marked bodies for stock footprints: H8/3003 (FP-112), MB89363BH (`PQFP-80_14x20mm_P0.8mm`), CAT28C64BP (`DIP-28_W15.24mm`), windowed TMS27C010A in a DIP-32 socket | | (stock or library footprint; set the model) | VRML + STEP | Hitachi, Fujitsu FPT-80P-M06 (candidate), Catalyst and TI drawings; markings from the board photo |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |

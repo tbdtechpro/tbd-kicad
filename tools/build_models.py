@@ -863,6 +863,61 @@ def cerdip32_tms27c010a(label=None):
         paper_label(g, label, top)
     return g
 
+# --- JST PHD 2.0 mm dual-row headers (KiCad ships no models for them), from JST's PHD catalogue (ePHD, page 3) -------------
+PHD_WHITE = (0.93, 0.92, 0.88)
+
+
+def phd_top(n):
+    """JST B{n}B-PHDSS top-entry header in the KiCad footprint frame (pin 1 at the origin, odd row y = 0, even row y = 2,
+    pins along +X at 2.0 mm): housing B = A + 3.9 long (pins 1.95 in from the ends), 5 mm deep with the rows 1.5 mm in
+    from the odd-row face, 6.5 mm tall, open on top with a latch slot in each end wall; 0.5 mm square posts 3 mm below."""
+    rows = n // 2
+    x0, x1, y0, y1, h = -1.95, 2 * (rows - 1) + 1.95, -3.5, 1.5, 6.5
+    body = box(x0, x1, y0, y1, 0, h).cut(box(x0 + 0.8, x1 - 0.8, y0 + 0.6, y1 - 0.6, 1.5, h + 0.1))
+    for xe in (x0 - 0.1, x1 - 0.9):
+        body = body.cut(box(xe, xe + 1.0, -1.5, -0.5, 4.0, h + 0.1))
+    posts = [box(2 * i - 0.25, 2 * i + 0.25, y - 0.25, y + 0.25, -3.0, h - 0.5) for i in range(rows) for y in (0.0, -2.0)]
+    return [(body, PHD_WHITE), (Part.makeCompound(posts), SILVER)]
+
+
+def phd_side(n):
+    """JST S{n}B-PHDSS side-entry header in the KiCad footprint frame (pin 1 at the origin, odd row y = 0, even row y = 2,
+    mating face toward +Y): housing lying on the board, B = A + 3.9 long, 5 mm tall, 9.5 mm from the face (9.0 mm ahead of
+    the odd row, 7.0 ahead of the even row) to the back, a 6.5 mm deep cavity behind the face, contacts at 1.5 / 3.5 mm
+    bending down into the two rows."""
+    rows = n // 2
+    x0, x1, face, back, h = -1.95, 2 * (rows - 1) + 1.95, -9.0, 0.5, 5.0
+    body = box(x0, x1, face, back, 0, h).cut(box(x0 + 0.8, x1 - 0.8, face - 0.1, face + 6.5, 0.6, h - 0.6))
+    posts = []
+    for i in range(rows):
+        x = 2 * i
+        for ytail, z in ((0.0, 3.5), (-2.0, 1.5)):
+            posts.append(box(x - 0.25, x + 0.25, face + 1.0, ytail + 0.25, z - 0.25, z + 0.25))
+            posts.append(box(x - 0.25, x + 0.25, ytail - 0.25, ytail + 0.25, -3.0, z + 0.25))
+    return [(body, PHD_WHITE), (Part.makeCompound(posts), SILVER)]
+
+
+def rj11_shielded():
+    """Shielded 6-position modular jack (RJ-11, 6P4C) to the size measured on the SP21 GU-2902 I/O unit photo: 17.6 wide,
+    17.0 deep, 15 mm tall, grey-beige plastic under a metal shell over the top and sides, opening toward the board edge
+    with the latch notch down, four contacts. ESTIMATED (maker unknown). Built on the pads of KiCad's
+    RJ12_Amphenol_54601-x06_Horizontal (pins 1-6 at x = 0-6.35, y = 0 / 2.54; pegs at y = 8.89), centred on the pin field,
+    back edge at the stock outline's (y = -1.73) and the face 17.0 mm ahead of it."""
+    cx, back, depth, w, h = 3.175, 1.73, 17.0, 17.6, 15.0
+    face = back - depth                                                     # 3D y of the face (footprint +Y = 3D -Y)
+    opening = box(cx - 4.83, cx + 4.83, face - 0.1, face + 12.0, 3.0, 9.6).fuse(box(cx - 1.75, cx + 1.75, face - 0.1, face + 12.0, 1.6, 3.1))
+    body = box(cx - w / 2 + 0.3, cx + w / 2 - 0.3, face, back, 0.3, h - 0.3).cut(opening)
+    shell = box(cx - w / 2, cx + w / 2, face, back, 0.0, h).cut(box(cx - w / 2 + 0.3, cx + w / 2 - 0.3, face - 0.1, back + 0.1, -0.1, h - 0.3))
+    shell = shell.cut(box(cx - w / 2 - 0.1, cx + w / 2 + 0.1, face - 0.1, face + 0.6, 0.6, h - 0.8))   # open front edge band
+    g = [(body, (0.72, 0.70, 0.64)), (shell, SILVER)]
+    g.append((Part.makeCompound([box(cx + (k - 1.5) * 1.02 - 0.15, cx + (k - 1.5) * 1.02 + 0.15, face + 2.0, face + 9.0, 8.6, 9.3)
+                                  for k in range(4)]), GOLD))
+    pins = [cyl(0.4, 4.0, (x, y, -3.5)) for x, y in ((0, 0), (1.27, -2.54), (2.54, 0), (3.81, -2.54), (5.08, 0), (6.35, -2.54))]
+    pins += [cyl(1.5, 3.0, (x, -8.89, -2.8)) for x in (-1.9, 8.26)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
 def sop32_525(marks=(), dot=None, notch=None):
     """525 mil SOP-32: 20.5 x 11.3 mm body, 2.6 mm on 0.1 mm, about 14.1 mm over the leads (typical values). Marked
     variants measured on the SP21 GU-2902 I/O unit photo (marking upright with pin 1 at the lower left)."""
@@ -1549,7 +1604,9 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('DIN-8_SDS-80J', din8_sds80j, True),
                             ('RCA_Jack_2x1_Stacked_SameSky_RCJ-22', rcj22, True),
                             ('RCA_Jack_2x2_Stacked_Switchcraft_PJRAS2X2S01', pjras2x2, True),
-                            ('MiniDIN-4_SameSky_MD-40SM', md40sm, True),
+                            ('MiniDIN-4_SameSky_MD-40SM', md40sm, True), ('RJ11_6P_Shielded_17.6x17.0x15mm', rj11_shielded, True),
+                            ('JST_PHD_B28B-PHDSS_2x14_P2.00mm_Vertical', lambda: phd_top(28), True),
+                            ('JST_PHD_S26B-PHDSS_2x13_P2.00mm_Horizontal', lambda: phd_side(26), True),
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

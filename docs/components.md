@@ -749,5 +749,13 @@ and connector drawings were collected from maker documents where one exists; sta
   confidence: the board's collar is about 8.6 mm across with a 2.8 mm hole, which does not look like a DIN socket).
 - Stock fits: S001 `SW_DIP_SPSTx08_Piano_10.8x21.88mm_W7.62mm_P2.54mm` (its model is already blue), X601
   `Crystal_SMD_SeikoEpson_MA406-4Pin_11.7x4.0mm` (9.6 mm land pitch against 9.55 measured), the modular jack
-  `RJ12_Amphenol_54601-x06_Horizontal` (6-position stand-in; the board's shielded jack is larger), CN920 DE-9 socket.
+  `RJ12_Amphenol_54601-x06_Horizontal` (6-position stand-in; the board's shielded jack is larger: set the model
+  `RJ11_6P_Shielded_17.6x17.0x15mm`, a 17.6 x 17.0 x 15 mm grey-beige body under a metal shell with four contacts, built
+  to the photo measurements on those pads and ESTIMATED), CN920 DE-9 socket.
   LF901-LF912 (3-lead axial EMI filters) have no footprint: lead spacing unknown.
+- **CN201 (2 x 14, top entry) and CN203 (2 x 13, side entry): JST PHD 2.0 mm headers**, white. KiCad ships the
+  footprints but no PHD models at any size; `JST_PHD_B28B-PHDSS_2x14_P2.00mm_Vertical` and
+  `JST_PHD_S26B-PHDSS_2x13_P2.00mm_Horizontal` (named after the stock footprints) are built from JST's PHD
+  catalogue (ePHD, page 3): B = A + 3.9 mm long, top entry 6.5 mm tall and 5 mm deep with the rows 1.5 mm in; side
+  entry 5 mm tall, 9.5 mm from the mating face to the back, rows 7.0 / 9.0 mm behind the face. `phd_top(n)` and
+  `phd_side(n)` in `tools/build_models.py` make any other size.
