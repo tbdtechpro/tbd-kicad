@@ -561,7 +561,8 @@ reads them unchanged, only re-pointing the footprint and datasheet fields.
   Coloured housings (as on the board) are in `lib/3d/` as `<stock name>_<Colour>.{wrl,step}`, the stock model with the
   housing recoloured by `tools/colour_stock_models.py`: XH B3B in red, orange, green, blue, black and yellow, B4B black and
   yellow, B6B and B7B red, PH B4B and B6B red, and PH B8B and B9B orange (CN391 and CN420 on the 01-SE sound board,
-  2.0 mm pitch, series not confirmed). Keep the stock footprint and point its 3D model at the coloured file.
+  2.0 mm pitch, series not confirmed), and a grey `IDC-Header_2x17_P2.54mm_Vertical_Grey` (02-SE CN4). Keep the stock
+  footprint and point its 3D model at the coloured file.
 - **26-pin header** (2 x 13, not fitted), **TEST** 2-pin header, **IC3 socket**: stock
   `Connector_PinHeader_2.54mm:PinHeader_2x13_P2.54mm_Vertical`, `PinHeader_1x02`, `Package_DIP:DIP-28_W15.24mm_Socket`.
 
@@ -626,9 +627,10 @@ ROMs, the ROM sockets, the SOP-20 D/A, connectors) are still being surveyed.
 
 - **MBCS30109, Roland XP (15239239), Fujitsu MBCS30109B; IC3 (SC-88 IC15).** PCM tone generator with reverb, chorus,
   TVA and TVF in one chip. 160-pin QFP, 40 leads a side at 0.65 mm, counter-clockwise from pin 1 at the lower left with
-  the marking upright. Pin names KNOWN from the SC-88 circuit diagram (service notes p13) except 11 UNCERTAIN: 16 and 18
-  (DS(/RD) and CA9 may be swapped) and the wave-address pins 62-65 and 82-86, whose names carry a `?` in the symbol;
-  the pinout CSV lists the alternatives. Body 28 x 28 mm INFERRED (about 26 mm on a perspective photo); footprint = stock
+  the marking upright. Pin names from the SC-88 circuit diagram (service notes p13); the wave-address pins 62-65 and
+  82-86 and the CD1/CD7 pair (35/38), which the SC-88 scan could not settle, come from the clearer Roland G-800 service
+  notes (Jul 1995, p15), so all 160 are KNOWN. The G-800 draws the XP as one symbol for MBCS30109B (R15239239) and
+  MB87B105PF (R00677245). Body 28 x 28 mm INFERRED (about 26 mm on a perspective photo); footprint = stock
   `PQFP-160_28x28mm_P0.65mm` pads renamed. 3D `QFP-160_28x28mm_MBCS30109`: 31.2 mm over the leads as those pads assume,
   3.2 mm body on 0.25 mm (assumed, not measured), printed Roland / R15239239 / MBCS30109B / 9443 E50 with the three
   mould marks and the pin-1 dot where the photo shows them.
@@ -687,3 +689,26 @@ ROMs, the ROM sockets, the SOP-20 D/A, connectors) are still being surveyed.
   +/-0.7 %). Footprint `R_Array_GullWing_4x_1.9x6.1mm_P1.27mm`, ESTIMATED: pads 1.4 x 0.7 mm centred +/-2.05 mm.
   Symbol stock `Device:R_Pack04` (elements 1-8, 2-7, 3-6, 4-5).
 - **CN391, CN420**: orange 2.0 mm pitch housings, 8 and 9 ways: stock JST PH footprints with the orange models above.
+
+## Sega Super Prologue 21 sound module board (Roland 02-SE), 2026-12-04
+
+The 02-SE, in the later SKC-1000C, puts the 01-SE's tone generator core and the DSP board's two effects channels on one
+board. Most of its parts are already here (MB87837, R00671467, LC7886M, LH64256BK-70, the 33.8688 MHz SG-531, the H8/510,
+the gate array, the SOP-44 and SOP-20 footprints, the gull-wing resistor networks). New for it:
+
+- **IC5: Roland R00677245 'RHR-2342' = Fujitsu MB87B105PF**, printed Roland / R00677245 / RHR-2342 / 9531 Z54: the
+  Roland-listed alternative to the XP MBCS30109B (G-800 service notes p15: one XP-CHIP symbol for both; p26: '00677245 I.C.
+  MB87B105PF (or MBCS30109B)'), so the XP's pin map holds. 160-pin QFP with the XP's land (lead rows about 30.5 mm apart
+  mid-lead, tips about 31.2 mm on the iFixRetro photo; the same corner silkscreen numbers). Pack by
+  `make_02se_custom_ds.py`. `QFP-160_28x28mm_P0.65mm_R00677245` = stock PQFP-160 pads
+  with our marked 28 x 28 x 3.2 mm body (thickness assumed, as for the XP).
+- **IC1-IC4: NEC D23C16026 wave ROMs** (or 16020; suffix unsettled), Roland R00891856 / ...878 / ...8?? / ...923, -318 to
+  -321. Neither suffix is in NEC's 1995 selection guide (which lists the 16000W, 16000LW and 16040A), so the pin-out is
+  unverified; `uPD23C16000GX` on `SOP-44_13.2x27.8mm_P1.27mm` is the stand-in, and pin 14's polarity is a mask option anyway.
+- **CN4: grey 2x17 box header**: stock `Connector_IDC:IDC-Header_2x17_P2.54mm_Vertical` with the grey model from
+  `tools/colour_stock_models.py`. The board's silkscreen numbers one row 1-17 rather than odd/even; that is a schematic
+  mapping (stock `Conn_02x17_Top_Bottom` or a pin-number map), not a different part.
+- **CN2, CN3, CN5, CN6: white 2.0 mm side-entry headers**, about 7.6 mm deep: consistent with JST PH side-entry (S{n}B-PH-K,
+  stock footprints `JST_PH_S{n}B-PH-K_1x{n}_P2.00mm_Horizontal`, whose outline is 8.6 mm including the part behind the pins).
+  Roland's silkscreen '1' at the right-hand end means its numbering runs opposite to JST's, so keep the body facing the way
+  the photo shows and map the pin numbers in the schematic rather than turning the footprint.

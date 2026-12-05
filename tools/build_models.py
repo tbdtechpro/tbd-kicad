@@ -631,6 +631,16 @@ def mbcs30109():
                       standoff=0.25, zs=1.4)
 
 
+def rhr2342():
+    """Roland R00677245 'RHR-2342' (02-SE IC5): the XP's 28 x 28 mm QFP-160 body, marking measured on the iFixRetro photo
+    of the 02-SE board (same layout as the XP: Roland, part number, type, date code; pin-1 dot and three mould marks)."""
+    return qfp_marked(28.0, 28.0, 3.2, 40, 40, 0.65, 31.2, 31.2, 0.3,
+                      [('Roland', -11.9, 4.19, 10.05, 1.87, FONT_BOLD), ('R00677245', -11.9, 1.93, 8.55, 1.2, FONT),
+                       ('RHR-2342', -11.9, 0.36, 7.6, 1.3, FONT), ('9531 Z54', -11.9, -1.48, 7.3, 1.4, FONT)],
+                      ejectors=((-9.45, 9.16, 2.0), (8.66, 9.04, 2.0), (8.84, -9.2, 2.0)), dot=(-12.2, -12.0, 0.35),
+                      standoff=0.25, zs=1.4)
+
+
 def upd65622():
     """NEC uPD65622GF-138-3B9 (Roland gate array R00349690), NEC P80GF-80-3B9: 14 x 20 mm, 24/16 leads at 0.8 mm,
     23.6 x 17.6 mm over the leads, 0.35 mm leads, 2.7 mm body on 0.1 mm (NEC uPD75P308 manual). Marking measured on
@@ -1304,6 +1314,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('R_Array_GullWing_4x_1.9x6.1mm', lambda: so_model(8, 1.9, 6.1, 1.2, 5.0, 1.27), True),
                             ('QFP-80_14x20mm_MB87837', mb87837, True), ('QFP-80_14x14mm_FP-80A_R00671467', fp80a_r00671467, True),
                             ('QFP-160_28x28mm_MBCS30109', mbcs30109, True), ('QFP-80_14x20mm_uPD65622GF-138', upd65622, True),
+                            ('QFP-160_28x28mm_R00677245', rhr2342, True),
                             ('QFP-112_20x20mm_Hitachi_FP-112_H8-510', h8_510, True),
                             ('DIP-42_W15.24mm_Socket_Open', lambda: dip_socket(42, ribs=(-17.78, -33.02)), True),
                             ('CERDIP-40_W15.24mm_Window_TC574200D', wdip40_tc574200d, True),

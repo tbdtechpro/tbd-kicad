@@ -1367,10 +1367,11 @@ symbols.append(vendored_symbol(
     os.path.join(BEST_EFFORT, 'MBCS30109', 'MBCS30109.kicad_sym'), 'MBCS30109', 'MBCS30109',
     f'{LIBNAME}:QFP-160_28x28mm_P0.65mm_MBCS30109', DS_LOCAL + 'MBCS30109_best-effort-datasheet_public.pdf',
     'Roland XP (15239239) PCM tone generator with reverb/chorus, Fujitsu MBCS30109(B); 160-pin QFP, 0.65 mm pitch. '
-    'BEST-EFFORT, unofficial: pin names from the Roland SC-88 service notes (p13); 11 pins (16, 18 and the wave-address '
-    'pins 62-65, 82-86, named with "?") are UNCERTAIN, see the pinout CSV. Host bus CA0-13/CD0-15, wave ROM bus '
+    'BEST-EFFORT, unofficial: pin names from the Roland SC-88 service notes (p13), with the wave-address and CD1/CD7 '
+    'pins settled by the Roland G-800 service notes (Jul 1995, p15); all 160 KNOWN. Host bus CA0-13/CD0-15, wave ROM bus '
     'WA0-23/WD0-15 with /WCS0-7, effect DRAM EA0-8/ED0-7, serial audio ports A-D, CK 24.576 MHz. Unit A signals, unit B '
-    'power. Roland SC-88 (IC15) and the Sega Super Prologue 21 sound module board 01-SE (IC3).',
+    'power. Fujitsu MB87B105PF (Roland R00677245) is the Roland-listed alternative with the same pins. Roland SC-88 '
+    '(IC15), G-800 (IC11) and the Sega Super Prologue 21 sound module board 01-SE (IC3).',
     'Roland XP MBCS30109 Fujitsu tone generator Sound Canvas SC-88 custom best-effort'))
 vendored_footprint(os.path.join(BEST_EFFORT, 'MBCS30109', 'QFP_MBCS30109.kicad_mod'),
                    'QFP-160_28x28mm_P0.65mm_MBCS30109',
@@ -1378,6 +1379,25 @@ vendored_footprint(os.path.join(BEST_EFFORT, 'MBCS30109', 'QFP_MBCS30109.kicad_m
                    '28 x 28 mm body INFERRED (about 26 mm on a perspective photo), 0.65 mm pitch and 40 leads a side from the '
                    'photo. 3D: our body printed Roland / R15239239 / MBCS30109B / 9443 E50, 3.2 mm thick (assumed).',
                    'QFP Roland XP MBCS30109 SC-88 best-effort', MODEL + 'QFP-160_28x28mm_MBCS30109.wrl')
+
+# --- Roland XP R00677245 'RHR-2342' = Fujitsu MB87B105PF (Roland 02-SE IC5), 160-pin QFP -----------------------------
+# Our best-effort pack from make_02se_custom_ds.py (02-SE research). The Roland G-800 service notes (Jul 1995) draw IC11
+# as one 'XP-CHIP' symbol labelled MBCS30109B R15239239 / MB87B105PF R00677245 (p15) and list '00677245 I.C. MB87B105PF
+# (or MBCS30109B)' (p26): a pin-compatible second source of the XP, so the XP's pin map, same land and package.
+symbols.append(vendored_symbol(
+    os.path.join(BEST_EFFORT, 'R00677245', 'R00677245.kicad_sym'), 'R00677245', 'R00677245',
+    f'{LIBNAME}:QFP-160_28x28mm_P0.65mm_R00677245', DS_LOCAL + 'R00677245_best-effort-datasheet_public.pdf',
+    'Roland R00677245 "RHR-2342" = Fujitsu MB87B105PF, the Roland-listed alternative to the XP MBCS30109B (Roland G-800 '
+    'service notes, Jul 1995: one XP-CHIP symbol for both, parts list "MB87B105PF (or MBCS30109B)"); XP pinout, all 160 '
+    'pins KNOWN. 160-pin QFP, 0.65 mm pitch. Unit A signals, unit B power. Tone generator (IC5) of the Roland 02-SE sound '
+    'module board in the Sega Super Prologue 21 SKC-1000C.',
+    'Roland R00677245 RHR-2342 MB87B105PF Fujitsu XP tone generator Sound Canvas 02-SE best-effort'))
+vendored_footprint(os.path.join(BEST_EFFORT, 'R00677245', 'QFP_R00677245.kicad_mod'),
+                   'QFP-160_28x28mm_P0.65mm_R00677245',
+                   'Roland R00677245 (RHR-2342) 160-pin QFP, BEST-EFFORT: KiCad standard PQFP-160_28x28mm_P0.65mm pads, the '
+                   'same land as the XP (MBCS30109); 28 x 28 mm body INFERRED, lead tips about 31.2 mm apart on the board '
+                   'photo. 3D: our body printed Roland / R00677245 / RHR-2342 / 9531 Z54, 3.2 mm thick (assumed).',
+                   'QFP Roland R00677245 RHR-2342 02-SE best-effort', MODEL + 'QFP-160_28x28mm_R00677245.wrl')
 
 # --- Roland gate array (00349690), NEC uPD65622GF-138-3B9, 80-pin QFP 14 x 20 (our best-effort pack) --------------------
 symbols.append(vendored_symbol(

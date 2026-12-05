@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Coloured-housing variants of KiCad's stock JST connector models.
 
-KiCad's JST XH and PH models have the natural ivory housing; plenty of boards use coloured ones. For each variant this
-copies the stock STEP with the housing colour (KiCad's 'white body', 0.894 0.890 0.812) replaced and the pins left
-alone, then has KiCad write the matching VRML: `kicad-cli pcb export vrml --models-dir` writes every model to its own
+KiCad's JST XH and PH models have the natural ivory housing and its IDC box headers a black one; plenty of boards use
+other colours. For each variant this copies the stock STEP with the housing colour (KiCad's 'white body', 0.894 0.890
+0.812, or 'black body', 0.145 0.141 0.141) replaced and the pins left alone, then has KiCad write the matching VRML: `kicad-cli pcb export vrml --models-dir` writes every model to its own
 file in the model's frame, in 0.1 inch units, which is the stock .wrl convention. Each variant is therefore a drop-in
 for the stock model: keep the stock footprint and set its 3D model to ${TBD_KICAD_DIR}/lib/3d/<stock name>_<Colour>.wrl
 (KiCad's STEP export picks up the .step beside it).
@@ -29,7 +29,8 @@ OUT = os.path.join(ROOT, 'lib', '3d')
 MODELS = os.environ.get('KICAD9_3DMODEL_DIR', '/usr/share/kicad/3dmodels')
 FOOTPRINTS = os.environ.get('KICAD9_FOOTPRINT_DIR', '/usr/share/kicad/footprints')
 
-HOUSING = (0.894, 0.890, 0.812)  # KiCad's 'white body'
+WHITE_BODY = (0.894, 0.890, 0.812)  # KiCad's 'white body' (JST housings)
+BLACK_BODY = (0.145, 0.141, 0.141)  # 'black body' (IDC box headers)
 COLOURS = {
     'Red':    (0.55, 0.09, 0.08),
     'Orange': (0.93, 0.42, 0.07),
@@ -37,12 +38,14 @@ COLOURS = {
     'Blue':   (0.10, 0.20, 0.62),
     'Black':  (0.05, 0.05, 0.05),
     'Yellow': (0.93, 0.78, 0.12),
+    'Grey':   (0.58, 0.58, 0.56),
 }
 
-XH = ('Connector_JST', 'JST_XH_B{n}B-XH-A_1x{n:02d}_P2.50mm_Vertical')
-PH = ('Connector_JST', 'JST_PH_B{n}B-PH-K_1x{n:02d}_P2.00mm_Vertical')
+XH = ('Connector_JST', 'JST_XH_B{n}B-XH-A_1x{n:02d}_P2.50mm_Vertical', WHITE_BODY)
+PH = ('Connector_JST', 'JST_PH_B{n}B-PH-K_1x{n:02d}_P2.00mm_Vertical', WHITE_BODY)
+IDC = ('Connector_IDC', 'IDC-Header_2x{n:02d}_P2.54mm_Vertical', BLACK_BODY)                # n = pins per row
 
-# (family, pin count, colours): the housings on the Sega Super Prologue 21 harmony, DSP and 01-SE sound boards. Add rows
+# (family, pin count, colours): the housings on the Sega Super Prologue 21 harmony, DSP, 01-SE and 02-SE boards. Add rows
 # as needed.
 VARIANTS = [
     (XH, 3, ['Red', 'Orange', 'Green', 'Blue', 'Black', 'Yellow']),
@@ -53,37 +56,38 @@ VARIANTS = [
     (PH, 6, ['Red']),
     (PH, 8, ['Orange']),
     (PH, 9, ['Orange']),
+    (IDC, 17, ['Grey']),
 ]
 
 RGB = re.compile(r"COLOUR_RGB\('([^']*)',\s*([-0-9.eE+]+),\s*([-0-9.eE+]+),\s*([-0-9.eE+]+)\)")
 
 
-def recolour_step(src, dst, rgb):
+def recolour_step(src, dst, rgb, housing):
     text = open(src).read()
     hits = 0
 
     def swap(m):
         nonlocal hits
-        if all(abs(float(v) - h) < 0.002 for v, h in zip(m.groups()[1:], HOUSING)):
+        if all(abs(float(v) - h) < 0.002 for v, h in zip(m.groups()[1:], housing)):
             hits += 1
             return "COLOUR_RGB('%s',%.3f,%.3f,%.3f)" % ((m.group(1),) + rgb)
         return m.group(0)
 
     text = RGB.sub(swap, text)
     if not hits:
-        sys.exit('%s: no housing colour %s found' % (src, HOUSING))
+        sys.exit('%s: no housing colour %s found' % (src, housing))
     with open(dst, 'w') as f:
         f.write(text)
 
 
 def main():
     jobs = []
-    for (lib, pattern), n, colours in VARIANTS:
+    for (lib, pattern, housing), n, colours in VARIANTS:
         stock = pattern.format(n=n)
         for colour in colours:
             name = '%s_%s' % (stock, colour)
             recolour_step(os.path.join(MODELS, lib + '.3dshapes', stock + '.step'),
-                          os.path.join(OUT, name + '.step'), COLOURS[colour])
+                          os.path.join(OUT, name + '.step'), COLOURS[colour], housing)
             jobs.append((lib, stock, name))
 
     # One footprint per variant on a scratch board; the VRML export then writes each model to <models-dir>/<name>.wrl.
