@@ -1390,7 +1390,8 @@ symbols.append(vendored_symbol(
     'Roland R00677245 "RHR-2342" = Fujitsu MB87B105PF, the Roland-listed alternative to the XP MBCS30109B (Roland G-800 '
     'service notes, Jul 1995: one XP-CHIP symbol for both, parts list "MB87B105PF (or MBCS30109B)"); XP pinout, all 160 '
     'pins KNOWN. 160-pin QFP, 0.65 mm pitch. Unit A signals, unit B power. Tone generator (IC5) of the Roland 02-SE sound '
-    'module board in the Sega Super Prologue 21 SKC-1000C.',
+    'module board in the Sega Super Prologue 21 SKC-1000C; also in the Roland SC-88VL. "RHR-2342" is a fixed device code '
+    '(the same on both), meaning undocumented.',
     'Roland R00677245 RHR-2342 MB87B105PF Fujitsu XP tone generator Sound Canvas 02-SE best-effort'))
 vendored_footprint(os.path.join(BEST_EFFORT, 'R00677245', 'QFP_R00677245.kicad_mod'),
                    'QFP-160_28x28mm_P0.65mm_R00677245',
