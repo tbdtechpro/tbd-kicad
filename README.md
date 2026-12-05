@@ -59,7 +59,7 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | Same Sky CMS-160925-078S-67 micro speaker, 16 x 9 x 2.5 mm, spring contacts | stock `Device:Speaker` | `Speaker_SameSky_CMS-160925-078S` | VRML + STEP (from the vendor STEP) | Same Sky datasheet (exact) |
 | SPDT slide switch, 2.5 mm pitch with lugs (as on the MIDI shield) | stock `Switch:SW_SPDT` | `SW_Slide_SPDT_P2.5mm_Lugs` | VRML + STEP | pitch and lugs from photos |
 | Miniature 6 x 6 mm tactile pushbutton, 2 leads on 5.08 mm (ProtoSupplies 10-pack) | stock `Switch:SW_Push` | `SW_Push_6x6mm_2pin_P5.08mm` | VRML + STEP | listing dimensions |
-| JST XH / PH vertical headers with coloured housings (red, orange, green, blue, black, yellow; the SP21 harmony, DSP and 01-SE boards), and a grey 2x17 IDC box header (02-SE CN4) | stock `Connector_Generic:Conn_01xNN` | stock `Connector_JST:JST_XH_…_Vertical`, `JST_PH_…_Vertical`; set the 3D model to `${TBD_KICAD_DIR}/lib/3d/<stock name>_<Colour>.wrl` | VRML + STEP: the stock model, housing recoloured | KiCad library (exact) |
+| JST XH / PH vertical headers with coloured housings (red, orange, green, blue, black, yellow; the SP21 harmony, DSP and 01-SE boards), a grey 2x17 IDC box header (02-SE CN4) and a red 2x19 2.0 mm pin header (main board CN202) | stock `Connector_Generic:Conn_01xNN` | stock `Connector_JST:JST_XH_…_Vertical`, `JST_PH_…_Vertical`, `PinHeader_2x19_P2.00mm_Vertical`; set the 3D model to `${TBD_KICAD_DIR}/lib/3d/<stock name>_<Colour>.wrl` | VRML + STEP: the stock model, housing recoloured | KiCad library (exact) |
 | **Optocouplers** | | | | |
 | Sharp PC900V OPIC photocoupler (MIDI in) | `PC900V` | stock `Package_DIP:DIP-6_W7.62mm` | stock | Sharp drawing (exact) |
 | Toshiba TLP2962 15 MBd photocoupler | `TLP2962` | stock `Package_DIP:DIP-8_W7.62mm` | stock | Toshiba drawing (exact) |
@@ -103,6 +103,17 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | 128K x 8 SRAMs in a 525 mil SOP-32 (Samsung KM681000BLG, Toshiba TC518129CFWL) | (part symbol) | `SOP-32_11.3x20.5mm_P1.27mm` | VRML + STEP, plain and two marked | stock pads; body typical 525 mil |
 | 3D bodies for stock footprints that ship none: JST PHD B28B-PHDSS (vertical) and S26B-PHDSS (side entry), and a shielded 6-position modular jack on `RJ12_Amphenol_54601-x06_Horizontal` | | stock footprints; set the model (`JST_PHD_...`, `RJ11_6P_Shielded_17.6x17.0x15mm`) | VRML + STEP | JST PHD catalogue (exact); the jack to the board photo (estimated) |
 | Marked bodies for stock footprints: H8/3003 (FP-112), MB89363BH (`PQFP-80_14x20mm_P0.8mm`), CAT28C64BP (`DIP-28_W15.24mm`), windowed TMS27C010A in a DIP-32 socket | | (stock or library footprint; set the model) | VRML + STEP | Hitachi, Fujitsu FPT-80P-M06 (candidate), Catalyst and TI drawings; markings from the board photo |
+| **Sega Super Prologue 21 main board (837-11814) parts** | | | | |
+| CN1, the unpopulated cartridge slot: 2 x 67 at 1.0 mm in four staggered columns, 8 mm key gap, mounting holes and slots | (connector symbol) | `Sega_Cartridge_Slot_2x67_P1.00mm_Staggered_SP21_CN1` | | measured on a board photo (hole grid rms 0.02 / 0.06 mm); pads estimated |
+| CN11, an unpopulated 100-hole footprint: 2 x 50 at 1.0 mm in four columns 1.5 mm apart, two keyhole cut-outs | (connector symbol) | `Sega_Slot_2x50_P1.00mm_Staggered_Keyhole_SP21_CN11` | | measured on a board photo; pads estimated |
+| Sega 315-5746 (Saturn clock PLL), 28 leads and 6 tabs, about 7 x 7 mm | (part symbol) | `QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746` | VRML + STEP, marked | ESTIMATED from a board photo; no drawing exists |
+| Hitachi TTP-50D 400 mil TSOP-II-50 (HM5241605TT17S, IC3 / IC4 / IC11) | (part symbol) | `TSOP-II-50_10.16x20.95mm_P0.8mm_Hitachi_TTP-50D` | VRML + STEP, plain and marked | Hitachi HM5241605 data sheets (exact); KiCad TSOP-II pads |
+| Hitachi CP-40DA 400 mil SOJ-40 (HM514270CJ7 IC19; Hyundai HY514260B JC-70 IC31 / IC32 / IC38) | (part symbol) | `SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA` | VRML + STEP, plain and two marked | Hitachi HM514270C sheet (exact), Hyundai JC within it; KiCad SOJ pads |
+| Epson SG-615P SMD oscillator (X201 19.6608 MHz, X202 8.0000 MHz) | stock `Oscillator:SG-615` | `Oscillator_SeikoEpson_SG-615P` | VRML + STEP, plain and two marked | Epson catalogue (exact, with Epson's land) |
+| Hitachi FP-64B QFP-64 14 x 20 (HD404920FS = Sega SMPC 315-5744, IC9) | (part symbol) | `QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B` | VRML + STEP, plain and marked | Hitachi data book #U76 (exact); package code by Hitachi's suffix rule |
+| 3M MDR 102-series 50-position right-angle shielded receptacle (half-pitch; CN501 / CN502 candidate) | stock `Connector_Generic:Conn_02x25_Odd_Even` | `Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal` | VRML + STEP (simplified) | 3M TS-0531-B (exact); the board's own tails not seen |
+| Orange 3-terminal SMD EMI filters (EM2-EM35) | stock `Device:Filter_EMI_C` | `Filter_EMI_3Pin_SMD_P2.50mm_SP21` | VRML + STEP | ESTIMATED from the photo; part not identified |
+| Marked bodies for stock footprints: Sega 315-5688 / 315-5883 / 315-5890-02 / 315-5687 (YMF292-F) / 315-5778, mask ROMs MPR-17450A (DIP-42) and MPR-17149/50/51 (SOP-44), Hitachi SH-2 HD6417095 (FP-144J), SH-1 HD6437097F (FP-112), YGR019B (FP-168), LSI L64111QC-30, WD33C93BJM (PLCC-44), Sony CXD1175AM / CXA1645M (SOP-24P-L01) | | (stock or library footprint; set the model) | VRML + STEP | Hitachi, Renesas and Sony drawings where they exist, typical EIAJ / JEDEC sizes for the Sega customs; markings from the board photo |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
@@ -197,7 +208,7 @@ If you find an error, open an issue with a measurement or a drawing and it gets 
 lib/tbd.kicad_sym         all symbols                   <- tools/gen_lib.py
 lib/tbd.pretty/           all footprints                <- tools/gen_lib.py, tools/gen_logos.py
 lib/3d/                   VRML + STEP bodies            <- tools/build_models.py (FreeCAD); Teensy STEP from XenGi;
-                                                           JST_*_<Colour> <- tools/colour_stock_models.py (KiCad's models)
+                                                           *_<Colour> <- tools/colour_stock_models.py (KiCad's models)
 lib/vendor/               upstream files the generator reads, with their licences
 artwork/                  logo sources and logos.json
 docs/components.md        part reference and dimension sources
@@ -209,7 +220,7 @@ tools/                    the generators (Python 3, KiCad's pcbnew module for th
 python3 tools/gen_lib.py                        # symbols and footprints
 freecad.cmd tools/build_models.py               # 3D bodies (run from a path FreeCAD can read; snap builds cannot see /tmp)
 EPROM_LABEL=<label.json> freecad.cmd tools/build_models.py   # only the windowed EPROM with a paper label over the window
-python3 tools/colour_stock_models.py           # coloured-housing copies of stock JST XH/PH models (variants listed in it)
+python3 tools/colour_stock_models.py           # coloured-housing copies of stock JST, IDC and pin-header models (variants listed in it)
 python3 tools/gen_logos.py artwork/logos.json   # logo footprints (needs potrace)
 python3 tools/gen_teensy_panel.py               # projects/teensy-panel
 python3 tools/gen_parts_preview.py              # projects/parts-preview

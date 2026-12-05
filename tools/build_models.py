@@ -918,6 +918,272 @@ def rj11_shielded():
     return g
 
 
+# --- SP21 main board 837-11814 (Saturn-derived) marked QFP bodies --------------------------------------------------------
+# Sega publishes no package drawings for its customs: body sizes and pitches as measured on the board (they match the
+# stock KiCad footprints used), lead spans and heights typical EIAJ / JEDEC for each size (28 x 28: 3.3 mm body on
+# 0.25 mm; 14 x 20: 2.7 mm on 0.1 mm), flagged as assumed. Markings measured on the iFixRetro IMG_1440 photo, upright
+# with pin 1 at the lower left.
+def sega_qfp(L, W, n_long, n_short, pitch, span_l, span_w, lead_w, h, standoff, marks, ejectors=(), dot=None):
+    return qfp_marked(L, W, h, n_long, n_short, pitch, span_l, span_w, lead_w,
+                      [(t, x, y, w, hh, FONT) for t, x, y, w, hh in marks], ejectors=ejectors, dot=dot, standoff=standoff,
+                      zs=standoff + 1.0)
+
+
+
+def plcc_marked(n_side, body, span, h, standoff, marks, logo=None, dot=None, rot_photo=0):
+    """PLCC with J-leads (JEDEC MO-047 style) in KiCad's frame: pin 1 at the middle of the top side, 1.27 mm pitch, n_side
+    leads a side; body square with the pin-1 corner bevelled; marks (text, x, y, w, h, font, rot) laid out in a frame turned
+    rot_photo degrees from the footprint's (the board photo's frame), then turned back."""
+    top = standoff + h
+    hb = body / 2
+    s = box(-hb, hb, -hb, hb, standoff, top)
+    s = s.cut(box(-hb - 0.1, -hb + 0.9, hb - 0.9, hb + 0.1, top - 0.6, top + 0.1))           # pin-1 corner step
+    g = [(s, DARK)]
+    up = []
+    for text, x, y, w, hh, font, r in marks:
+        silk(up, text, x, y, top, rot=r, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+    if logo:
+        x0, y0, x1, y1 = logo
+        up.append((box(x0, x1, y0, y1, top, top + 0.04).cut(box(x0 + 0.25, x1 - 0.25, y0 + 0.25, y1 - 0.25, top - 0.1, top + 0.1)), EPOXY_MARK))
+    if dot:
+        up.append((cyl(dot[2], 0.01, (dot[0], dot[1], top)), GREY))
+    g += [(rotz(sh, -rot_photo), c) for sh, c in up]
+    leads, xo = [], span / 2
+    for i in range(n_side):
+        a = (i - (n_side - 1) / 2) * 1.27
+        for ang in (0, 90, 180, 270):
+            strap = box(xo - 0.25, xo, a - 0.215, a + 0.215, 0.3, standoff + h * 0.55)
+            foot = box(hb - 0.4, xo, a - 0.215, a + 0.215, 0.0, 0.3)
+            leads += [rotz(strap, ang), rotz(foot, ang)]
+    g.append((Part.makeCompound(leads), SILVER))
+    return g
+
+def sega_315_5746():
+    """Sega 315-5746 (Saturn clock PLL, SP21 main board IC20): about 7 x 7 mm, 10 lead positions a side at 0.65 mm, read
+    on the board photo: the sides with pins 1-6 and 15-20 carry 3 leads, two 1.0 mm tabs, 3 leads; the other two 4 leads,
+    one 1.0 mm tab, 4 leads (28 leads, 6 tabs). About 10.6 mm over the leads (photo); 2.0 mm body on 0.1 assumed. Built
+    upright (pin 1 lower left), marking '315 -5746 / 0A' as far as it can be read."""
+    span, e, zs = 10.6, 3.5, 0.9
+    leads = []
+    def put(angle, off, w):
+        leads.append((rotz(moved(gull_lead(e, span / 2, zs, w, foot=0.6), 0, off, 0), angle), SILVER))
+    for angle in (-90, 90):                                     # bottom / top: 3 + two tabs + 3
+        for off in (-2.925, -2.275, -1.625, 1.625, 2.275, 2.925):
+            put(angle, off, 0.3)
+        for off in (-0.65, 0.65):
+            put(angle, off, 1.0)
+    for angle in (0, 180):                                      # right / left: 4 + tab + 4
+        for off in (-2.925, -2.275, -1.625, -0.975, 0.975, 1.625, 2.275, 2.925):
+            put(angle, off, 0.3)
+        put(angle, 0.0, 1.0)
+    return qfp_marked(7.0, 7.0, 2.0, 0, 0, 0.65, span, span, 0.3,
+                      [('315 -5746', -2.3, 0.55, 4.6, 0.9, FONT), ('0A', -2.3, -0.75, 1.1, 0.9, FONT)],
+                      dot=(-2.6, -2.6, 0.35), standoff=0.1, zs=zs, extra=leads)
+
+
+NICKEL = (0.70, 0.71, 0.72)
+
+
+def soj_marked(L, W, n_side, pitch, marks=(), notch=None, dot=None, ejectors=(), logo=None, extra=(),
+               standoff=0.8, top=3.5, over=11.18, j_span=9.40, lead_w=0.43, shoulder_w=0.74, lead_top=2.85):
+    """J-lead small outline built upright (pins 1..n_side along the bottom from the left, marking upright), then turned
+    -90 degrees into KiCad's frame like qfp_marked. Leads leave the body at lead_top, run down outside it to `over`
+    across the leads and curl under to touch the board at +/-j_span/2."""
+    body = rounded_box(-L / 2, L / 2, -W / 2, W / 2, standoff, top, 0.2, r_top=0.12)
+    if notch:
+        body = body.cut(cyl(notch, top, (-L / 2, 0, top - 0.6)))
+    parts = [(body, DARK)] + list(extra)
+    for x, y, r in ejectors:
+        parts.append((cyl(r, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
+    if dot:
+        parts.append((cyl(dot[2], 0.01, (dot[0], dot[1], top)), GREY))
+    if logo:
+        x0, y0, x1, y1 = logo
+        parts.append((box(x0, x1, y0, y1, top, top + 0.04).cut(box(x0 + 0.16, x1 - 0.16, y0 + 0.16, y1 - 0.16, top - 0.1, top + 0.1)),
+                      EPOXY_MARK))
+    for text, x, y, w, hh, font in marks:
+        silk(parts, text, x, y, top, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+    o, j, th = over / 2, j_span / 2, 0.25
+    for i in range(n_side):
+        x = (i - (n_side - 1) / 2) * pitch
+        for s in (-1, 1):
+            lead = [box(x - shoulder_w / 2, x + shoulder_w / 2, min(s * (W / 2 - 0.1), s * o), max(s * (W / 2 - 0.1), s * o),
+                        lead_top - th, lead_top),
+                    box(x - lead_w / 2, x + lead_w / 2, min(s * (o - th), s * o), max(s * (o - th), s * o), 0.3, lead_top),
+                    box(x - lead_w / 2, x + lead_w / 2, min(s * (j - 0.45), s * o), max(s * (j - 0.45), s * o), 0.0, th),
+                    box(x - lead_w / 2, x + lead_w / 2, min(s * (j - 0.45), s * (j - 0.45 + th)), max(s * (j - 0.45), s * (j - 0.45 + th)),
+                        0.0, 0.8)]
+            parts.append((Part.makeCompound(lead), SILVER))
+    return [(rotz(s, -90), c) for s, c in parts]
+
+
+def tsop2_50(marks=(), extra=()):
+    """Hitachi TTP-50D, 400 mil 50-pin TSOP II (HM5241605 data sheets ADE-203-186 / -381B): 20.95 x 10.16 mm body,
+    11.76 mm over the leads, 0.8 mm pitch, 0.27 mm leads with a 0.5 mm foot, 1.20 mm max on about 0.13 mm."""
+    return qfp_marked(20.95, 10.16, 0.97, 25, 0, 0.8, 0, 11.76, 0.27, list(marks), dot=(-9.3, -3.3, 0.45),
+                      standoff=0.13, zs=0.45, foot=0.45, extra=list(extra))
+
+
+def sg615p(marks=()):
+    """Epson SG-615P SMD crystal oscillator (Epson quartz catalogue 1999, p.30): 14.0 x 8.65 mm, 4.06 mm body on 0.25 mm
+    (4.7 mm max), four 0.51 mm J-leads 5.08 mm apart along it, 7.62 mm across at the board, 9.8 mm over them; half-round
+    index notch at the pin 1 / 4 end. Footprint frame: long side along X, pin 1 at the lower left."""
+    z0, z1 = 0.25, 4.31
+    body = rounded_box(-7.0, 7.0, -4.325, 4.325, z0, z1, 0.3, r_top=0.15).cut(cyl(0.9, 5.0, (-7.0, 0, 0)))
+    g = [(body, DARK)]
+    for text, x, y, w, hh, font in marks:
+        silk(g, text, x, y, z1, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+    for x in (-2.54, 2.54):
+        for s in (-1, 1):
+            lead = [box(x - 0.255, x + 0.255, min(s * 4.2, s * 4.9), max(s * 4.2, s * 4.9), 2.0, 2.25),
+                    box(x - 0.255, x + 0.255, min(s * 4.65, s * 4.9), max(s * 4.65, s * 4.9), 0.3, 2.25),
+                    box(x - 0.255, x + 0.255, min(s * 3.5, s * 4.9), max(s * 3.5, s * 4.9), 0.0, 0.25)]
+            g.append((Part.makeCompound(lead), SILVER))
+    return g
+
+
+def fp64b(marks=(), ejectors=()):
+    """Hitachi FP-64B (4-bit microcomputer data book #U76, p.20): 20 x 14 mm body, 24.8 x 18.8 mm over the leads, 19 + 13
+    leads a side at 1.0 mm, 0.35 mm leads with a 1.2 mm foot, 2.9 mm max (2.6 mm body on 0.15 assumed)."""
+    return qfp_marked(20.0, 14.0, 2.6, 19, 13, 1.0, 24.8, 18.8, 0.35, list(marks), ejectors=ejectors,
+                      standoff=0.15, zs=1.15, foot=1.2)
+
+
+def mdr50_ra():
+    """3M MDR 102-series 50-position right-angle shielded receptacle (TS-0531-B), footprint frame with the mating face
+    toward footprint -Y: mounting holes 46.5 mm apart on the second tail row from the rear (the origin), flange face 8.6 mm
+    ahead of them (at the board edge), 52.4 mm flange, 42.4 mm body, 35.5 mm D shroud, 9.4 mm tall. Simplified."""
+    g = []
+    flange = box(-26.2, 26.2, 7.6, 8.6, 0.0, 9.4)
+    for x in (-23.25, 23.25):
+        flange = flange.cut(cyl(1.25, 2.0, (x, 7.0, 4.83), (0, 1, 0)))
+    g.append((flange, NICKEL))
+    g.append((box(-21.2, 21.2, -4.1, 7.6, 0.4, 9.3), NICKEL))
+    shroud = Part.makePolygon([Vector(-17.75, 8.6, 7.98), Vector(17.75, 8.6, 7.98), Vector(16.6, 8.6, 1.68),
+                               Vector(-16.6, 8.6, 1.68), Vector(-17.75, 8.6, 7.98)])
+    sh = Part.Face(shroud).extrude(Vector(0, 6.5, 0))
+    inner = Part.Face(Part.makePolygon([Vector(-17.15, 8.5, 7.43), Vector(17.15, 8.5, 7.43), Vector(16.1, 8.5, 2.23),
+                                        Vector(-16.1, 8.5, 2.23), Vector(-17.15, 8.5, 7.43)])).extrude(Vector(0, 6.7, 0))
+    g.append((sh.cut(inner), NICKEL))
+    g.append((box(-15.6, 15.6, 8.6, 14.0, 3.7, 5.95), RCA_INSULATOR))
+    for x in (-19.6, 19.6):                                                        # latch windows
+        g.append((box(x - 0.9, x + 0.9, 8.6, 8.7, 3.3, 6.4), DARK))
+    pins = []
+    for p in range(1, 26):
+        x = -15.24 + (p - 1) * 1.27
+        for row_y in ((1.9 if p % 2 else 0.0), (-1.9 if p % 2 else -3.8)):        # footprint y; model y = -footprint y
+            pins.append(box(x - 0.2, x + 0.2, -row_y - 0.2, -row_y + 0.2, -3.9, 0.4))
+    g.append((Part.makeCompound(pins), GOLD))
+    g.append((Part.makeCompound([cyl(1.2, 2.4, (x, 0, -2.0)) for x in (-23.25, 23.25)]), NICKEL))
+    return g
+
+
+def emi_disc3():
+    """Orange 3-terminal disc EMI filter as fitted on the SP21 main board (EM2-EM35): a ~6 mm epoxy disc on three formed
+    leads, leaning over its neighbour; pads 2.5 mm apart. ESTIMATED from the board photo; maker not identified."""
+    disc = cyl(3.0, 1.8, (0, 3.0, -0.9)).rotated(Vector(0, 0, 0), Vector(1, 0, 0), 40)   # leans toward footprint -Y
+    g = [(moved(disc, 0, 0.3, 0.8), ORANGE)]
+    for x in (-2.5, 0.0, 2.5):
+        g.append((Part.makeCompound([box(x - 0.3, x + 0.3, -0.6, 0.6, 0.0, 0.25), box(x - 0.2, x + 0.2, -0.1, 0.2, 0.0, 1.4)]), SILVER))
+    return g
+
+
+MAIN_BOARD_QFPS = {
+    'QFP-208_28x28mm_315-5688': lambda: sega_qfp(28, 28, 52, 52, 0.5, 30.6, 30.6, 0.22, 3.3, 0.25,
+        [('SEGA', -7.38, 4.56, 6.88, 2.0), ('315-5688', -7.38, 1.81, 14.0, 2.25), ('FH3007', -7.38, -1.22, 7.31, 1.69),
+         ('9550 EAEG', -7.38, -3.72, 11.19, 1.69)], ejectors=((-8.63, 9.63, 1.5), (9.5, -8.69, 1.5)), dot=(-10.7, -10.7, 0.5)),
+    'QFP-168_28x28mm_315-5883': lambda: sega_qfp(28, 28, 42, 42, 0.65, 31.2, 31.2, 0.3, 3.3, 0.25,
+        [('SEGA', -2.31, 2.22, 3.44, 1.06), ('315-5883', -4.19, 0.84, 7.06, 1.19), ('HD64440SF', -6.0, -0.56, 7.81, 1.0),
+         ('6A4', -6.0, -1.84, 2.44, 1.06), ('JAPAN', 0.38, -1.84, 4.38, 1.06)], ejectors=((-9.63, 9.63, 1.45), (8.69, -8.69, 1.45))),
+    'QFP-160_28x28mm_315-5890-02': lambda: sega_qfp(28, 28, 40, 40, 0.65, 31.2, 31.2, 0.3, 3.3, 0.25,
+        [('SEGA', -7.31, 4.25, 6.44, 2.0), ('315-5890-02', -7.31, 1.41, 17.88, 2.06), ('FH3006B', -7.31, -1.28, 8.0, 1.56),
+         ('9550 ZAHF', -7.31, -4.13, 10.19, 1.5)], ejectors=((-9.63, 9.63, 1.9), (8.69, 9.63, 1.9), (8.81, -8.63, 1.9)),
+        dot=(-12.3, -11.3, 0.4)),
+    'QFP-128_28x28mm_315-5687': lambda: sega_qfp(28, 28, 32, 32, 0.8, 31.2, 31.2, 0.35, 3.3, 0.25,
+        [('SEGA', -8.56, 4.31, 6.63, 1.88), ('315-5687', -8.56, 1.34, 13.44, 2.19), ('YMF292-F', -8.56, -1.34, 9.44, 1.56),
+         ('9544 ACTE', -8.56, -4.13, 10.81, 1.5)], ejectors=((-11.2, 11.5, 1.0), (9.4, -9.1, 1.2)), dot=(-12.1, -10.8, 0.5)),
+    'QFP-100_14x20mm_315-5778': lambda: sega_qfp(20, 14, 30, 20, 0.65, 23.2, 17.2, 0.3, 2.7, 0.1,
+        [('SEGA', -3.56, 2.31, 6.13, 1.88), ('315-5778', -4.63, 0.34, 8.69, 1.44), ('4L02F2718', -4.63, -1.34, 8.69, 1.44),
+         ('JAPAN', -4.81, -2.69, 4.06, 0.88), ('9534EAI', -0.63, -2.69, 4.88, 0.88)],
+        ejectors=((-7.13, 3.88, 1.25), (6.13, -3.94, 1.25))),
+    'QFP-100_14x20mm_L64111QC-30': lambda: qfp_marked(20, 14, 2.7, 30, 20, 0.65, 23.2, 17.2, 0.3,
+        [('LSI', -4.9, 4.03, 5.6, 2.0, FONT_BOLD), ('L64111QC-30', -5.81, 1.13, 9.69, 1.13, FONT), ('MAD', -5.81, -0.19, 2.38, 1.0, FONT),
+         ('RK82005', -5.81, -1.47, 5.5, 1.06, FONT), ('NNG 9542', -5.81, -2.81, 7.31, 1.13, FONT), ('3A3D18UDFAAPQ', -5.81, -4.09, 12.81, 0.94, FONT)],
+        logo=(-5.63, 2.63, 1.5, 5.44), standoff=0.1, zs=1.1),
+    'QFP-112_20x20mm_Hitachi_FP-112_SH-1_HD6437097F': lambda: qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3,
+        [('5M1', 2.0, 3.47, 2.81, 1.31, FONT), ('HD', -5.13, 1.69, 2.0, 1.13, FONT), ('S', 2.94, 1.69, 1.13, 1.13, FONT),
+         ('6437097F', -5.13, -0.06, 8.06, 1.38, FONT), ('C58', -5.13, -1.84, 2.94, 1.19, FONT), ('JAPAN', 2.0, -1.84, 4.38, 1.19, FONT),
+         ('CDB106', -5.13, -3.59, 4.94, 1.06, FONT)], ejectors=((-6.75, 7.25, 0.9), (7.19, -6.69, 0.9)),
+        extra=[(ring(-1.56, 4.38, 2.8, 2.84, 1.06, 0.88), EPOXY_MARK), (ring(-1.56, 4.38, 2.8, 2.84, 0.5, 0.33), EPOXY_MARK)]),
+    'DIP-42_W15.24mm_MPR-17450A': lambda: pdip_marked(21, 52.6, 13.8, 3.8, 0.5, 3.3,
+        [('SEGA', -9.35, 0.88, 4.38, 1.31, FONT), ('MPR-17450A', -9.35, -1.15, 12.15, 1.54, FONT), ('T59', 4.04, -1.15, 3.15, 1.54, FONT),
+         ('9602E7001', -9.35, -3.27, 10.15, 1.46, FONT)]),
+    'SOP-44_13.2x27.8mm_MPR-17149': lambda: sop44_nec(
+        [('SEGA', -10.85, 0.19, 3.31, 1.13, FONT), ('MPR-17149', -10.16, -1.56, 8.56, 1.25, FONT), ('J15', -1.16, -1.56, 2.69, 1.25, FONT),
+         ('9605K9004', -10.85, -3.06, 7.81, 1.25, FONT)]),
+    'SOP-44_13.2x27.8mm_MPR-17150': lambda: sop44_nec(
+        [('SEGA', -8.91, 1.25, 3.38, 1.13, FONT), ('MPR-17150', -8.16, -0.63, 8.13, 1.13, FONT), ('J14', 0.34, -0.63, 2.44, 1.13, FONT),
+         ('9550K7010', -8.91, -2.13, 7.63, 1.25, FONT)]),
+    'SOP-44_13.2x27.8mm_MPR-17151': lambda: sop44_nec(
+        [('SEGA', -10.85, 0.19, 3.31, 1.13, FONT), ('MPR-17151', -10.16, -1.56, 8.56, 1.25, FONT), ('J13', -1.16, -1.56, 2.69, 1.25, FONT),
+         ('9605K9003', -10.85, -3.06, 7.81, 1.25, FONT)]),
+    # Hitachi FP-144J (SH7604 hardware manual ADE-602-085C, Figure C.1): 20 x 20, 22.0 over the leads, 0.22 leads with a 0.5
+    # foot, 2.70 body on 0.10 (3.05 max). The Saturn SH-2 HD6417095 is taken to share the SH7604's package.
+    'QFP-144_20x20mm_Hitachi_FP-144J_SH-2_HD6417095F28': lambda: qfp_marked(20.0, 20.0, 2.7, 36, 36, 0.5, 22.0, 22.0, 0.22,
+        [('SH-2', -2.89, 1.61, 5.28, 1.56, FONT_BOLD), ('6A3', 2.67, 2.31, 1.94, 0.94, FONT), ('F28', 2.67, 1.25, 1.94, 0.83, FONT),
+         ('HD6417095', -5.39, -0.33, 6.39, 1.22, FONT), ('S', 3.78, -0.33, 0.83, 1.0, FONT),
+         ('XY0707', -5.39, -1.67, 4.44, 1.11, FONT), ('D', -0.28, -1.67, 0.72, 1.11, FONT), ('JAPAN', 2.56, -1.67, 4.56, 1.11, FONT)],
+        ejectors=((-7.33, 7.78, 0.83), (7.11, -6.67, 0.83)), standoff=0.1, zs=1.1, foot=0.5,
+        extra=[(ring(-4.17, 1.67, 2.8, 2.84, 0.95, 0.78), EPOXY_MARK), (ring(-4.17, 1.67, 2.8, 2.84, 0.45, 0.3), EPOXY_MARK)]),
+    # Hitachi FP-168 (Renesas PRQP0168JA-A): 28 x 28, 31.2 over the leads, 0.32 leads with a 0.8 foot, 3.20 body on 0.15
+    # (3.56 max). The YGR019B's package code is not documented; body size and 0.65 pitch measured on the board.
+    'QFP-168_28x28mm_Hitachi_FP-168_YGR019B': lambda: qfp_marked(28.0, 28.0, 3.2, 42, 42, 0.65, 31.2, 31.2, 0.32,
+        [('6B2', -0.2, 1.03, 3.33, 1.67, FONT), ('YGR019B', -3.8, -1.1, 8.67, 1.8, FONT), ('JAPAN', -0.47, -3.17, 6.47, 1.67, FONT)],
+        ejectors=((-8.8, 9.2, 1.45), (9.53, -8.8, 1.45)), standoff=0.15, zs=1.35,
+        extra=[(ring(-4.13, 1.67, 3.35, 3.39, 1.25, 1.0), EPOXY_MARK), (ring(-4.13, 1.67, 3.35, 3.39, 0.55, 0.38), EPOXY_MARK)]),
+    # Sony SOP-24P-L01 (EIAJ SOP024-P-0300-A; CXD1175AM page of the 1993 Sony A/D, D/A data book and the CXA1645M sheet):
+    # 15.0 x 5.3, 7.9 over the leads, 0.45 leads with a 0.5 foot, 1.85 from the seating plane on 0.1; pin-1 dimple.
+    'SOP-24_5.3x15mm_Sony_CXD1175AM': lambda: qfp_marked(15.0, 5.3, 1.75, 12, 0, 1.27, 0, 7.9, 0.45,
+        [('SONY', -1.63, 1.7, 3.63, 0.73, FONT_BOLD), ('CXD1175AM', -3.23, 0.28, 6.57, 1.1, FONT),
+         ('604A17E', -3.23, -1.5, 6.0, 1.13, FONT)], dot=(-6.17, -1.17, 0.6), standoff=0.1, zs=0.85, foot=0.5),
+    'SOP-24_5.3x15mm_Sony_CXA1645M': lambda: qfp_marked(15.0, 5.3, 1.75, 12, 0, 1.27, 0, 7.9, 0.45,
+        [('SONY', -2.17, 1.57, 4.17, 0.73, FONT_BOLD), ('CXA1645M', -3.67, 0.22, 7.17, 1.1, FONT),
+         ('602W64K', -3.0, -1.1, 4.83, 0.93, FONT)], dot=(-6.07, -1.07, 0.5), standoff=0.1, zs=0.85, foot=0.5),
+    'QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746': sega_315_5746,
+    'TSOP-II-50_10.16x20.95mm_P0.8mm_Hitachi_TTP-50D': tsop2_50,
+    'TSOP-II-50_10.16x20.95mm_HM5241605TT17S': lambda: tsop2_50(
+        [('JAPAN', -3.86, 1.9, 3.64, 0.91, FONT), ('0000', 1.95, 1.9, 3.05, 0.91, FONT), ('96 02', -3.86, 0.64, 3.4, 0.91, FONT),
+         ('730S', 2.05, 0.64, 2.95, 0.91, FONT), ('HM5241605TT17S', -6.59, -1.2, 13.6, 1.23, FONT)],
+        extra=[(ring(-5.91, 1.45, 1.1, 1.14, 0.59, 0.47), EPOXY_MARK), (ring(-5.91, 1.45, 1.1, 1.14, 0.28, 0.17), EPOXY_MARK)]),
+    'SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA': lambda: soj_marked(25.8, 10.16, 20, 1.27, notch=0.75),
+    'SOJ-40_10.16x25.8mm_HM514270CJ7': lambda: soj_marked(25.8, 10.16, 20, 1.27, notch=0.75,
+        marks=[('JAPAN', -5.67, 1.83, 5.0, 1.22, FONT), ('C014', 0.33, 1.83, 4.28, 1.22, FONT), ('9549', -5.67, 0.31, 4.17, 1.27, FONT),
+               ('GNN', 0.33, 0.31, 3.44, 1.27, FONT), ('HM514270CJ7', -7.44, -1.33, 10.1, 1.55, FONT)],
+        extra=[(ring(-7.44, 0.67, 3.5, 3.54, 0.67, 0.53), EPOXY_MARK), (ring(-7.44, 0.67, 3.5, 3.54, 0.32, 0.2), EPOXY_MARK)]),
+    'SOJ-40_10.16x25.8mm_HY514260BJC-70': lambda: soj_marked(25.9, 10.16, 20, 1.27, dot=(-7.33, 1.39, 0.2),
+        ejectors=((-11.5, -1.0, 0.83), (10.72, -1.0, 0.83)), logo=(-6.75, 0.72, -4.65, 2.0),
+        marks=[('HY514260B', -4.0, 1.31, 8.6, 1.5, FONT), ('JC-70', -4.0, -1.06, 4.7, 1.55, FONT),
+               ('9601A', -5.94, -3.28, 4.44, 1.55, FONT), ('KOREA', 0.33, -3.28, 5.1, 1.55, FONT)]),
+    'Oscillator_SG-615P': lambda: sg615p([('SG-615P', -4.1, 1.17, 7.4, 1.0, FONT)]),
+    'Oscillator_SG-615P_19.6608MHz': lambda: sg615p(
+        [('SG-615P', -4.1, 1.17, 7.4, 1.0, FONT), ('B', 4.83, 1.17, 0.93, 1.0, FONT), ('19.6608M', -1.94, -0.58, 8.28, 1.17, FONT),
+         ('6060A', 0.5, -2.48, 5.4, 1.23, FONT)]),
+    'Oscillator_SG-615P_8.0000MHz': lambda: sg615p(
+        [('SG-615P', -4.1, 1.17, 7.4, 1.0, FONT), ('B', 4.83, 1.17, 0.93, 1.0, FONT), ('8.0000M', -1.4, -0.58, 7.3, 1.17, FONT),
+         ('6060A', 0.5, -2.48, 5.4, 1.23, FONT)]),
+    'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B': fp64b,
+    'QFP-64_14x20mm_Hitachi_FP-64B_315-5744': lambda: fp64b(
+        [('SEGA', -2.31, 1.94, 3.13, 1.0, FONT), ('315-5744', -5.81, 0.94, 6.25, 1.0, FONT), ('A05', 0.81, 0.94, 2.31, 1.0, FONT),
+         ('HD404920FS', -5.81, -0.78, 8.63, 0.94, FONT), ('6B3', -5.81, -1.72, 2.38, 0.94, FONT),
+         ('JAPAN', 0.44, -1.72, 4.56, 0.94, FONT)], ejectors=((-7.81, 4.38, 0.94), (6.06, -3.75, 0.94))),
+    'Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal': mdr50_ra,
+    'Filter_EMI_Disc_3Pin_P2.50mm_SP21': emi_disc3,
+    'PLCC-44_16.6x16.6mm_WD33C93BJM': lambda: plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
+        [('WDC', -1.03, -2.0, 5.94, 2.06, FONT_BOLD, 90), ('WD33C93BJM', 1.88, -6.69, 9.06, 1.0, FONT, 90),
+         ('00-06 9601 E', 3.09, -6.69, 10.94, 0.94, FONT, 90), ('42216A4-1921', 4.44, -6.69, 11.06, 1.13, FONT, 90)],
+        logo=(-2.69, -7.13, 0.25, -3.25), rot_photo=90),
+}
+
 def sop32_525(marks=(), dot=None, notch=None):
     """525 mil SOP-32: 20.5 x 11.3 mm body, 2.6 mm on 0.1 mm, about 14.1 mm over the leads (typical values). Marked
     variants measured on the SP21 GU-2902 I/O unit photo (marking upright with pin 1 at the lower left)."""
@@ -1607,6 +1873,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('MiniDIN-4_SameSky_MD-40SM', md40sm, True), ('RJ11_6P_Shielded_17.6x17.0x15mm', rj11_shielded, True),
                             ('JST_PHD_B28B-PHDSS_2x14_P2.00mm_Vertical', lambda: phd_top(28), True),
                             ('JST_PHD_S26B-PHDSS_2x13_P2.00mm_Horizontal', lambda: phd_side(26), True),
+                            *[(k, v, True) for k, v in MAIN_BOARD_QFPS.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

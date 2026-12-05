@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Coloured-housing variants of KiCad's stock JST connector models.
+"""Coloured-housing variants of KiCad's stock JST, IDC and pin-header models.
 
-KiCad's JST XH and PH models have the natural ivory housing and its IDC box headers a black one; plenty of boards use
-other colours. For each variant this copies the stock STEP with the housing colour (KiCad's 'white body', 0.894 0.890
-0.812, or 'black body', 0.145 0.141 0.141) replaced and the pins left alone, then has KiCad write the matching VRML: `kicad-cli pcb export vrml --models-dir` writes every model to its own
+KiCad's JST XH and PH models have the natural ivory housing and its IDC box headers and pin headers a black one; plenty
+of boards use other colours. For each variant this copies the stock STEP with the housing colour (KiCad's 'white body', 0.894 0.890
+0.812, 'black body', 0.145 0.141 0.141, or the pin headers' 0.148 0.145 0.145) replaced and the pins left alone, then has KiCad write the matching VRML: `kicad-cli pcb export vrml --models-dir` writes every model to its own
 file in the model's frame, in 0.1 inch units, which is the stock .wrl convention. Each variant is therefore a drop-in
 for the stock model: keep the stock footprint and set its 3D model to ${TBD_KICAD_DIR}/lib/3d/<stock name>_<Colour>.wrl
 (KiCad's STEP export picks up the .step beside it).
@@ -31,6 +31,7 @@ FOOTPRINTS = os.environ.get('KICAD9_FOOTPRINT_DIR', '/usr/share/kicad/footprints
 
 WHITE_BODY = (0.894, 0.890, 0.812)  # KiCad's 'white body' (JST housings)
 BLACK_BODY = (0.145, 0.141, 0.141)  # 'black body' (IDC box headers)
+HEADER_BLACK = (0.148, 0.145, 0.145)  # pin-header housings
 COLOURS = {
     'Red':    (0.55, 0.09, 0.08),
     'Orange': (0.93, 0.42, 0.07),
@@ -44,8 +45,9 @@ COLOURS = {
 XH = ('Connector_JST', 'JST_XH_B{n}B-XH-A_1x{n:02d}_P2.50mm_Vertical', WHITE_BODY)
 PH = ('Connector_JST', 'JST_PH_B{n}B-PH-K_1x{n:02d}_P2.00mm_Vertical', WHITE_BODY)
 IDC = ('Connector_IDC', 'IDC-Header_2x{n:02d}_P2.54mm_Vertical', BLACK_BODY)                # n = pins per row
+PH2 = ('Connector_PinHeader_2.00mm', 'PinHeader_2x{n:02d}_P2.00mm_Vertical', HEADER_BLACK)   # n = pins per row
 
-# (family, pin count, colours): the housings on the Sega Super Prologue 21 harmony, DSP, 01-SE and 02-SE boards. Add rows
+# (family, pin count, colours): the housings on the Sega Super Prologue 21 harmony, DSP, 01-SE, 02-SE and main boards. Add rows
 # as needed.
 VARIANTS = [
     (XH, 3, ['Red', 'Orange', 'Green', 'Blue', 'Black', 'Yellow']),
@@ -57,6 +59,7 @@ VARIANTS = [
     (PH, 8, ['Orange']),
     (PH, 9, ['Orange']),
     (IDC, 17, ['Grey']),
+    (PH2, 19, ['Red']),
 ]
 
 RGB = re.compile(r"COLOUR_RGB\('([^']*)',\s*([-0-9.eE+]+),\s*([-0-9.eE+]+),\s*([-0-9.eE+]+)\)")

@@ -2221,6 +2221,304 @@ symbols.append(opto_symbol(
     '5 kVrms isolation. Pins 2 A, 3 K, 5 GND, 6 VO, 8 VCC; 1, 4, 7 NC.',
     'optocoupler photocoupler high speed toshiba', 'DIP*W7.62mm*'))
 
+# === SP21 main board 837-11814 'IC BD COMMANDER C' ========================================================================
+# Footprints measured on the board (iFixRetro IMG_1440, rectified to board mm at 20 px/mm by the TechDocs research tools;
+# the photo itself is third-party and stays out of this repository). Hole centres found by template matching and fitted
+# to the nominal grid (least squares, separate x / y scale); mechanical holes mapped into the fitted grid frame.
+
+def silk_broken(x0, y0, x1, y1, keepout, layer='F.SilkS', w=0.12, gap=0.2):
+    """An axis-aligned silk line, split where it would cross any keep-out box (x0, y0, x1, y1) grown by gap."""
+    vert = x0 == x1
+    a, b = (y0, y1) if vert else (x0, x1)
+    cuts = []
+    for kx0, ky0, kx1, ky1 in keepout:
+        if vert and kx0 - gap <= x0 <= kx1 + gap:
+            cuts.append((ky0 - gap, ky1 + gap))
+        elif not vert and ky0 - gap <= y0 <= ky1 + gap:
+            cuts.append((kx0 - gap, kx1 + gap))
+    segs, s = [], a
+    for c0, c1 in sorted(cuts):
+        if c1 <= s or c0 >= b:
+            continue
+        if c0 > s:
+            segs.append((s, c0))
+        s = max(s, c1)
+    if s < b:
+        segs.append((s, b))
+    if vert:
+        return [fp_line(x0, s0, x1, s1, layer, w) for s0, s1 in segs]
+    return [fp_line(s0, y0, s1, y1, layer, w) for s0, s1 in segs]
+
+
+def roundrect_slot(num, x, y, dw, dh, pw, ph):
+    return (f'(pad "{num}" thru_hole roundrect (at {f(x)} {f(y)}) (size {f(pw)} {f(ph)}) (drill oval {f(dw)} {f(dh)})'
+            f' (layers "*.Cu" "*.Mask") (remove_unused_layers no) (roundrect_rratio 0.25) (uuid "{U()}"))')
+
+
+# CN1, the unpopulated cartridge slot: 2 x 67 contacts (A, B) at 1.0 mm, each row split into two columns 2.0 mm apart
+# with the even pins staggered half a pitch, so four columns at x -3 (B odd), -1 (B even), +1 (A odd), +3 (A even) and
+# pin n at y (n - 1) - 36.5, plus 7 mm after pin 36 (an 8 mm key gap). Fitted on 112 of the holes: x rms 0.02 mm, y rms
+# 0.06 mm, local photo scale 0.985 / 0.988, so the nominal 1.0 / 2.0 mm grid holds. Every fifth pin (5, 10 ... 65 on both
+# rows) has a large ring on the board. Mechanical holes, placed with 180-degree symmetry about the grid centre (each pair
+# agreed within 0.2 mm): Ø3.5 plated holes on the centre line +/-46.05, Ø2.5 at +/-41.25, plated 2.2 x 3.7 slots at
+# (-3.2, -40.6) / (+3.2, +40.6) and two in the key gap at (+/-3.2, +2.5), 0.9 x 4.7 slots at (+4.45, -40.4) / (-4.45, +40.4).
+# Pad sizes and the small-hole drill are ESTIMATED from the rings. Counts and pitch agree with the Saturn VA0.5
+# reproduction's CART_SLOT (checked as numbers only; nothing taken from that CERN-OHL-S file).
+def cn1_slot():
+    items = []
+    keep = []
+    col = {('B', 1): -3.0, ('B', 0): -1.0, ('A', 1): 1.0, ('A', 0): 3.0}
+    for row in 'AB':
+        for n in range(1, 68):
+            x = col[(row, n % 2)]
+            y = (n - 1) + (7.0 if n >= 37 else 0.0) - 36.5
+            big = n % 5 == 0
+            size = 1.7 if big else 1.0
+            items.append(pad_tht(f'{row}{n}', x, y, size, 0.6, 'rect' if (row, n) == ('A', 1) else 'circle'))
+    mech = [(0, -46.05, 3.5, 4.4), (0, 46.05, 3.5, 4.4), (0, -41.25, 2.5, 3.2), (0, 41.25, 2.5, 3.2)]
+    for x, y, d, pd in mech:
+        items.append(pad_tht('MP', x, y, pd, d))
+        keep.append((x - pd / 2, y - pd / 2, x + pd / 2, y + pd / 2))
+    for x, y in ((-3.2, -40.6), (3.2, 40.6), (-3.2, 2.5), (3.2, 2.5)):
+        items.append(roundrect_slot('MP', x, y, 2.2, 3.7, 2.9, 4.6))
+        keep.append((x - 1.45, y - 2.3, x + 1.45, y + 2.3))
+    for x, y in ((4.45, -40.4), (-4.45, 40.4)):
+        items.append(slot_pad('MP', x, y, 0.9, 4.7))
+        keep.append((x - 0.9, y - 2.8, x + 0.9, y + 2.8))
+    X, Y = 4.6, 49.75
+    items.append(fp_rect(-X, -Y, X, Y, 'F.Fab', 0.1))
+    for x0, y0, x1, y1 in ((-X, -Y, -X, Y), (X, -Y, X, Y), (-X, -Y, X, -Y), (-X, Y, X, Y)):
+        items += silk_broken(x0, y0, x1, y1, keep)
+    items.append(f'(fp_poly (pts (xy 5.25 -36.5) (xy 6.0 -36.95) (xy 6.0 -36.05)) (stroke (width 0.1) (type solid)) '
+                 f'(fill yes) (layer "F.SilkS") (uuid "{U()}"))')                       # pin-1 arrow, as on the board
+    for text, x, y in (('A2', 7.9, -40.6), ('A1', 6.65, -40.6), ('B2', -6.5, -40.6), ('B1', -7.7, -40.6),
+                       ('A66', 7.5, 47.3), ('A67', 6.2, 47.3), ('B66', -6.3, 47.3), ('B67', -7.7, 47.3)):
+        items.append(fp_text(text, x, y, 'F.SilkS', 0.8, 0.12, 270))
+    items.append(fp_rect(-8.6, -50.25, 8.6, 50.25, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15, 90))
+    name = 'Sega_Cartridge_Slot_2x67_P1.00mm_Staggered_SP21_CN1'
+    write_fp(name, footprint(
+        name, 'Sega Super Prologue 21 main board (837-11814) CN1, the unpopulated cartridge slot: 2 x 67 contacts (A1-A67, '
+        'B1-B67) at 1.0 mm, each row in two columns 2.0 mm apart with the even pins staggered (columns B odd, B even, A odd, '
+        'A even at x -3, -1, +1, +3), an 8 mm key gap after pin 36; origin at the grid centre (pins 1 at y -36.5, 67 at '
+        '+36.5). Plated mounting holes and slots (pads MP) at the ends and in the key gap. MEASURED on a board photo '
+        '(hole grid rms 0.02 / 0.06 mm); pad sizes and drills ESTIMATED.', 'sega sp21 saturn cartridge slot card edge 134',
+        'through_hole', items, -51.0, 51.0))
+
+
+cn1_slot()
+
+
+def fp_arc(start, mid, end, layer, w=0.1):
+    return (f'(fp_arc (start {f(start[0])} {f(start[1])}) (mid {f(mid[0])} {f(mid[1])}) (end {f(end[0])} {f(end[1])})'
+            f' (stroke (width {f(w)}) (type solid)) (layer "{layer}") (uuid "{U()}"))')
+
+
+def keyhole_cut(xc, s):
+    """A keyhole cut-out on Edge.Cuts: a 3.7 x 1.95 mm head at |y| 25.9-27.85 and a 1.9 mm neck ending in a
+    semicircle at |y| 24.0; s = -1 for the pin-1 end, +1 for the other."""
+    pts = [(xc - 1.85, 27.85), (xc + 1.85, 27.85), (xc + 1.85, 25.9), (xc + 0.95, 25.9), (xc + 0.95, 24.95)]
+    pts2 = [(xc - 0.95, 24.95), (xc - 0.95, 25.9), (xc - 1.85, 25.9), (xc - 1.85, 27.85)]
+    out = [fp_line(a[0], s * a[1], b[0], s * b[1], 'Edge.Cuts', 0.1) for a, b in zip(pts, pts[1:])]
+    out.append(fp_arc((xc + 0.95, s * 24.95), (xc, s * 24.0), (xc - 0.95, s * 24.95), 'Edge.Cuts'))
+    out += [fp_line(a[0], s * a[1], b[0], s * b[1], 'Edge.Cuts', 0.1) for a, b in zip(pts2, pts2[1:])]
+    return out
+
+
+# CN11, an unpopulated 100-hole footprint beside the SH-1 (board text 'CN11', ink stamp '660306'): 2 x 50 at 1.0 mm, each row
+# in two columns 2.0 mm apart with the even pins staggered, four columns 1.5 mm apart. Drawn with pin 1 at the top, so it
+# sits on the board at 180 degrees (the board has A1 / B1 at the lower end): columns x -2.25 (B odd), -0.75 (B even), +0.75
+# (A odd), +2.25 (A even), pin n at y (n - 1) - 24.5. All 100 holes fitted: x rms 0.03 mm, y rms 0.16 mm (small, soft
+# holes), photo scale 0.999 / 1.007, so 1.0 / 1.5 mm rather than inch steps. Two keyhole cut-outs 8.4 mm to the side,
+# heads outward; silk outline as printed (x -3.35 to +14.5, y +/-27.9). Pad size and drill ESTIMATED.
+def cn11_fp():
+    items = []
+    col = {('B', 1): -2.25, ('B', 0): -0.75, ('A', 1): 0.75, ('A', 0): 2.25}
+    for row in 'AB':
+        for n in range(1, 51):
+            items.append(pad_tht(f'{row}{n}', col[(row, n % 2)], (n - 1) - 24.5, 1.0, 0.6,
+                                 'rect' if (row, n) == ('A', 1) else 'circle'))
+    xk = 8.4
+    for s in (-1, 1):
+        items += keyhole_cut(xk, s)
+    keep = [(xk - 1.85, s * 27.85 if s < 0 else 23.95, xk + 1.85, -23.95 if s < 0 else 27.85) for s in (-1, 1)]
+    X0, X1, Y = -3.35, 14.5, 27.9
+    items.append(fp_rect(X0, -Y, X1, Y, 'F.Fab', 0.1))
+    for x0, y0, x1, y1 in ((X0, -Y, X0, Y), (X1, -Y, X1, Y), (X0, -Y, X1, -Y), (X0, Y, X1, Y)):
+        items += silk_broken(x0, y0, x1, y1, keep)
+    for (a, b), x in zip((('A2', 'A50'), ('A1', 'A49'), ('B2', 'B50'), ('B1', 'B49')), (2.25, 0.75, -0.75, -2.25)):
+        items.append(fp_text(a, x, -29.3, 'F.SilkS', 0.7, 0.1, 90))
+        items.append(fp_text(b, x, 29.3, 'F.SilkS', 0.7, 0.1, 90))
+    items.append(fp_rect(-3.85, -28.4, 15.0, 28.4, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 5.5, 0, 'F.Fab', 1.0, 0.15, 90))
+    name = 'Sega_Slot_2x50_P1.00mm_Staggered_Keyhole_SP21_CN11'
+    write_fp(name, footprint(
+        name, 'Sega Super Prologue 21 main board (837-11814) CN11, an unpopulated 100-hole connector footprint: 2 x 50 '
+        '(A1-A50, B1-B50) at 1.0 mm, each row in two columns 2.0 mm apart with the even pins staggered, columns 1.5 mm '
+        'apart (B odd, B even, A odd, A even at x -2.25, -0.75, +0.75, +2.25), origin at the grid centre, pin 1 at the top '
+        '(place at 180 degrees to match the board); two keyhole cut-outs on Edge.Cuts 8.4 mm to the side. MEASURED on a '
+        'board photo (x rms 0.03, y rms 0.16 mm); pad size and drill ESTIMATED.', 'sega sp21 saturn connector 100 keyhole',
+        'through_hole', items, -31.0, 31.0))
+
+
+cn11_fp()
+
+
+# IC20, the Sega 315-5746 (Saturn clock PLL): no drawing exists; read on the board photo. About 7 x 7 mm with 10 lead
+# positions a side at 0.65 mm. Sides 1 and 3 (pins 1-6, 15-20) carry 3 leads, two ~1.0 mm tabs, 3 leads; sides 2 and 4
+# (pins 7-14, 21-28) carry 4 leads, one tab, 4 leads: 28 leads and 6 tabs (T1-T6, function unknown; numbered
+# counter-clockwise from the pin-1 side). About 10.6 mm over the leads. Pin 1 by the body's index dot (top left on the
+# board), numbering counter-clockwise skipping the tabs. The 34-pad count agrees with the Saturn VA0.5 reproduction
+# (checked as a number only). Pads 0.4 / 1.05 x 1.9 mm at +/-4.65 (our choice for the estimated lead tips at ~5.3).
+def pll_5746_fp():
+    c, L = 4.65, 1.9
+    items = []
+    def pad(num, x, y, horiz, w):
+        sx, sy = (L, w) if horiz else (w, L)
+        items.append(f'(pad "{num}" smd roundrect (at {f(x)} {f(y)}) (size {f(sx)} {f(sy)}) (layers "F.Cu" "F.Paste" "F.Mask")'
+                     f' (roundrect_rratio 0.25) (uuid "{U()}"))')
+    n = 1
+    for y in (-2.925, -2.275, -1.625):
+        pad(n, -c, y, True, 0.4); n += 1
+    pad('T1', -c, -0.65, True, 1.05); pad('T2', -c, 0.65, True, 1.05)
+    for y in (1.625, 2.275, 2.925):
+        pad(n, -c, y, True, 0.4); n += 1
+    for x in (-2.925, -2.275, -1.625, -0.975):
+        pad(n, x, c, False, 0.4); n += 1
+    pad('T3', 0, c, False, 1.05)
+    for x in (0.975, 1.625, 2.275, 2.925):
+        pad(n, x, c, False, 0.4); n += 1
+    for y in (2.925, 2.275, 1.625):
+        pad(n, c, y, True, 0.4); n += 1
+    pad('T4', c, 0.65, True, 1.05); pad('T5', c, -0.65, True, 1.05)
+    for y in (-1.625, -2.275, -2.925):
+        pad(n, c, y, True, 0.4); n += 1
+    for x in (2.925, 2.275, 1.625, 0.975):
+        pad(n, x, -c, False, 0.4); n += 1
+    pad('T6', 0, -c, False, 1.05)
+    for x in (-0.975, -1.625, -2.275, -2.925):
+        pad(n, x, -c, False, 0.4); n += 1
+    assert n == 29
+    b = 3.5
+    items.append(f'(fp_poly (pts (xy {f(-b + 1)} {f(-b)}) (xy {f(b)} {f(-b)}) (xy {f(b)} {f(b)}) (xy {f(-b)} {f(b)}) (xy {f(-b)} '
+                 f'{f(-b + 1)})) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "{U()}"))')
+    s = 3.61
+    for x0, y0, x1, y1 in ((-s, -s, -3.25, -s), (s, -s, 3.25, -s), (s, -s, s, -3.25), (s, s, 3.25, s), (s, s, s, 3.25),
+                           (-s, s, -3.25, s), (-s, s, -s, 3.25), (-s, -s, -s, -3.25)):
+        items.append(fp_line(x0, y0, x1, y1, 'F.SilkS'))
+    items.append(f'(fp_poly (pts (xy -4.4 -3.45) (xy -4.7 -3.75) (xy -4.1 -3.75)) (stroke (width 0.1) (type solid)) '
+                 f'(fill yes) (layer "F.SilkS") (uuid "{U()}"))')
+    items.append(fp_rect(-5.85, -5.85, 5.85, 5.85, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746.wrl'))
+    name = 'QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746'
+    write_fp(name, footprint(
+        name, 'Sega 315-5746 (Saturn clock PLL; Super Prologue 21 main board IC20): about 7 x 7 mm, 0.65 mm pitch, 10 '
+        'positions a side; pins 1-6 / 15-20 sides: 3 leads, tabs, 3 leads; pins 7-14 / 21-28 sides: 4 leads, tab, 4 leads; '
+        'tabs T1-T6 (function unknown). ESTIMATED from a board photo (lead span about 10.6 mm); no maker drawing exists.',
+        'sega saturn 315-5746 pll qfp', 'smd', items, -6.9, 6.9))
+
+
+pll_5746_fp()
+
+
+# Hitachi TTP-50D, 400 mil 50-pin TSOP II (HM5241605 data sheets: ADE-203-186 Rev. 0.3 in the 1994 Graphic Memory Data
+# Book, p.49, and ADE-203-381B, p.52): body 20.95 x 10.16 mm, 11.76 +/-0.2 mm over the leads, 0.8 mm pitch, 0.27 mm leads,
+# 0.5 mm foot, 1.2 mm max. Pads as KiCad's TSOP-II-54_22.2x10.16mm (same 400 mil lead form): 1.5 x 0.45 mm at +/-5.75.
+so_footprint('TSOP-II-50_10.16x20.95mm_P0.8mm_Hitachi_TTP-50D', 50, 10.16, 20.95, 5.75, 1.5, 0.45, 0.8,
+             'TSOP-II-50, 400 mil: 10.16 x 20.95 mm body, 11.76 mm over the leads, 0.8 mm pitch, 1.2 mm max (Hitachi TTP-50D, '
+             'HM5241605 data sheets). Pads as KiCad TSOP-II-54_22.2x10.16mm.', 'TSOP TSOP-II 50 400mil Hitachi TTP-50D HM5241605',
+             'TSOP-II-50_10.16x20.95mm_P0.8mm_Hitachi_TTP-50D')
+
+# Hitachi CP-40DA, 400 mil 40-pin SOJ (HM514270C data sheet ADE-203-365A, p.26): body 25.80 x 10.16 mm, 11.18 mm over the
+# leads, J-leads touching at 9.40 +/-0.25 mm, 1.27 mm pitch, 3.50 mm tall on 0.8. The Hyundai HY514260 'JC' package (1993
+# sheet, package page) lies inside those figures, so the footprint serves both. All 40 positions are populated. Pads as
+# KiCad's SOJ-44_10.16x28.575mm (JEDEC MS-027, same 400 mil J-lead): 2.15 x 0.6 mm at +/-4.95.
+so_footprint('SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA', 40, 10.16, 25.8, 4.95, 2.15, 0.6, 1.27,
+             'SOJ-40, 400 mil: 10.16 x 25.80 mm body, J-leads 9.40 mm apart at the board, 1.27 mm pitch, 3.5 mm tall (Hitachi '
+             'CP-40DA, HM514270C data sheet; Hyundai HY514260 JC within it). Pads as KiCad SOJ-44_10.16x28.575mm.',
+             'SOJ SOJ40 400mil Hitachi CP-40DA HM514270 HY514260', 'SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA')
+
+# Hitachi FP-64B (HD404920FS, the Saturn SMPC 315-5744; the FS suffix is FP-64B in Hitachi's ordering tables, e.g. the
+# HD404708/709 in the 1989 4-bit microcomputer data book #U76, whose p.20 has the drawing): 20 x 14 mm body, 24.8 x 18.8
+# +/-0.4 mm over the leads, 19 + 13 leads a side at 1.0 mm, 0.35 mm leads, 1.2 mm foot, 2.9 mm max. Pads 2.1 x 0.55 mm from
+# 0.3 mm inside the heel to 0.5 mm past the tip (also covering FP-64, the 25.6 x 19.6 mm variant with a 1.7 mm foot).
+qfp_footprint('QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B', 19, 13, 1.0, 14.0, 20.0, 8.9, 11.95, 2.1, 0.55,
+              'QFP-64, 14 x 20 mm, 1.0 mm pitch, 19 + 13 leads a side (Hitachi FP-64B: 24.8 x 18.8 mm over the leads, 2.9 mm max; '
+              '4-bit microcomputer data book #U76 p.20). Lands also fit FP-64 (25.6 x 19.6 mm).',
+              'QFP-64 FP-64B Hitachi HD404920 SMPC 315-5744', 'QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B')
+
+
+# Epson SG-615P SMD crystal oscillator (Epson quartz catalogue 1999 p.30; SPXO catalogue 2006 p.33): 14.0 x 8.65 mm, 4.7 mm
+# max, J-leads 5.08 mm apart along the body and 7.62 mm across; Epson's land: 1.3 x 3.0 mm pads on 5.08 x 8.8 mm centres.
+# Pin 1 OE (lower left in Epson's top view, by the index notch), 2 GND, 3 OUT, 4 VDD. Same frame as the SG-531P footprint.
+def sg615_fp():
+    items = [pad_smd(n, x, y, 1.3, 3.0) for n, x, y in (('1', -2.54, 4.4), ('2', 2.54, 4.4), ('3', 2.54, -4.4), ('4', -2.54, -4.4))]
+    items += [fp_rect(-7.0, -4.325, 7.0, 4.325, 'F.Fab'), fp_line(-7.0, 3.325, -6.0, 4.325, 'F.Fab')]
+    keep = [(x - 0.65, y - 1.5, x + 0.65, y + 1.5) for x in (-2.54, 2.54) for y in (-4.4, 4.4)]
+    for x0, y0, x1, y1 in ((-7.11, -4.44, 7.11, -4.44), (-7.11, 4.44, 7.11, 4.44), (-7.11, -4.44, -7.11, 4.44), (7.11, -4.44, 7.11, 4.44)):
+        items += silk_broken(x0, y0, x1, y1, keep)
+    items += [fp_line(-4.2, 3.4, -4.2, 5.4, 'F.SilkS', 0.3),
+              fp_rect(-7.35, -6.15, 7.35, 6.15, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15),
+              fp_text('1 OE 2 GND 3 OUT 4 VDD', 0, 1.8, 'F.Fab', 0.6, 0.1),
+              model(MODEL + 'Oscillator_SG-615P.wrl')]
+    name = 'Oscillator_SeikoEpson_SG-615P'
+    write_fp(name, footprint(name, 'Seiko Epson SG-615P SMD crystal oscillator, 14.0 x 8.65 x 4.7 mm max, four J-leads on 5.08 x '
+                             '7.62 mm; Epson land pattern (1.3 x 3.0 mm pads, 5.08 x 8.8 mm centres). Pin 1 OE, 2 GND, 3 OUT, 4 VDD. '
+                             'Epson quartz crystal catalogue (1999) p.30.', 'oscillator SG-615 SG-615P Epson SMD', 'smd', items, -7.1, 7.1))
+
+
+# 3M MDR (Mini D Ribbon, 'half-pitch') 102-series 50-position right-angle shielded receptacle, TS-0531-B sheets 2-3: four
+# tail rows 1.90 mm apart at 1.27 mm (positions 1-25 alternate between the two rear rows, 26-50 between the two front rows,
+# 26 behind 1), Ø0.70 mm holes; mounting holes 46.50 mm apart on the second row from the rear (the origin), plated Ø2.60
+# for the ground lock (a 4-40 screw lock wants Ø3.2); front tail row at most 4.8 mm from the board edge, flange face 8.6
+# mm ahead of the mounting holes. Mating face toward -Y, position 1 at the left seen from above (the right seen from the
+# connector side). A candidate for the SP21 main board's CN501 / CN502, whose tails are hidden under their shells.
+def mdr50_fp():
+    items, keep = [], []
+    for p in range(1, 26):
+        x = -15.24 + (p - 1) * 1.27
+        items.append(pad_tht(str(p), x, 1.9 if p % 2 else 0.0, 1.05, 0.7, 'rect' if p == 1 else 'circle'))
+        items.append(pad_tht(str(25 + p), x, -1.9 if p % 2 else -3.8, 1.05, 0.7))
+    for x in (-23.25, 23.25):
+        items.append(pad_tht('MP', x, 0, 4.0, 2.6))
+        keep.append((x - 2.0, -2.0, x + 2.0, 2.0))
+    items += [fp_rect(-21.2, -7.6, 21.2, 4.1, 'F.Fab', 0.1), fp_rect(-26.2, -8.6, 26.2, -7.6, 'F.Fab', 0.1),
+              fp_rect(-17.75, -15.1, 17.75, -8.6, 'F.Fab', 0.1),
+              fp_line(-30, -8.6, 30, -8.6, 'Dwgs.User', 0.1), fp_text('board edge (max)', 0, -9.3, 'Dwgs.User', 0.8, 0.1)]
+    for x0, y0, x1, y1 in ((-21.31, -7.49, -21.31, 4.21), (21.31, -7.49, 21.31, 4.21), (-21.31, 4.21, 21.31, 4.21)):
+        items += silk_broken(x0, y0, x1, y1, keep)
+    items += [fp_text('1', -15.24, 3.4, 'F.SilkS', 0.8, 0.12), fp_rect(-26.45, -15.35, 26.45, 4.45, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 0, -2.5, 'F.Fab', 1.0, 0.15),
+              model(MODEL + 'Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal.wrl')]
+    name = 'Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal'
+    write_fp(name, footprint(name, '3M MDR 102-series 50-position right-angle shielded receptacle (half-pitch SCSI-2 style): '
+                             'four tail rows 1.90 mm apart at 1.27 mm, mounting holes 46.50 mm apart (plated Ø2.60, ground lock) '
+                             'on the second row from the rear, at the origin; mating face toward -Y, flange 8.6 mm ahead at the '
+                             'board edge. 3M TS-0531-B sheets 2-3.', 'connector mdr half-pitch scsi 50 3M 102 right angle',
+                             'through_hole', items, 5.5, -16.2))
+
+
+# SP21 main board EM2-EM35: orange 3-terminal EMI filters. The empty positions show three square pads about 1.5 x 1.4 mm,
+# 2.5 mm apart, in an 8.4 x 2.6 mm silk box; the fitted parts look like epoxy discs (~6 mm) on formed leads, leaning over
+# their neighbours. Maker and part not identified (Murata NFM / TDK ACF chips are far smaller); ESTIMATED from the photo.
+def emi3_fp():
+    items = [pad_smd(n, x, 0, 1.5, 1.4) for n, x in (('1', -2.5), ('2', 0.0), ('3', 2.5))]
+    items += [fp_rect(-4.2, -1.3, 4.2, 1.3, 'F.SilkS'), fp_rect(-3.0, -5.9, 3.0, 0.6, 'F.Fab', 0.1),
+              fp_rect(-4.45, -6.15, 4.45, 1.55, 'F.CrtYd', 0.05), fp_text('${REFERENCE}', 0, -3.0, 'F.Fab', 0.8, 0.12),
+              fp_text('1 IN 2 GND 3 OUT', 0, 1.0, 'F.Fab', 0.5, 0.08), model(MODEL + 'Filter_EMI_Disc_3Pin_P2.50mm_SP21.wrl')]
+    name = 'Filter_EMI_3Pin_SMD_P2.50mm_SP21'
+    write_fp(name, footprint(name, 'Three-terminal SMD EMI filter land as on the Sega Super Prologue 21 main board (EM2-EM35): '
+                             'three 1.5 x 1.4 mm pads 2.5 mm apart in an 8.4 x 2.6 mm silk box; the orange disc body leans toward '
+                             '-Y. Part not identified: ESTIMATED from a board photo. Pin 2 (centre) assumed ground.',
+                             'emi filter 3 terminal sega sp21', 'smd', items, -7.0, 2.3))
+
+
+sg615_fp()
+mdr50_fp()
+emi3_fp()
+
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)
 with open(os.path.join(LIB, LIBNAME + '.kicad_sym'), 'w') as fh:

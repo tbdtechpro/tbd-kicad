@@ -759,3 +759,82 @@ and connector drawings were collected from maker documents where one exists; sta
   catalogue (ePHD, page 3): B = A + 3.9 mm long, top entry 6.5 mm tall and 5 mm deep with the rows 1.5 mm in; side
   entry 5 mm tall, 9.5 mm from the mating face to the back, rows 7.0 / 9.0 mm behind the face. `phd_top(n)` and
   `phd_side(n)` in `tools/build_models.py` make any other size.
+
+## Sega Super Prologue 21 main board (837-11814 'IC BD COMMANDER C', SKC-1000C), 2026-12-05
+
+The main board is a Saturn-derived design (two SH-2s, the SCU / VDP / SCSP customs, the CD-block SH-1 and YGR019B)
+plus the SP21's own I/O. Its photo (iFixRetro IMG_1440, third-party) was rectified to board millimetres by the TechDocs
+research tools and used only to read markings and to measure hole and lead positions; it is not in this repository.
+Nothing was taken from the Saturn VA0.5 reproduction (CERN-OHL-S); where its pad counts or pitches were compared, that
+is said below.
+
+- **CN1, the unpopulated cartridge slot**: `Sega_Cartridge_Slot_2x67_P1.00mm_Staggered_SP21_CN1`. 2 x 67 contacts at
+  1.0 mm, each row in two columns 2.0 mm apart with the even pins half a pitch along (columns B odd, B even, A odd, A
+  even at x -3, -1, +1, +3, as the board's B1 B2 A1 A2 silk), an 8 mm key gap after pin 36. 112 hole centres found by
+  template matching and fitted to that grid with separate x / y scales: rms 0.02 / 0.06 mm at a local photo scale of
+  0.985 / 0.988, so the nominal 1.0 / 2.0 mm steps hold. Every fifth pin (5, 10 ... 65, both rows) has a large ring on
+  the board and here (1.7 mm). Mechanical holes, symmetric about the grid centre to within 0.2 mm: plated Ø3.5 at
+  ±46.05 and Ø2.5 at ±41.25 on the centre line, 2.2 x 3.7 mm slots at (-3.2, -40.6), (+3.2, +40.6) and in the key gap
+  at (±3.2, +2.5), 0.9 x 4.7 mm slots at (+4.45, -40.4) and (-4.45, +40.4). Pad sizes and the 0.6 mm drill are
+  ESTIMATED. The 134-pad count and 1.0 mm pitch agree with the VA0.5 CART_SLOT (compared after measuring).
+- **CN11, an unpopulated 100-hole footprint**: `Sega_Slot_2x50_P1.00mm_Staggered_Keyhole_SP21_CN11`. 2 x 50 at 1.0 mm,
+  four columns 1.5 mm apart, even pins staggered; all 100 holes fitted (rms 0.03 / 0.16 mm; scale 0.999 / 1.007, so
+  metric rather than inch steps). Drawn with pin 1 at the top; it sits on the board at 180 degrees. Two keyhole
+  cut-outs on Edge.Cuts 8.4 mm to the side (3.7 x 1.95 mm heads outward, 1.9 mm necks ending at ±24.0 mm). Pads ESTIMATED.
+- **IC20, Sega 315-5746 (Saturn clock PLL)**: `QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746` with its own model. No drawing
+  exists; from the photo: about 7 x 7 mm, 10 lead positions a side at 0.65 mm; two opposite sides carry 3 leads, two
+  ~1.0 mm tabs, 3 leads, the other two 4 leads, one tab, 4 leads (28 leads, tabs T1-T6 of unknown function), about
+  10.6 mm over the leads. Pin 1 at the body's index dot, numbering counter-clockwise skipping the tabs. The 28 + 6 count
+  agrees with the VA0.5 footprint. Lands (0.4 / 1.05 x 1.9 mm at ±4.65) and the 2.0 mm body are our estimates.
+- **Sega customs on stock footprints**, marked as on the board; Sega published no drawings, so body heights are typical
+  EIAJ / JEDEC values (28 x 28: 3.3 mm on 0.25; 14 x 20: 2.7 mm on 0.1), flagged as assumed: IC5 315-5688
+  (`QFP-208_28x28mm_315-5688` on `PQFP-208_28x28mm_P0.5mm`), IC10 315-5883 (`QFP-168_28x28mm_315-5883`), IC14
+  315-5890-02 (`QFP-160_28x28mm_315-5890-02`), IC17 315-5687 / YMF292-F (`QFP-128_28x28mm_315-5687`), IC6 315-5778
+  (`QFP-100_14x20mm_315-5778` on `PQFP-100_14x20mm_P0.65mm`).
+- **Mask ROMs**: IC7 MPR-17450A (`DIP-42_W15.24mm_MPR-17450A` on stock `DIP-42_W15.24mm`, a typical 600 mil plastic
+  body), IC407-IC409 MPR-17149 / 17150 / 17151 (`SOP-44_13.2x27.8mm_MPR-17149`, `-17150`, `-17151` on `SOP-44_13.2x27.8mm_P1.27mm`, the NEC
+  P44GX body as an assumption). The fourth lot digit of MPR-17150 reads '0' or 'C'; '0' is used.
+- **Hitachi**: IC1 / IC2 SH-2 HD6417095 F28: `QFP-144_20x20mm_Hitachi_FP-144J_SH-2_HD6417095F28` on stock
+  `LQFP-144_20x20mm_P0.5mm` (whose own model is 1.5 mm tall), built to Hitachi FP-144J from the SH7604 hardware manual
+  (ADE-602-085C, Figure C.1: 22.0 ±0.2 mm span, 0.22 mm leads, 0.5 mm foot, 2.70 mm body on 0.10, 3.05 max); that the
+  HD6417095 shares the SH7604's package is an assumption. IC36 SH-1 HD6437097F: a second marked model on the FP-112
+  footprint. IC37 YGR019B: `QFP-168_28x28mm_Hitachi_FP-168_YGR019B` on `PQFP-168_28x28mm_P0.65mm`, built to Hitachi
+  FP-168 (Renesas PRQP0168JA-A: 31.2 mm span, 0.32 mm leads, 0.8 mm foot, 3.20 mm body on 0.15, 3.56 max); the part's
+  package code is not documented, its 28 mm body and 0.65 mm pitch are measured.
+- **Others**: IC201 LSI L64111QC-30 (`QFP-100_14x20mm_L64111QC-30`, typical 14 x 20 body), IC203 / IC204 WDC
+  WD33C93BJM (`PLCC-44_16.6x16.6mm_WD33C93BJM` on stock `PLCC-44_16.6x16.6mm_P1.27mm`; J-lead body at JEDEC MO-047
+  typical sizes, 3.8 mm on 0.6; pin 1 mid-left on the board per the WD 1993 data book's Figure 2-1), IC232-IC234 Sony
+  CXD1175AM and IC21 Sony CXA1645M (`SOP-24_5.3x15mm_Sony_CXD1175AM`, `..._CXA1645M` on stock
+  `SO-24_5.3x15mm_P1.27mm`): Sony SOP-24P-L01 (EIAJ SOP024-P-0300-A; CXD1175AM page of Sony's 1993 A/D, D/A data
+  book): 15.0 x 5.3 mm, 7.9 mm span, 0.45 mm leads, 1.85 mm seated on 0.1, pin-1 dimple. IC233 / IC232's markings are
+  partly hidden; IC234's reading is used for all three.
+- **Memories**: IC3 / IC4 / IC11 Hitachi HM5241605TT17S (4 Mbit SDRAM, 128K x 16 x 2 banks): `TSOP-II-50_10.16x20.95mm_P0.8mm_Hitachi_TTP-50D`,
+  Hitachi TTP-50D (1994 Graphic Memory Data Book, HM5241605 ADE-203-186, p.49; ADE-203-381B p.52): 20.95 x 10.16 mm body,
+  11.76 ±0.2 mm span, 0.8 mm pitch, 0.27 mm leads, 0.5 mm foot, 1.2 mm max; pads as KiCad's TSOP-II-54_22.2x10.16mm; marked
+  model `TSOP-II-50_10.16x20.95mm_HM5241605TT17S`. IC19 Hitachi HM514270CJ7 and IC31 / IC32 / IC38 Hyundai HY514260B
+  JC-70: `SOJ-40_10.16x25.8mm_P1.27mm_Hitachi_CP-40DA`, Hitachi CP-40DA (HM514270C sheet ADE-203-365A p.26: 25.80 x 10.16
+  mm, J-leads 9.40 ±0.25 mm apart at the board, 11.18 mm over them, 3.50 mm on 0.8); the Hyundai 'JC' outline (1993
+  HY514260 sheet, package page) lies within it; pads as KiCad's SOJ-44_10.16x28.575mm. All 40 positions are populated.
+  The two makers' pinouts differ (Hitachi LWE 12 / UWE 13 / CAS 28; Hyundai WE 13 / UCAS 28 / LCAS 29, NC 11 / 12).
+  Marked models `SOJ-40_10.16x25.8mm_HM514270CJ7` and `..._HY514260BJC-70`.
+- **X201 / X202, Epson SG-615P** (19.6608 and 8.0000 MHz): `Oscillator_SeikoEpson_SG-615P`, Epson quartz catalogue (1999)
+  p.30: 14.0 x 8.65 mm, 4.7 mm max, J-leads on 5.08 x 7.62 mm, Epson's land (1.3 x 3.0 mm pads on 5.08 x 8.8 mm centres);
+  pin 1 OE by the index notch, 2 GND, 3 OUT, 4 VDD. Marked models `Oscillator_SG-615P_19.6608MHz`, `..._8.0000MHz`.
+  X401 ('1?.934M', a ~4.9 x 10.6 mm two-terminal SMD body) is not identified and has no footprint here.
+- **IC9, Sega 315-5744 = Hitachi HD404920FS (Saturn SMPC)**: `QFP-64_14x20mm_P1.0mm_Hitachi_FP-64B`. No HD404920 sheet
+  was found; FS is FP-64B by Hitachi's suffix rule (HD404708/709 ordering table, 1989 4-bit microcomputer data book #U76).
+  FP-64B (same book, p.20): 20 x 14 mm, 24.8 x 18.8 ±0.4 mm over the leads, 19 + 13 leads at 1.0 mm, 0.35 mm leads, 1.2 mm
+  foot, 2.9 mm max. The photo cannot separate it from FP-64 (25.6 x 19.6 mm, 1.7 mm foot), so the 2.1 mm pads reach both.
+  Body 2.6 mm on 0.15 assumed. Marked model `QFP-64_14x20mm_Hitachi_FP-64B_315-5744`.
+- **CN501 / CN502, half-pitch 50-position right-angle sockets**: `Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal`, a
+  candidate (the board's tails are hidden under the shells). 3M TS-0531-B sheets 2-3: four tail rows 1.90 mm apart at
+  1.27 mm, positions 1-25 alternating on the two rear rows and 26-50 on the two front rows (26 behind 1), Ø0.70 mm holes;
+  mounting holes 46.50 mm apart on the second row from the rear (plated Ø2.60 ground lock), flange face 8.6 mm ahead at
+  the board edge; 52.4 mm flange, 42.4 mm body, 35.5 mm shroud, 9.4 mm tall. The model is simplified (shell, flange, D
+  shroud, insulator, tails).
+- **EM2-EM35, orange 3-terminal EMI filters**: `Filter_EMI_3Pin_SMD_P2.50mm_SP21`, ESTIMATED: the empty positions show
+  three square pads about 1.5 x 1.4 mm, 2.5 mm apart, in an 8.4 x 2.6 mm silk box; the fitted parts are ~6 mm epoxy discs
+  on formed leads leaning over their neighbours. No maker drawing matches (Murata NFM40R / 41R / 61R and TDK ACF451832 are
+  far smaller chips), so the part is not identified; pin 2 (centre) is assumed to be ground.
+- **CN202, red 2 x 19 2.0 mm header**: stock `PinHeader_2x19_P2.00mm_Vertical` with the model
+  `PinHeader_2x19_P2.00mm_Vertical_Red`, KiCad's model with the housing recoloured by `tools/colour_stock_models.py`.
