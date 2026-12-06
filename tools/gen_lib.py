@@ -2527,6 +2527,71 @@ sg615_fp()
 mdr50_fp()
 emi3_fp()
 
+
+# === SP21 TDK modem board (EAAB0711-3 / P150 B, SKC-1000C) ================================================================
+# Measured on the TechDocs rectified photo of the board (iFixRetro IMG_1392, third-party; read for lands and markings only,
+# not kept here). The Rockwell chips' solder fillets end ~1 mm beyond KiCad's IPC PLCC lands, so their lands are rebuilt
+# with the stock inner pad ends and the outer ends where the fillets stop.
+def plcc_footprint(name, n_side, body, pad_c, pad_l, pad_w, descr, tags, model_name):
+    """PLCC J-lead land in KiCad's numbering: pin 1 at the middle of the top side, counting counter-clockwise (left along
+    the top, down the left side, along the bottom, up the right side, back along the top); n_side pads a side at 1.27 mm
+    centred +/-pad_c, pad_l long across the rows."""
+    half = (n_side - 1) // 2
+    run = [(i - half) * 1.27 for i in range(n_side)]
+    pos = ([(-i * 1.27, -pad_c, 'v') for i in range(half + 1)] + [(-pad_c, y, 'h') for y in run]
+           + [(x, pad_c, 'v') for x in run] + [(pad_c, y, 'h') for y in run[::-1]] + [(x, -pad_c, 'v') for x in run[::-1][:half]])
+    items = [pad_smd(n, x, y, *((pad_w, pad_l) if o == 'v' else (pad_l, pad_w))) for n, (x, y, o) in enumerate(pos, 1)]
+    hb, ch = body / 2, 1.0
+    items.append(f'(fp_poly (pts (xy {f(-hb + ch)} {f(-hb)}) (xy {f(hb)} {f(-hb)}) (xy {f(hb)} {f(hb)}) (xy {f(-hb)} {f(hb)})'
+                 f' (xy {f(-hb)} {f(-hb + ch)})) (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab") (uuid "{U()}"))')
+    items += [fp_line(-0.5, -hb, 0, -hb + 0.7, 'F.Fab', 0.1), fp_line(0, -hb + 0.7, 0.5, -hb, 'F.Fab', 0.1)]
+    s, e = hb + 0.11, run[-1] + pad_w / 2 + 0.3                    # silk corners stop short of the end pads
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            items += [fp_line(cx * s, cy * s, cx * e, cy * s, 'F.SilkS'), fp_line(cx * s, cy * s, cx * s, cy * e, 'F.SilkS')]
+    ty = -(pad_c + pad_l / 2 + 0.35)                               # pin-1 arrow above pad 1
+    items += [fp_line(-0.4, ty - 0.6, 0.4, ty - 0.6, 'F.SilkS'), fp_line(-0.4, ty - 0.6, 0, ty, 'F.SilkS'),
+              fp_line(0.4, ty - 0.6, 0, ty, 'F.SilkS')]
+    c = pad_c + pad_l / 2 + 0.25
+    items += [fp_rect(-c, -c, c, c, 'F.CrtYd', 0.05), fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15),
+              model(MODEL + model_name + '.wrl')]
+    write_fp(name, footprint(name, descr, tags, 'smd', items, -(c + 1.6), c + 0.8))
+
+
+plcc_footprint('PLCC-84_29.3x29.3mm_P1.27mm_LongPads', 21, 29.31, 14.825, 2.65, 0.65,
+               'PLCC-84 (JEDEC MO-047, 29.3 mm body) with pads 2.65 x 0.65 mm centred +/-14.825 mm: the stock IPC inner pad '
+               'ends, the outer ends at +/-16.15 mm where the solder fillets of U14 stop on the Sega Super Prologue 21 TDK modem '
+               'board (photo measurement, ~1 mm beyond the stock land). 3D: that board\'s Rockwell C39R/U controller.',
+               'PLCC PLCC-84 J-lead long pads rockwell sega sp21', 'PLCC-84_29.3x29.3mm_Rockwell_C39R-U_C4000-13')
+plcc_footprint('PLCC-68_24.2x24.2mm_P1.27mm_LongPads', 17, 24.23, 12.25, 2.6, 0.65,
+               'PLCC-68 (JEDEC MO-047, 24.2 mm body) with pads 2.6 x 0.65 mm centred +/-12.25 mm: the stock IPC inner pad '
+               'ends, the outer ends at +/-13.55 mm where the solder fillets of U15 stop on the Sega Super Prologue 21 TDK modem '
+               'board (photo measurement, ~0.9 mm beyond the stock land). 3D: that board\'s Rockwell RC144DPi data pump.',
+               'PLCC PLCC-68 J-lead long pads rockwell sega sp21', 'PLCC-68_24.2x24.2mm_Rockwell_RC144DPi_R6645-20')
+
+
+def tdk_a10_fp():
+    """TDK A10-01 line transformer (SP21 TDK modem T1): five gull-wing feet a side at 2.54 mm, foot rows 15.55 mm apart
+    (feet from 6.4 to 9.15 mm off the centre line), numbered like KiCad's SMDIP-10 (pin 1 top left, 1-5 down the left
+    side) so it drops in for the SMDIP-10 stand-in at the same rotation."""
+    items = [pad_smd(i + 1, -7.8, -5.08 + 2.54 * i, 3.2, 1.3) for i in range(5)]
+    items += [pad_smd(10 - i, 7.8, -5.08 + 2.54 * i, 3.2, 1.3) for i in range(5)]
+    items.append(f'(fp_poly (pts (xy -5.25 -7.75) (xy 6.25 -7.75) (xy 6.25 7.75) (xy -6.25 7.75) (xy -6.25 -6.75))'
+                 f' (stroke (width 0.1) (type default)) (fill no) (layer "F.Fab") (uuid "{U()}"))')
+    items += [fp_line(-5.9, -7.86, 5.9, -7.86, 'F.SilkS'), fp_line(-5.9, 7.86, 5.9, 7.86, 'F.SilkS'),
+              fp_line(-9.4, -6.2, -6.2, -6.2, 'F.SilkS'),                                  # pin 1, above pad 1
+              fp_rect(-9.65, -8.0, 9.65, 8.0, 'F.CrtYd', 0.05), fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15),
+              model(MODEL + 'Transformer_TDK_A10-01_SMD.wrl')]
+    name = 'Transformer_TDK_A10-01_SMD-10_P2.54mm'
+    write_fp(name, footprint(name, 'TDK A10-01 telephone line transformer, SMD, 10 gull-wing feet at 2.54 mm, foot rows '
+                             '15.55 mm apart: pads 3.2 x 1.3 mm centred +/-7.8 mm, measured on the Sega Super Prologue 21 TDK '
+                             'modem board (T1; photo measurement). Black bobbin 15.5 x 12.5 mm under a taped core, about 9 mm '
+                             'tall (ESTIMATED). Numbered as KiCad SMDIP-10.',
+                             'transformer line DAA TDK A10-01 smd sega sp21 modem', 'smd', items, -9.0, 9.0))
+
+
+tdk_a10_fp()
+
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)
 with open(os.path.join(LIB, LIBNAME + '.kicad_sym'), 'w') as fh:

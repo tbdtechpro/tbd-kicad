@@ -571,7 +571,7 @@ def gull_lead(e, t, zs, w, th=0.15, foot=0.8):
 
 
 def qfp_marked(L, W, h, n_long, n_short, pitch, span_l, span_w, lead_w, marks, ejectors=(), dot=None, logo=None,
-               standoff=0.1, zs=1.1, notch=None, extra=(), foot=0.8):
+               standoff=0.1, zs=1.1, notch=None, extra=(), foot=0.8, colour=EPOXY_MARK):
     """Quad flat package built as it is read: body L along X by W along Y, pins 1..n_long along the bottom edge from the
     left (the marking upright, pin 1 lower left), n_short on the short edges (0 for a dual small-outline package); then
     turned -90 degrees into KiCad's frame (pin 1 at the top of the left side, numbering counter-clockwise). marks:
@@ -592,7 +592,7 @@ def qfp_marked(L, W, h, n_long, n_short, pitch, span_l, span_w, lead_w, marks, e
         parts.append((box(x0, x1, y0, y1, top, top + 0.04).cut(box(x0 + 0.16, x1 - 0.16, y0 + 0.16, y1 - 0.16, top - 0.1, top + 0.1)),
                       EPOXY_MARK))
     for text, x, y, w, hh, font in marks:
-        silk(parts, text, x, y, top, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+        silk(parts, text, x, y, top, colour=colour, align='l', font=font, fit=(w, hh))
     for n, e, t, angle in ((n_long, W / 2, span_w / 2, -90), (n_short, L / 2, span_l / 2, 0),
                            (n_long, W / 2, span_w / 2, 90), (n_short, L / 2, span_l / 2, 180)):
         for i in range(n):
@@ -975,10 +975,10 @@ def sega_qfp(L, W, n_long, n_short, pitch, span_l, span_w, lead_w, h, standoff, 
 
 
 
-def plcc_marked(n_side, body, span, h, standoff, marks, logo=None, dot=None, rot_photo=0):
+def plcc_marked(n_side, body, span, h, standoff, marks, logo=None, dot=None, rot_photo=0, colour=EPOXY_MARK):
     """PLCC with J-leads (JEDEC MO-047 style) in KiCad's frame: pin 1 at the middle of the top side, 1.27 mm pitch, n_side
     leads a side; body square with the pin-1 corner bevelled; marks (text, x, y, w, h, font, rot) laid out in a frame turned
-    rot_photo degrees from the footprint's (the board photo's frame), then turned back."""
+    rot_photo degrees from the footprint's (the board photo's frame), then turned back; colour: laser grey, or ink."""
     top = standoff + h
     hb = body / 2
     s = box(-hb, hb, -hb, hb, standoff, top)
@@ -986,10 +986,10 @@ def plcc_marked(n_side, body, span, h, standoff, marks, logo=None, dot=None, rot
     g = [(s, DARK)]
     up = []
     for text, x, y, w, hh, font, r in marks:
-        silk(up, text, x, y, top, rot=r, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
+        silk(up, text, x, y, top, rot=r, colour=colour, align='l', font=font, fit=(w, hh))
     if logo:
         x0, y0, x1, y1 = logo
-        up.append((box(x0, x1, y0, y1, top, top + 0.04).cut(box(x0 + 0.25, x1 - 0.25, y0 + 0.25, y1 - 0.25, top - 0.1, top + 0.1)), EPOXY_MARK))
+        up.append((box(x0, x1, y0, y1, top, top + 0.04).cut(box(x0 + 0.25, x1 - 0.25, y0 + 0.25, y1 - 0.25, top - 0.1, top + 0.1)), colour))
     if dot:
         up.append((cyl(dot[2], 0.01, (dot[0], dot[1], top)), GREY))
     g += [(rotz(sh, -rot_photo), c) for sh, c in up]
@@ -1330,6 +1330,206 @@ def sop32_525(marks=(), dot=None, notch=None):
     """525 mil SOP-32: 20.5 x 11.3 mm body, 2.6 mm on 0.1 mm, about 14.1 mm over the leads (typical values). Marked
     variants measured on the SP21 GU-2902 I/O unit photo (marking upright with pin 1 at the lower left)."""
     return qfp_marked(20.495, 11.305, 2.6, 16, 0, 1.27, 0, 14.1, 0.42, list(marks), dot=dot, notch=notch, standoff=0.1, zs=1.1)
+
+
+# --- SP21 TDK modem board (EAAB0711-3 / P150 B): bodies measured on the TechDocs rectified photo (iFixRetro IMG_1392,
+# third-party, 20 px/mm; read for sizes and markings only). Markings are placed about each part's top-face centre, which
+# parallax moves off the footprint centre on the photo; heights are ESTIMATED from that parallax unless a drawing says.
+FONT_MONO = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
+INK_WHITE = (0.93, 0.93, 0.91)
+
+
+def prism(pts, z0, h):
+    """Polygon (x, y) points extruded from z0 by h."""
+    return Part.Face(Part.makePolygon([Vector(x, y, z0) for x, y in list(pts) + [pts[0]]])).extrude(Vector(0, 0, h))
+
+
+def rockwell_logo(cx, cy, rx, ry, top):
+    """The Rockwell emblem as printed on the modem chips: a disc (rx by ry) cut by a thin vertical stem that flares into a
+    foot at the bottom, with a gap either side that opens into a V below the centre, leaving two upper lobes. Built on the
+    unit circle from the U14 / U15 measurements, then scaled."""
+    h = 0.04
+    disc = cyl(1.0, h, (0, 0, 0))
+    lobes = [disc.common(prism([(s * 0.135, 1.2), (s * 1.2, 1.2), (s * 1.2, -0.83 * (1.2 - 0.149)), (s * 0.149, 0.0),
+                                (s * 0.135, 0.0)], 0, h)) for s in (1, -1)]
+    flare = [(0.062, 1.2), (0.065, -0.03), (0.087, -0.11), (0.10, -0.19), (0.114, -0.27), (0.15, -0.35), (0.197, -0.435),
+             (0.246, -0.516), (0.297, -0.597), (0.351, -0.678), (0.408, -0.759), (0.44, -0.84), (0.47, -0.92), (0.5, -1.2)]
+    stem = disc.common(prism(flare + [(-x, y) for x, y in reversed(flare)], 0, h))
+    s = Part.makeCompound(lobes + [stem]).transformGeometry(FreeCAD.Matrix(rx, 0, 0, 0, 0, ry, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1))
+    return moved(s, cx, cy, top)
+
+
+def chars(g, text, xs, y, top, h, font=FONT_MONO, colour=INK_WHITE):
+    """Place each character of text at its own measured left edge xs (spaces skipped), for spaced-out markings that one
+    fitted string would distort."""
+    for ch, x in zip(text, xs):
+        if ch != ' ':
+            silk(g, ch, x, y, top, colour=colour, align='l', font=font, fit=(None, h))
+
+
+def rockwell_c39():
+    """Rockwell C39R/U modem controller (C4000-13) in a JEDEC MO-047 PLCC-84 (29.3 mm body, 30.2 mm over the leads, 4.5 mm
+    tall), SP21 TDK modem U14. White-ink marking and emblem measured on the board photo, upright with pin 1 at the top."""
+    g = plcc_marked(21, 29.31, 30.23, 3.9, 0.6,
+                    [('C39R/U', -10.45, 7.85, 9.22, 2.05, FONT_MONO, 0), ('C4000-13', -10.45, 5.33, 12.35, 2.0, FONT_MONO, 0),
+                     ('©', -10.57, 2.74, 1.55, 1.88, FONT_MONO, 0), ('Rockwell', -7.2, 2.8, 11.9, 1.9, FONT_MONO, 0),
+                     ('93', 7.2, 2.76, 2.7, 1.93, FONT_MONO, 0), ('9517', -10.35, 0.2, 5.83, 1.95, FONT_MONO, 0),
+                     ('A72710.2', -2.42, 0.21, 12.3, 1.88, FONT_MONO, 0), ('Korea', -10.38, -2.41, 7.43, 1.88, FONT_MONO, 0)],
+                    colour=INK_WHITE)
+    g.append((rockwell_logo(6.15, -7.09, 3.70, 3.62, 4.5), (0.80, 0.81, 0.84)))
+    return g
+
+
+def rockwell_rc144dpi():
+    """Rockwell RC144DPi modem data pump (R6645-20) in a JEDEC MO-047 PLCC-68 (24.2 mm body, 25.15 mm over the leads,
+    4.5 mm tall), SP21 TDK modem U15. White-ink marking (a thin condensed face with a slashed zero) and emblem measured
+    on the board photo, upright with pin 1 at the top."""
+    g = plcc_marked(17, 24.23, 25.15, 3.9, 0.6,
+                    [('RC144DPi', -10.0, 8.6, 9.25, 2.15, FONT_NARROW, 0), ('R6645-2Ø', -10.03, 5.91, 8.7, 2.23, FONT_NARROW, 0),
+                     ('©ROCKWELL', -10.15, 3.06, 13.65, 1.98, FONT_NARROW, 0), ('93', 4.97, 3.08, 1.9, 1.95, FONT_NARROW, 0),
+                     ('9545', -10.07, 0.31, 4.12, 1.98, FONT_NARROW, 0), ('A84685-3', -4.65, 0.34, 9.0, 1.98, FONT_NARROW, 0),
+                     ('MEXICO', -10.12, -2.4, 7.78, 2.0, FONT_NARROW, 0)], colour=INK_WHITE)
+    g.append((cyl(0.11, 0.04, (4.22, 3.36, 4.5)), INK_WHITE))                       # the raised dot before 93
+    g.append((rockwell_logo(5.6, -5.67, 5.12, 4.6, 4.5), (0.80, 0.81, 0.84)))
+    return g
+
+
+def tdk_a10_01():
+    """TDK A10-01 telephone line transformer (SP21 TDK modem T1), in the frame of tbd's Transformer_TDK_A10-01_SMD-10
+    footprint (KiCad SMDIP-10 numbering). From the board photo: a black bobbin 15.5 mm along the pin rows by 12.5 mm
+    across, five gull-wing feet a side at 2.54 mm reaching 9.15 mm off the centre line, and a beige taped core band
+    13.8 x 5.2 mm across the middle carrying A10-01 / (dot) TDK and the TDK mark; windings show between band and bobbin.
+    Heights ESTIMATED (bobbin 6.5 mm, band top 9.0 mm). Built as photographed (pin 1 lower left), then turned -90."""
+    up, top = [], 9.0
+    bobbin = rounded_box(-7.75, 7.75, -6.25, 6.25, 0.4, 3.0, 0.3)
+    for s in (1, -1):
+        bobbin = bobbin.fuse(box(-7.75, 7.75, min(s * 3.5, s * 6.25), max(s * 3.5, s * 6.25), 2.9, 6.5))
+    up.append((bobbin, (0.08, 0.08, 0.09)))
+    up.append((box(-6.6, 6.6, -3.5, 3.5, 3.0, 6.2), (0.72, 0.42, 0.20)))                # windings
+    up.append((rounded_box(-6.9, 6.9, -2.6, 2.6, 3.0, top, 0.4, r_top=0.8), (0.91, 0.82, 0.74)))
+    silk(up, 'A10-01', -3.87, 0.69, top, colour=INK, align='l', fit=(5.62, 1.4))
+    silk(up, 'TDK', -3.87, -1.01, top, colour=INK, align='l', fit=(3.38, 1.4))
+    silk(up, 'k', 1.06, -0.93, top, colour=INK, align='l', font=FONT_LOGO, fit=(1.05, 1.3))
+    up.append((cyl(0.45, 0.04, (-4.97, -1.08, top)), INK))
+    leads = [moved(rotz(gull_lead(6.25, 9.15, 1.2, 0.8, th=0.25, foot=2.6), a), x, 0, 0)
+             for a in (90, -90) for x in (-5.08, -2.54, 0.0, 2.54, 5.08)]
+    up.append((Part.makeCompound(leads), SILVER))
+    return [(rotz(sh, -90), c) for sh, c in up]
+
+
+def xtal_y1_kdk():
+    """35.2512 MHz crystal of the SP21 TDK modem (Y1, '35.251 / KDK 5H') in the frame of its stand-in footprint
+    Oscillator_SMD_Fordahl_DFAS11-4Pin_7.0x5.0mm (centred): black moulded body 4.9 x 7.2 mm, ~2 mm tall (ESTIMATED from
+    parallax), four terminals leaving the long sides near the ends and folding down to corner pads 5.9 x 5.3 mm apart.
+    White marking reads down the body (tops toward +X), measured on the board photo."""
+    top = 2.0
+    g = [(rounded_box(-2.45, 2.45, -3.6, 3.6, 0.15, top, 0.5, r_top=0.15), DARK)]
+    tabs = []
+    for sx in (1, -1):
+        for sy in (1, -1):
+            y0, y1 = sy * 2.65 - 0.6, sy * 2.65 + 0.6
+            tabs += [box(min(sx * 2.45, sx * 2.6), max(sx * 2.45, sx * 2.6), y0, y1, 0.0, 0.8),
+                     box(min(sx * 2.3, sx * 3.25), max(sx * 2.3, sx * 3.25), y0, y1, 0.0, 0.15)]
+    g.append((Part.makeCompound(tabs), SILVER))
+    silk(g, '35.251', 1.2, 2.64, top, rot=-90, colour=INK_WHITE, align='l', font=FONT_MONO, fit=(5.1, 1.4))
+    silk(g, 'KDK 5H', -0.52, 2.64, top, rot=-90, colour=INK_WHITE, align='l', font=FONT_MONO, fit=(4.95, 1.4))
+    return g
+
+
+def xtal_y2_kds():
+    """9.8304 MHz KDS crystal of the SP21 TDK modem (Y2, 'KDS 5G / 9.830') in the frame of its stand-in footprint
+    Oscillator_SMD_SeikoEpson_SG8002JC-4Pin_10.5x5.0mm (centred): black moulded body 11.5 x 5.1 mm, 3.5 mm tall
+    (ESTIMATED), four 2.0 mm J-lead tabs, two on each long side, 4.92 mm apart, folding under to pads 6.0 mm apart.
+    Spaced white marking placed character by character as measured on the board photo."""
+    top = 3.5
+    g = [(rounded_box(-5.75, 5.75, -2.55, 2.55, 0.25, top, 0.3, r_top=0.2), DARK)]
+    tabs = []
+    for x in (-2.46, 2.46):
+        for s in (1, -1):
+            tabs += [box(x - 1.0, x + 1.0, min(s * 2.55, s * 2.75), max(s * 2.55, s * 2.75), 0.0, 1.4),
+                     box(x - 1.0, x + 1.0, min(s * 2.2, s * 3.3), max(s * 2.2, s * 3.3), 0.0, 0.2)]
+    g.append((Part.makeCompound(tabs), SILVER))
+    chars(g, 'KDS 5G', (-4.75, -2.98, -1.05, 0, 2.12, 3.67), 1.24, top, 1.5)
+    chars(g, '9 830', (-3.88, 0, -0.38, 1.38, 3.1), -0.8, top, 1.5)
+    g.append((cyl(0.2, 0.04, (-1.6, -1.25, top)), INK_WHITE))
+    return g
+
+
+def modular_jack_6p4c_grey():
+    """Unshielded 6P4C modular jack (RJ-11 class), dark grey, as fitted at J3 / J4 on the SP21 TDK modem, in the frame of
+    KiCad's RJ25_Wayconn_MJEA-660X1_Horizontal (pin 1 at the origin, pins at 1.02 mm toward -X in rows y = 0 / 2.54,
+    pegs at y = 4.84; the opening toward footprint +Y, the board edge). From the board photo: 14.2 mm wide centred on
+    the pegs, back 0.6 mm behind the pin row, the top a comb of six slots with the four contact wires lying in it.
+    Depth (16.5 mm) and height (11.6 mm) ESTIMATED: the front runs under the case's tray lip on the photo. Pins 2-5
+    fitted (4C, INFERRED)."""
+    cx, back, front, w, h = -2.55, 0.6, -15.9, 14.2, 11.6                    # 3D y (footprint +Y = 3D -Y)
+    body = box(cx - w / 2, cx + w / 2, front, back, 0.0, h)
+    cavity = box(cx - 4.83, cx + 4.83, front - 0.1, front + 12.0, 1.6, 8.2).fuse(
+        box(cx - 1.75, cx + 1.75, front - 0.1, front + 12.0, 0.6, 1.7))      # plug opening, latch notch down
+    slots = [box(cx + (k - 2.5) * 1.02 - 0.27, cx + (k - 2.5) * 1.02 + 0.27, front - 0.1, back - 1.5, h - 1.0, h + 0.1)
+             for k in range(6)]
+    body = body.cut(cavity).cut(Part.makeCompound(slots))
+    g = [(body, (0.27, 0.26, 0.25))]
+    g.append((Part.makeCompound([cyl(0.2, 10.0, (cx + (k - 2.5) * 1.02, back - 0.3, h - 0.55), (0, -1, 0)) for k in range(1, 5)]), SILVER))
+    g.append((Part.makeCompound([box(cx + (k - 2.5) * 1.02 - 0.15, cx + (k - 2.5) * 1.02 + 0.15, front + 3.0, front + 9.0, 7.6, 8.2)
+                                 for k in range(1, 5)]), GOLD))                       # contact faces in the plug cavity
+    pins = [box(x - 0.22, x + 0.22, y - 0.15, y + 0.15, -3.3, 0.5) for x, y in ((-1.02, -2.54), (-2.04, 0.0), (-3.06, -2.54), (-4.08, 0.0))]
+    pins += [cyl(1.1, 2.6, (x, -4.84, -2.5)) for x in (-8.55, 3.45)]
+    g.append((Part.makeCompound(pins[:4]), SILVER))
+    g.append((Part.makeCompound(pins[4:]), (0.27, 0.26, 0.25)))
+    return g
+
+
+def blue_box_z1():
+    """Blue sealed box of the SP21 TDK modem (Z1; hook-relay class, type not read) in the frame of its stand-in footprint
+    KiCad Relay_SPDT_Omron_G6E (pin 1 at the origin): 7.4 x 14.2 mm on the silkscreen outline's centre, the pad-field
+    centre (3.81, 6.35), 10 mm tall (ESTIMATED), with the lighter rectangular window seen near the pin-1 end of the lid.
+    Pins drawn at the stand-in's five pads (the real ones are hidden under the body)."""
+    cx, cy, top = 3.81, -6.35, 10.0
+    body = rounded_box(cx - 3.7, cx + 3.7, cy - 7.1, cy + 7.1, 0.0, top, 0.3, r_top=0.3)
+    win = box(cx - 1.15, cx + 1.02, -1.85, 0.22, top - 0.3, top + 0.1)
+    g = [(body.cut(win), (0.37, 0.64, 0.74)), (box(cx - 1.15, cx + 1.02, -1.85, 0.22, top - 0.3, top - 0.25), (0.72, 0.68, 0.58))]
+    g.append((Part.makeCompound([box(x - 0.25, x + 0.25, -y - 0.15, -y + 0.15, -3.3, 0.2)
+                                 for x, y in ((0, 0), (0, 12.7), (7.62, 12.7), (7.62, 5.08), (7.62, 0))]), SILVER))
+    return g
+
+
+def hitachi_sop14(lot, part, ty_lot, ty_part, logo_xy, marks_x, ejectors):
+    """Hitachi HD74HC in the EIAJ SOP-14 the tbd SOP-14_5.3x10.3mm body uses (10.3 x 5.3 mm, 1.9 mm, 7.8 mm over the leads),
+    with the half-round index notch at the pin-1 end; laser marking: the Hitachi emblem as two rings, then the lot and the
+    type on two lines (marks_x: left edges of lot and type)."""
+    top, (lx, ly) = 0.1 + 1.9, logo_xy
+    emblem = [(ring(lx, ly, top, top + 0.04, 0.76, 0.62), EPOXY_MARK), (ring(lx, ly, top, top + 0.04, 0.36, 0.22), EPOXY_MARK)]
+    return qfp_marked(10.3, 5.3, 1.9, 7, 0, 1.27, 0, 7.8, 0.42,
+                      [(lot, marks_x[0], ty_lot, 3.35, 1.05, FONT), (part, marks_x[1], ty_part, 4.2, 1.42, FONT)],
+                      ejectors=ejectors, notch=0.5, standoff=0.1, zs=1.0, extra=emblem)
+
+
+MODEM_TDK = {
+    'SOP-14_5.3x10.3mm_HD74HC08FP_5J1T': lambda: hitachi_sop14('5J1T', 'HC08', 0.95, -0.93, (-2.33, 1.0), (-1.03, -2.03),
+                                                               ((3.38, 1.7, 0.42), (-3.62, -1.47, 0.35))),
+    'SOP-14_5.3x10.3mm_HD74HC00FP_5G1T': lambda: hitachi_sop14('5G1T', 'HC00', 0.44, -1.46, (-2.12, 0.45), (-0.75, -1.87),
+                                                               ((3.72, 1.58, 0.4), (-3.37, -1.67, 0.35))),
+    # Samsung KM62256CLG-7L, 450 mil SOP-28 on the stock SOP-28_8.4x18.16mm land (pads to 11.8 mm over the leads; body
+    # 2.4 mm on 0.1, typical), U10; pin-1 dimple at the lower left
+    'SOP-28_8.4x18.16mm_KM62256CLG-7L': lambda: qfp_marked(18.16, 8.4, 2.4, 14, 0, 1.27, 0, 11.8, 0.42,
+        [('SEC', -5.55, 1.31, 3.38, 2.38, FONT_BOLD), ('KOREA', 2.0, 1.56, 4.2, 1.75, FONT), ('530Y', 2.88, -0.38, 3.2, 1.75, FONT),
+         ('KM62256CLG-7L', -5.55, -2.56, 11.75, 1.88, FONT)], ejectors=((-7.43, -2.5, 0.62),), standoff=0.1, zs=1.1,
+        colour=(0.78, 0.78, 0.77)),
+    # Atmel AT24C02N-?SC, U8, on the tbd SOP-8_4.4x5.0mm stand-in: a 150 mil body (4.9 x 3.9 x 1.5 mm) whose gull wings
+    # reach 7.6 mm over the leads on the photo, which the stand-in's pads (2.1-3.8 mm off the centre line) take
+    'SOP-8_3.9x4.9mm_Span7.6mm_AT24C02N': lambda: qfp_marked(4.9, 3.9, 1.5, 4, 0, 1.27, 0, 7.6, 0.42,
+        [('ATMEL518', -2.25, 1.03, 3.98, 0.69, FONT_BOLD), ('24C02N', -2.25, 0.03, 3.19, 0.69, FONT_BOLD),
+         ('SC', -1.81, -0.95, 1.13, 0.65, FONT_BOLD)], standoff=0.1, zs=0.8, colour=INK_WHITE,
+        extra=[(cyl(0.11, 0.04, (-2.06, -0.96, 1.6)), INK_WHITE)]),
+    'PLCC-84_29.3x29.3mm_Rockwell_C39R-U_C4000-13': rockwell_c39,
+    'PLCC-68_24.2x24.2mm_Rockwell_RC144DPi_R6645-20': rockwell_rc144dpi,
+    'Transformer_TDK_A10-01_SMD': tdk_a10_01,
+    'Crystal_SMD_KDK_35.251_OnDFAS11': xtal_y1_kdk,
+    'Crystal_SMD_KDS_9.830_OnSG8002JC': xtal_y2_kds,
+    'ModularJack_6P4C_Unshielded_DarkGrey_OnMJEA-660X1': modular_jack_6p4c_grey,
+    'Relay_Box_Blue_7.4x14.2x10mm_OnG6E': blue_box_z1,
+}
 
 
 def din8_sds80j():
@@ -2121,6 +2321,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('JST_PHD_B28B-PHDSS_2x14_P2.00mm_Vertical', lambda: phd_top(28), True),
                             ('JST_PHD_S26B-PHDSS_2x13_P2.00mm_Horizontal', lambda: phd_side(26), True),
                             *[(k, v, True) for k, v in MAIN_BOARD_QFPS.items()],
+                            *[(k, v, True) for k, v in MODEM_TDK.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

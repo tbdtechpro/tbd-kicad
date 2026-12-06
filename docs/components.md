@@ -773,6 +773,46 @@ and its latch ridge scaled from the exact-scale drawing); IC437, a DIP-18 whose 
 this board's lot (`QFP-112_20x20mm_Hitachi_FP-112_H8-3003_4J1`: H8/3003 / 4J1 T / HD6413003F10 / JAPAN, measured at
 40 px/mm; the photo resolves the Hitachi emblem's centre dot and four ticks, which this variant draws).
 
+## Sega Super Prologue 21 TDK modem board (EAAB0711-3 / P150 B, SKC-1000C), 2026-12-05
+
+The B build's modem: a Rockwell RC144DPi chip set (C39R/U controller and RC144DPi data pump) behind a TDK line
+transformer. Surveyed from the TechDocs rectified photo of iFixRetro IMG_1392 (third-party; read for lands, sizes and
+markings only, not kept here), at 20 px/mm. Markings are placed about each part's top-face centre, which parallax moves
+off the footprint centre on the photo; part heights are ESTIMATED from that parallax unless a drawing gives them.
+
+- **U14, Rockwell C39R/U (C4000-13)**: `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` with the model
+  `PLCC-84_29.3x29.3mm_Rockwell_C39R-U_C4000-13`. The solder fillets end 16.15 mm off the centre, ~1 mm beyond KiCad's
+  IPC land, so the pads keep the stock inner ends (13.5 mm) and run out to 16.15 mm (2.65 x 0.65 mm). Body JEDEC MO-047
+  (29.31 mm, 30.23 mm over the leads, 4.5 mm). White-ink marking C39R/U / C4000-13 / (c) Rockwell 93 / 9517 A72710.2 /
+  Korea and the Rockwell emblem (`rockwell_logo`: a disc split by a flaring stem into two lobes and a foot).
+- **U15, Rockwell RC144DPi (R6645-20)**: `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` (pads 2.6 x 0.65 mm to 13.55 mm, ~0.9 mm
+  beyond the stock land) with `PLCC-68_24.2x24.2mm_Rockwell_RC144DPi_R6645-20`: RC144DPi / R6645-2Ø / ©ROCKWELL·93 /
+  9545 A84685-3 / MEXICO in a thin condensed face with a slashed zero, and a larger emblem.
+- **T1, TDK A10-01**: `Transformer_TDK_A10-01_SMD-10_P2.54mm`, numbered like KiCad's SMDIP-10 so it replaces that
+  stand-in at the same rotation: feet at 2.54 mm in rows 15.55 mm apart (feet 6.4-9.15 mm off the centre line), pads
+  3.2 x 1.3 mm. Model `Transformer_TDK_A10-01_SMD`: black bobbin 15.5 x 12.5 mm, windings, a beige taped core band
+  13.8 x 5.2 mm marked A10-01 / (dot) TDK and the TDK mark; bobbin 6.5 mm and band 9.0 mm tall (ESTIMATED).
+- **Y1, 35.2512 MHz crystal** ('35.251 / KDK 5H', reading down the part): `Crystal_SMD_KDK_35.251_OnDFAS11`, on the
+  stand-in `Oscillator_SMD_Fordahl_DFAS11-4Pin_7.0x5.0mm_HandSoldering`: black 4.9 x 7.2 x 2 mm body, terminals leaving
+  the long sides near the ends to corner pads 5.9 x 5.3 mm apart.
+- **Y2, 9.8304 MHz KDS crystal** ('KDS 5G / 9.830'): `Crystal_SMD_KDS_9.830_OnSG8002JC`, on the stand-in
+  `Oscillator_SMD_SeikoEpson_SG8002JC-4Pin_10.5x5.0mm_HandSoldering`: 11.5 x 5.1 x 3.5 mm body, four 2 mm J-lead tabs
+  4.92 mm apart; the spaced marking is placed character by character (`chars`).
+- **J3 / J4, unshielded 6P4C modular jacks, dark grey**: `ModularJack_6P4C_Unshielded_DarkGrey_OnMJEA-660X1`, on the
+  stand-in `RJ25_Wayconn_MJEA-660X1_Horizontal` (whose own model this KiCad lacks): 14.2 mm wide on the pegs' centre, a
+  six-slot comb on top with the four contact wires, opening toward the board edge. Depth 16.5 mm and height 11.6 mm are
+  ESTIMATED (the fronts run under the case's tray lip on the photo).
+- **Z1, blue sealed box** (hook-relay class, type not read): `Relay_Box_Blue_7.4x14.2x10mm_OnG6E`, on the stand-in
+  `Relay_SPDT_Omron_G6E`: 7.4 x 14.2 x 10 mm on the silkscreen outline, the lighter window near the pin-1 end of the lid;
+  pins drawn at the stand-in's pads.
+- **Marked SOPs** (optional bodies, laser or ink as on the board): U3 and the two unlabelled HC08s
+  `SOP-14_5.3x10.3mm_HD74HC08FP_5J1T` and the HC00 `SOP-14_5.3x10.3mm_HD74HC00FP_5G1T` on tbd's
+  `SOP-14_5.3x10.3mm_P1.27mm` (Hitachi emblem as two rings, the lot, the type; index notch and two mould marks; the
+  three HC08s share one model); U10 `SOP-28_8.4x18.16mm_KM62256CLG-7L` on the stock land (SEC / KOREA 530Y /
+  KM62256CLG-7L, 2.4 mm body typical); U8 `SOP-8_3.9x4.9mm_Span7.6mm_AT24C02N` on tbd's `SOP-8_4.4x5.0mm_P1.27mm`
+  (a 150 mil body whose leads reach 7.6 mm over the tips on the photo, onto the stand-in's pads; white-ink ATMEL518 /
+  24C02N / (dot) SC).
+
 ## Sega Super Prologue 21 main board (837-11814 'IC BD COMMANDER C', SKC-1000C), 2026-12-05
 
 The main board is a Saturn-derived design (two SH-2s, the SCU / VDP / SCSP customs, the CD-block SH-1 and YGR019B)
