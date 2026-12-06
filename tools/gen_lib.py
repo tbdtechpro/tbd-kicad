@@ -2592,6 +2592,51 @@ def tdk_a10_fp():
 
 tdk_a10_fp()
 
+
+# === SP21 main board A 837-11135 'SATURN FOR KARAOKE' (171-6900B) ==========================================================
+# CN1, the link to the GU-2825 card set, read on a board photo rectified to 20 px/mm (about 5.4 px/mm native; the photo is
+# third-party and stays out of this repository): a black card-edge socket with contacts on both walls of its slot, 72
+# positions at 1.27 mm (contact rows comb-fitted, 1.294 mm projected = 1.27 x 1.019 housing-height parallax) with a key bar
+# over the middle two, so 70 contacts a row (silkscreen '70' at the left end, a triangle and '1' at the right). The two end
+# contacts at each end sit higher than the rest (seen displaced). Tails: one row shows through the housing's lower front
+# edge, 2.54 mm pitch (comb-fitted on 27 tails) at the odd contacts, 3.6-4.3 mm in front of the slot, missing at the key.
+# The other three tail rows are hidden: taken as the even front contacts at +1.27 and the B side mirrored (ASSUMED), on a
+# 1.27 x 2.54 grid; drills and pads ESTIMATED. Housing and towers symmetric about the key once parallax is allowed for.
+def card_edge_2x70_fp():
+    items = []
+    xn = lambda n: 45.085 - ((n if n <= 35 else n + 2) - 1) * 1.27         # contact n; positions 36-37 are the key
+    for side, s in (('A', 1), ('B', -1)):
+        for n in range(1, 71):
+            y = s * (3.81 if n % 2 else 1.27)
+            items.append(pad_tht(f'{side}{n}', xn(n), y, 1.2, 0.75, 'rect' if (side, n) == ('A', 1) else 'circle'))
+    hx, tx, hy = 48.3, 53.0, 4.6
+    items.append(f'(fp_poly (pts (xy {f(-tx)} -3.5) (xy {f(-hx)} -3.5) (xy {f(-hx)} {f(-hy)}) (xy {f(hx)} {f(-hy)})'
+                 f' (xy {f(hx)} -3.5) (xy {f(tx)} -3.5) (xy {f(tx)} 3.5) (xy {f(hx)} 3.5) (xy {f(hx)} {f(hy)})'
+                 f' (xy {f(-hx)} {f(hy)}) (xy {f(-hx)} 3.5) (xy {f(-tx)} 3.5)) (stroke (width 0.1) (type default)) (fill no)'
+                 f' (layer "F.Fab") (uuid "{U()}"))')
+    items.append(fp_rect(-45.985, -0.9, 45.985, 0.9, 'F.Fab', 0.1))                         # the slot
+    items.append(fp_rect(-1.035, -0.9, 1.035, 0.9, 'F.Fab', 0.1))                           # key bar
+    items.append(fp_rect(-53.25, -4.85, 53.25, 4.85, 'F.SilkS'))
+    items.append(f'(fp_poly (pts (xy {f(xn(1))} 5.15) (xy {f(xn(1) - 0.6)} 6.05) (xy {f(xn(1) + 0.6)} 6.05)) (stroke (width 0.1)'
+                 f' (type solid)) (fill yes) (layer "F.SilkS") (uuid "{U()}"))')            # triangle under contact 1
+    items.append(fp_text('1', xn(1) + 1.5, 5.6, 'F.SilkS', 1.0, 0.15))
+    items.append(fp_text('70', xn(70) + 0.4, 5.6, 'F.SilkS', 1.0, 0.15))
+    items.append(fp_rect(-53.5, -5.1, 53.5, 6.4, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 2.6, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'CardEdge_Socket_2x70_P1.27mm_Vertical_Black.wrl'))
+    name = 'CardEdge_Socket_2x70_P1.27mm_Vertical_THT_CentreKey'
+    write_fp(name, footprint(
+        name, 'Card-edge socket, 70 contacts a wall at 1.27 mm (A1-A70 front, B1-B70 back; 140 in all) over 72 positions, '
+        'the middle two (between contacts 35 and 36) a key bar; through-hole tails in four rows on a 1.27 x 2.54 mm grid: '
+        'odd contacts at y +/-3.81, even at +/-1.27 (A at +y). Origin at the key, contact 1 at +x. As fitted at CN1 of '
+        'the Sega Super Prologue 21 main board A (837-11135): positions, key and the front odd-tail row MEASURED on a '
+        'board photo; the hidden tail rows ASSUMED, drills and pads ESTIMATED, no mounting pegs seen. Maker not '
+        'identified.', 'card edge socket slot 1.27 2x70 140 key sega sp21 saturn karaoke 837-11135 cn1', 'through_hole',
+        items, -6.0, 7.6))
+
+
+card_edge_2x70_fp()
+
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)
 with open(os.path.join(LIB, LIBNAME + '.kicad_sym'), 'w') as fh:

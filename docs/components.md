@@ -904,3 +904,45 @@ is said below.
   and `JST_PHD_S18B-PHDSS_2x09_P2.00mm_Horizontal` (also used on the 02-SE) from `phd_top` / `phd_side`.
 - **CN202, red 2 x 19 2.0 mm header**: stock `PinHeader_2x19_P2.00mm_Vertical` with the model
   `PinHeader_2x19_P2.00mm_Vertical_Red`, KiCad's model with the housing recoloured by `tools/colour_stock_models.py`.
+
+### Main board A (837-11135 'SATURN FOR KARAOKE', 171-6900B, A build), 2026-12-06
+
+The A build's main board carries the Saturn VA0 chip set in the same floor plan. Its photo (Reddit, third-party, about
+5.4 px/mm) was rectified to board millimetres by the TechDocs research tools and used only to read markings, layouts and
+lands; it is not in this repository. At that resolution the measured text boxes carry about 0.25 mm of blur, which the
+bodies take off, and each marking is placed relative to its part's top face as seen. Characters that cannot be resolved
+are left off rather than guessed.
+
+- **CN1, a black card-edge socket** (the link to the GU-2825 card set): `CardEdge_Socket_2x70_P1.27mm_Vertical_THT_CentreKey`
+  with the model `CardEdge_Socket_2x70_P1.27mm_Vertical_Black`. Contacts on both walls of a slot, 72 positions at 1.27 mm
+  (comb-fitted on the contact rows: 1.294 mm projected, the 1.019 housing-height parallax) with a key bar over the middle
+  two, so 70 contacts a wall (140 in all; the board's silkscreen '70' at the left end, a triangle and '1' at the right).
+  The two end contacts at each end stand higher than the rest. One tail row shows through the housing's lower front edge:
+  2.54 mm pitch (27 tails comb-fitted, at board level), at the odd contacts, 3.6-4.3 mm in front of the slot, with the
+  tail at the key missing. The three hidden rows are ASSUMED (even front contacts at +1.27 mm, the back wall mirrored), on
+  a 1.27 x 2.54 mm grid; 0.75 mm drills and 1.2 mm pads ESTIMATED; no mounting pegs seen. Housing 96.6 mm with grey end
+  towers (square openings) to 106 mm, base about 9.2 mm deep, about 9 mm tall, all ESTIMATED from parallax; symmetric
+  about the key once parallax is allowed for. Origin at the key; on this board the front odd tails read at y 13.1 and
+  contact 1's tail at x 165.05, which puts the origin at about (119.97, 9.29).
+- **Marked bodies for this board's lots**, on the 837-11814's packages and footprints: IC14 `QFP-160_28x28mm_315-5690`
+  (SEGA / 315-5690 / FH3006 / 9501 LAID; the VA0 VDP2), IC5 `QFP-208_28x28mm_315-5688_9502` (SEGA / 315-5688 / FH3007 /
+  9502 OAEG; O or D, the rounded left side and a template match favour O), IC17 `QFP-128_28x28mm_315-5687_9501` (SEGA /
+  315-5687 / YMF292-F / 9501 ABKE), IC6 `QFP-100_14x20mm_315-5778_9503` (SEGA in the logotype / 315-5778 / 4L02F2718 /
+  JAPAN 9503?EAI, the fifth lot character left as a gap), IC9 `QFP-64_14x20mm_Hitachi_FP-64_315-5744_5A3` (SEGA /
+  315-5744 A05 / HD404920FS / 5A3 JAPAN; 5 or 6, a template match favours 5), IC18
+  `PLCC-68_24.2x24.2mm_MC68EC000FN12_0F90A` (emblem / MC68EC000FN12 / 0F90A / QQZX9427, laid out lower than the
+  837-11814's lot). Ejector dimples and pin-1 dots as seen.
+- **Memories**: IC12 / IC13 / IC15 / IC16 NEC uPD4502161G5-A12-7JF (2 Mbit SDRAM in the 50-pin 400 mil TSOP II, read as
+  NEC JAPAN / D4502161G5 / -A12-7JF.. with a lot line below): `TSOP-II-50_10.16x20.95mm_uPD4502161G5-A12` on the TTP-50D
+  footprint, the unread tail of line 3 and the lot line left off. IC11 Hitachi HM5241605TT17S:
+  `TSOP-II-50_10.16x20.95mm_HM5241605TT17S_LotUnread`, the 837-11814 body's layout (it agrees within 0.3 mm) without its
+  date / lot line, which this photo does not resolve. IC19 Panasonic MN414270SJ-08 (sound DRAM):
+  `SOJ-40_10.16x25.8mm_MN414270SJ-08` on the CP-40DA footprint (Panasonic JAPAN / MN414270SJ-08 / 950810A25). IC8 Epson
+  SRM20257LLM: `SOP-28_8.4x18.16mm_SRM20257LLM` (SRM20257LLM.. / F51N 128 / (Epson mark) JAPAN; the speed suffix left
+  off), a 450 mil body: the photo's tinned pads end 13.4 mm apart, as stock `SOP-28_8.4x18.16mm_P1.27mm`'s do, not
+  `SOIC-28W_7.5x17.9mm_P1.27mm`'s 11.35 mm.
+- **Plain bodies**: IC7, a black plastic DIP-42 with no legible print (`DIP-42_W15.24mm_L54.8mm_Plain` on stock
+  `DIP-42_W15.24mm`: the photo's top face is 55.1 mm long, so 54.8 mm against the MPR-17450A's 52.6; two ejector
+  dimples 28.4 mm apart, notch at the pin-1 end); `QFP-168_28x28mm_P0.65mm_Plain` (IC10, VDP1, marking not legible),
+  `QFP-144_20x20mm_Hitachi_FP-144J_Plain` (IC1 / IC2 SH-2s) and `QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746_Plain` (IC20) for
+  chips whose markings the photo does not resolve.

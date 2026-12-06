@@ -800,10 +800,10 @@ def dip_marks_to_frame(parts, rows):
     return [(moved(rotz(s, -90), 7.62, cy, 0), c) for s, c in parts]
 
 
-def pdip_marked(rows, L, W, thick, standoff, pin_len, marks, notch=0.8, dot=None):
+def pdip_marked(rows, L, W, thick, standoff, pin_len, marks, notch=0.8, dot=None, ejectors=()):
     """Plastic DIP, 600 mil, in the stock Package_DIP frame: body L x W, thick on standoff, shoulders 1.3 mm wide down to
     the seating plane, 0.46 mm pins pin_len below it, half-round notch at the pin-1 end; marks (text, x_left, y_centre,
-    w, h, font) in the upright frame."""
+    w, h, font) and ejectors (x, y, r: round mould marks) in the upright frame."""
     cx, cy = 7.62, -2.54 * (rows - 1) / 2
     top = standoff + thick
     body = rounded_box(cx - W / 2, cx + W / 2, cy - L / 2, cy + L / 2, standoff, top, 0.3, r_top=0.25, r_bottom=0.2)
@@ -815,6 +815,8 @@ def pdip_marked(rows, L, W, thick, standoff, pin_len, marks, notch=0.8, dot=None
         silk(up, text, x, y, top, colour=EPOXY_MARK, align='l', font=font, fit=(w, h))
     if dot:
         up.append((cyl(dot[2], 0.01, (dot[0], dot[1], top)), GREY))
+    for x, y, r in ejectors:
+        up.append((cyl(r, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
     g += dip_marks_to_frame(up, rows)
     leads, zm = [], standoff + thick / 2
     for i in range(rows):
@@ -1003,11 +1005,13 @@ def plcc_marked(n_side, body, span, h, standoff, marks, logo=None, dot=None, rot
     g.append((Part.makeCompound(leads), SILVER))
     return g
 
-def sega_315_5746():
+def sega_315_5746(marks=None):
     """Sega 315-5746 (Saturn clock PLL, SP21 main board IC20): about 7 x 7 mm, 10 lead positions a side at 0.65 mm, read
     on the board photo: the sides with pins 1-6 and 15-20 carry 3 leads, two 1.0 mm tabs, 3 leads; the other two 4 leads,
     one 1.0 mm tab, 4 leads (28 leads, 6 tabs). About 10.6 mm over the leads (photo); 2.0 mm body on 0.1 assumed. Built
-    upright (pin 1 lower left), marking '315 -5746 / 0A' as far as it can be read."""
+    upright (pin 1 lower left), marking '315 -5746 / 0A' as far as it can be read (marks=[] for a plain body)."""
+    if marks is None:
+        marks = [('315 -5746', -2.3, 0.55, 4.6, 0.9, FONT), ('0A', -2.3, -0.75, 1.1, 0.9, FONT)]
     span, e, zs = 10.6, 3.5, 0.9
     leads = []
     def put(angle, off, w):
@@ -1021,8 +1025,7 @@ def sega_315_5746():
         for off in (-2.925, -2.275, -1.625, -0.975, 0.975, 1.625, 2.275, 2.925):
             put(angle, off, 0.3)
         put(angle, 0.0, 1.0)
-    return qfp_marked(7.0, 7.0, 2.0, 0, 0, 0.65, span, span, 0.3,
-                      [('315 -5746', -2.3, 0.55, 4.6, 0.9, FONT), ('0A', -2.3, -0.75, 1.1, 0.9, FONT)],
+    return qfp_marked(7.0, 7.0, 2.0, 0, 0, 0.65, span, span, 0.3, marks,
                       dot=(-2.6, -2.6, 0.35), standoff=0.1, zs=zs, extra=leads)
 
 
@@ -1529,6 +1532,110 @@ MODEM_TDK = {
     'Crystal_SMD_KDS_9.830_OnSG8002JC': xtal_y2_kds,
     'ModularJack_6P4C_Unshielded_DarkGrey_OnMJEA-660X1': modular_jack_6p4c_grey,
     'Relay_Box_Blue_7.4x14.2x10mm_OnG6E': blue_box_z1,
+}
+
+
+# --- SP21 main board A 837-11135 'SATURN FOR KARAOKE' (171-6900B) -------------------------------------------------------
+# The A build's main board carries the Saturn VA0 chip set: many of the 837-11814's part numbers in earlier lots, so the
+# bodies reuse that board's packages with this board's markings. Markings MEASURED on a board photo rectified to 20 px/mm
+# (about 5.4 px/mm native, so text boxes carry about 0.25 mm of blur, taken off here), each relative to the part's top
+# face as seen (parallax moves it up to 1 mm from the footprint). Unread characters are left out rather than guessed.
+def plcc68_mc68ec000_0f90a():
+    """Motorola MC68EC000FN12, lot 0F90A (837-11135 IC18): the MO-047 PLCC-68 of the 837-11814's body, this lot's layout
+    (emblem above three lines, lower on the body than the 837-11814's 2F30A)."""
+    g = plcc_marked(17, 24.2, 25.15, 3.9, 0.6,
+                    [('MC68EC000FN12', -6.14, 0.18, 13.75, 1.28, FONT, 0), ('0F90A', -1.86, -2.38, 5.23, 1.21, FONT, 0),
+                     ('QQZX9427', -3.49, -4.99, 8.75, 1.3, FONT, 0)])
+    top = 4.5
+    g.append((ring(0.73, 3.34, top, top + 0.04, 1.25, 1.02), EPOXY_MARK))                     # Motorola emblem
+    silk(g, 'M', 0.08, 3.3, top, colour=EPOXY_MARK, align='l', font=FONT_BOLD, fit=(1.3, 1.15))
+    return g
+
+
+def card_edge_2x70():
+    """Black card-edge socket, 72 positions at 1.27 mm with contacts on both walls of the slot (A front, B back) and a key
+    bar over the middle two, so 70 contacts a wall; end towers with square openings; in the frame of tbd's
+    CardEdge_Socket_2x70_P1.27mm_Vertical_THT_CentreKey (origin at the key, contact 1 at +X, A side toward footprint +Y).
+    Read on the 837-11135 photo (CN1): main housing 96.6 mm, towers to 106 mm overall, base about 9.2 mm deep narrowing
+    to 6.6 mm above, about 9 mm tall (ESTIMATED from parallax); the two end contacts at each end stand higher; tails as
+    the footprint's four staggered rows. Maker not identified."""
+    xn = lambda n: 45.085 - ((n if n <= 35 else n + 2) - 1) * 1.27
+    h = box(-48.3, 48.3, -4.6, 4.6, 0.0, 4.0).fuse(box(-48.3, 48.3, -3.3, 3.3, 4.0, 9.0))
+    h = h.cut(box(-45.985, -1.035, -0.9, 0.9, 3.2, 9.1)).cut(box(1.035, 45.985, -0.9, 0.9, 3.2, 9.1))
+    h = h.cut(box(-1.035, 1.035, -0.9, 0.9, 8.6, 9.1))                                      # key bar 0.4 below the top
+    g = [(h, BLACK)]
+    for x0, x1 in ((-53.0, -48.3), (48.3, 53.0)):
+        cx = (x0 + x1) / 2
+        t = box(x0, x1, -3.5, 3.5, 0.0, 7.5).cut(box(cx - 1.5, cx + 1.5, -1.6, 1.6, 3.5, 7.6))
+        g.append((t, (0.18, 0.19, 0.22)))
+    springs, tails = [], []
+    for n in range(1, 71):
+        x = xn(n)
+        top = 8.8 if n in (1, 2, 69, 70) else 8.4
+        for s in (-1, 1):
+            springs.append(box(x - 0.2, x + 0.2, min(s * 0.5, s * 0.9), max(s * 0.5, s * 0.9), 5.0, top))
+        ya = 3.81 if n % 2 else 1.27                                                         # footprint y of A_n; B_n mirrored
+        for y in (-ya, ya):                                                                  # model y = -footprint y
+            tails.append(box(x - 0.25, x + 0.25, y - 0.15, y + 0.15, -3.0, 0.3))
+    g.append((Part.makeCompound(springs), GOLD))
+    g.append((Part.makeCompound(tails), SILVER))
+    return g
+
+
+MAIN_BOARD_A = {
+    'QFP-160_28x28mm_315-5690': lambda: sega_qfp(28, 28, 40, 40, 0.65, 31.2, 31.2, 0.3, 3.3, 0.25,
+        [('SEGA', -7.48, 3.93, 6.54, 2.12), ('315-5690', -7.32, 1.08, 13.2, 2.1), ('FH3006', -7.46, -1.73, 7.07, 1.45),
+         ('9501', -7.33, -4.14, 4.37, 1.49), ('LAID', -1.22, -4.14, 4.69, 1.49)],
+        ejectors=((8.0, 8.0, 1.25), (-8.25, -7.75, 1.25))),
+    # lot letters 'OAEG': O or D (rounded left side; a template match favours O)
+    'QFP-208_28x28mm_315-5688_9502': lambda: sega_qfp(28, 28, 52, 52, 0.5, 30.6, 30.6, 0.22, 3.3, 0.25,
+        [('SEGA', -8.09, 3.95, 6.39, 1.96), ('315-5688', -7.99, 1.07, 13.15, 2.1), ('FH3007', -8.23, -1.68, 6.98, 1.49),
+         ('9502', -8.14, -4.18, 4.53, 1.51), ('OAEG', -1.95, -4.18, 4.64, 1.51)],
+        ejectors=((7.73, 7.99, 1.0), (-8.25, -7.95, 1.1)), dot=(-11.15, -11.5, 0.65)),
+    'QFP-128_28x28mm_315-5687_9501': lambda: sega_qfp(28, 28, 32, 32, 0.8, 31.2, 31.2, 0.35, 3.3, 0.25,
+        [('SEGA', -7.56, 3.96, 6.36, 2.17), ('315-5687', -7.56, 1.14, 12.93, 2.01), ('YMF292-F', -7.66, -1.63, 9.19, 1.48),
+         ('9501', -7.67, -4.0, 4.24, 1.52), ('ABKE', -1.56, -4.0, 4.43, 1.52)],
+        ejectors=((-9.4, 9.75, 1.2),), dot=(-11.45, -11.1, 0.55)),
+    'PLCC-68_24.2x24.2mm_MC68EC000FN12_0F90A': plcc68_mc68ec000_0f90a,
+    # date code '5A3' (or 6A3; a template match favours 5)
+    'QFP-64_14x20mm_Hitachi_FP-64_315-5744_5A3': lambda: fp64(
+        [('SEGA', -1.63, 1.99, 3.33, 0.9, FONT), ('315-5744', -5.21, 0.74, 5.91, 0.9, FONT), ('A05', 2.2, 0.74, 2.92, 0.9, FONT),
+         ('HD404920FS', -5.21, -0.47, 8.58, 0.9, FONT), ('5A3', -5.21, -1.8, 1.91, 0.9, FONT),
+         ('JAPAN', 1.12, -1.8, 4.0, 0.9, FONT)], ejectors=((-7.08, 3.95, 1.0), (6.92, -4.05, 1.0))),
+    # 'SEGA' in the logotype (bold); the lot reads 9503?EAI, the fifth character not resolved: left as a gap
+    'QFP-100_14x20mm_315-5778_9503': lambda: qfp_marked(20, 14, 2.7, 30, 20, 0.65, 23.2, 17.2, 0.3,
+        [('SEGA', -2.65, 2.51, 6.25, 1.17, FONT_BOLD), ('315-5778', -3.73, 0.48, 8.75, 0.85, FONT),
+         ('4L02F2718', -3.73, -0.93, 8.75, 0.85, FONT), ('JAPAN', -3.73, -2.28, 2.83, 0.7, FONT),
+         ('9503', -0.48, -2.28, 2.6, 0.7, FONT), ('EAI', 3.07, -2.28, 1.9, 0.7, FONT)],
+        ejectors=((-6.65, 3.86, 1.4), (6.58, -4.4, 1.4)), dot=(-8.0, -4.87, 0.5), standoff=0.1, zs=1.1),
+    # Panasonic MN414270SJ-08 sound DRAM (IC19) on the tbd CP-40DA SOJ-40 land; index notch at the pin-1 end
+    'SOJ-40_10.16x25.8mm_MN414270SJ-08': lambda: soj_marked(25.8, 10.16, 20, 1.27, notch=0.75,
+        marks=[('Panasonic', -6.3, 2.03, 9.42, 1.0, FONT_BOLD), ('JAPAN', 3.96, 1.9, 4.09, 0.75, FONT),
+               ('MN414270SJ-08', -6.3, 0.03, 14.25, 1.16, FONT), ('950810A25', -3.21, -2.14, 8.83, 1.17, FONT)]),
+    # NEC uPD4502161G5-A12-7JF (2 Mbit SDRAM, 50-pin 400 mil TSOP II; IC12 / IC13 / IC15 / IC16): line 3's tail and the
+    # lot line below it are not legible and left off
+    'TSOP-II-50_10.16x20.95mm_uPD4502161G5-A12': lambda: tsop2_50(
+        [('NEC', -5.03, 2.13, 1.75, 1.0, FONT_BOLD), ('JAPAN', -0.3, 2.13, 3.7, 1.0, FONT),
+         ('D4502161G5', -5.03, 0.69, 7.85, 1.0, FONT), ('-A12-7JF', -5.03, -0.8, 6.2, 1.0, FONT)]),
+    # Hitachi HM5241605TT17S (IC11): the 837-11814 body's layout (it matches within 0.3 mm), date / lot line not legible
+    'TSOP-II-50_10.16x20.95mm_HM5241605TT17S_LotUnread': lambda: tsop2_50(
+        [('JAPAN', -3.86, 1.9, 3.64, 0.91, FONT), ('0000', 1.95, 1.9, 3.05, 0.91, FONT),
+         ('HM5241605TT17S', -6.59, -1.2, 13.6, 1.23, FONT)],
+        extra=[(ring(-5.91, 1.45, 1.1, 1.14, 0.59, 0.47), EPOXY_MARK), (ring(-5.91, 1.45, 1.1, 1.14, 0.28, 0.17), EPOXY_MARK)]),
+    # Epson SRM20257LLM (IC8): 450 mil SOP-28 for the stock SOP-28_8.4x18.16mm land (the photo's tinned pads end 13.4 mm
+    # apart, as that land's); speed suffix after LLM not legible
+    'SOP-28_8.4x18.16mm_SRM20257LLM': lambda: qfp_marked(18.16, 8.4, 2.4, 14, 0, 1.27, 0, 11.8, 0.42,
+        [('SRM20257LLM', -6.3, 2.15, 9.8, 1.0, FONT), ('F51N', -4.88, 0.03, 3.78, 1.15, FONT), ('128', 0.27, 0.03, 2.45, 1.15, FONT),
+         ('△', -2.18, -2.24, 1.83, 1.15, FONT_BOLD), ('JAPAN', 0.14, -2.24, 4.9, 1.15, FONT)], standoff=0.1, zs=1.1),
+    # IC7: black plastic DIP-42 with no legible print; 54.8 mm body (photo), two ejector dimples, notch at the pin-1 end
+    'DIP-42_W15.24mm_L54.8mm_Plain': lambda: pdip_marked(21, 54.8, 13.8, 3.8, 0.5, 3.3, [], notch=1.25,
+                                                          ejectors=((-14.2, 0.0, 1.5), (14.15, 0.0, 1.5))),
+    # unmarked stand-ins for chips whose markings the photo does not resolve (IC10, IC1 / IC2, IC20)
+    'QFP-168_28x28mm_P0.65mm_Plain': lambda: sega_qfp(28, 28, 42, 42, 0.65, 31.2, 31.2, 0.3, 3.3, 0.25, []),
+    'QFP-144_20x20mm_Hitachi_FP-144J_Plain': lambda: qfp_marked(20.0, 20.0, 2.7, 36, 36, 0.5, 22.0, 22.0, 0.22, [],
+                                                                standoff=0.1, zs=1.1, foot=0.5),
+    'QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746_Plain': lambda: sega_315_5746([]),
+    'CardEdge_Socket_2x70_P1.27mm_Vertical_Black': card_edge_2x70,
 }
 
 
@@ -2322,6 +2429,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('JST_PHD_S26B-PHDSS_2x13_P2.00mm_Horizontal', lambda: phd_side(26), True),
                             *[(k, v, True) for k, v in MAIN_BOARD_QFPS.items()],
                             *[(k, v, True) for k, v in MODEM_TDK.items()],
+                            *[(k, v, True) for k, v in MAIN_BOARD_A.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),
