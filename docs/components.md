@@ -946,3 +946,184 @@ are left off rather than guessed.
   dimples 28.4 mm apart, notch at the pin-1 end); `QFP-168_28x28mm_P0.65mm_Plain` (IC10, VDP1, marking not legible),
   `QFP-144_20x20mm_Hitachi_FP-144J_Plain` (IC1 / IC2 SH-2s) and `QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746_Plain` (IC20) for
   chips whose markings the photo does not resolve.
+
+### GU-2825-1 SCSI / MPEG-audio card (Denon 2222825003, A build), 2026-12-06
+
+The A build's karaoke card: the 837-11814's karaoke chips in earlier lots. Its photo (ConsoleMods, third-party, about
+16 px/mm) was rectified to board millimetres by the TechDocs research tools and used only to read markings, layouts and
+lands; it is not in this repository. Text boxes are measured relative to each part's top face as seen and lose about
+0.08 mm of blur; characters that cannot be resolved are left off rather than guessed.
+
+- **B401, the card-edge plug** (the mate of the 837-11135's CN1): `CardEdge_Plug_2x70_P1.27mm_Straddle_CentreKey` with
+  `CardEdge_Plug_2x70_P1.27mm_Straddle_Black`. 72 positions at 1.27 mm with the key over the middle two (the photo's
+  contact rows read 1.293 mm, the plug's contacts standing about 2.7 mm off the board face), 70 contacts a face, numbered
+  and placed as the socket's: A1-A70 on the top face (F.Cu), B1-B70 on the bottom (B.Cu), contact 1 at +x, the key at the
+  origin, which sits on the board edge. The top face meets the socket's A wall if the card's top faces the socket's A
+  (+y) side; facing the other way, pad xn(n) on F.Cu meets the socket's B(71-n). The pads lie under the housing and are
+  ESTIMATED (0.7 x 3.0 mm, 0.5-3.5 mm in from the edge). The board's traces run at 1.27 mm under the housing's top edge
+  (y 97.45 on the photo), so the board most likely continues under the plug to its edge at 101.85 rather than stopping at
+  97.7; the housing grips it about 4.5 mm deep. Housing about 108 mm with end ears, the blade 1.6 mm thick and 6 mm long
+  (ESTIMATED, to the socket's slot).
+- **CN702A**: `BtoB_2x35_P1.27mm_Vertical_THT_Staggered` with `BtoB_2x35_P1.27mm_Vertical_Housing_Black`, the same
+  connector as the GU-2825-2's CN702B (below), which it mates. First read as a right-angle 2 x 24 socket at 2.54 mm: the
+  row of 18 points at 2.535 mm (x 226.5) is a tail row like CN702B's, spanning 43.0 mm = 34 x 1.27, and the housing
+  only seems to reach the board edge because its top, about 8 mm up, appears about 5.5 mm further out (the camera is
+  181 mm up, 118 mm to the left). The outline, its centre tab and the end towers match CN702B's; the top is too dark to
+  see, so its body is a closed housing.
+- **CN12A**: `PinSocket_2x19_P2.00mm_Vertical_AB` with `PinSocket_2x19_P2.00mm_Vertical_Brown`, the same top-entry 2 x 19
+  socket at 2.0 mm as the GU-2825-3's CN12B (below). First read as a right-angle 2 x 22 connector at 1.778 mm, but the
+  22 pads at 1.79 mm (y 9.0) are not its tails: one of them is an open hole, traces run from the row under the housing,
+  and the housing's openings repeat at 32.7 px against the pads' 29.1 px (2.0 mm against 1.78 mm; the same pitch would
+  need a housing about 19 mm tall), about 19 to a row. Openings seen from above make it top entry; its apparent depth is
+  its top plus the wall facing the camera. Pin-field centre about (187.4, 3.3) on the card's survey frame (+/-1.2 in x,
+  +/-0.6 in y, from the housing ends and the opening pattern with the top taken as 4.6 mm up); the pin-1 end is not seen.
+  The 22-hole row is a separate, empty site: `SIP-22_P1.778mm`, the GU-2825-3's IC67 land; no designator read.
+- **CN17A**: `JST_ZH_B15B-ZR_1x15_P1.50mm_Vertical` with `JST_ZH_B15B-ZR_1x15_P1.50mm_Vertical_Orange`: KiCad's ZH pads
+  and outline extended to 15 circuits (the housing on the photo is 24.4 mm against ZH's 24.0), JST's 5.6 mm mounting
+  height.
+- **CN705**: `BoxHeader_2x19_P2.00mm_Vertical_AB` with `BoxHeader_2x19_P2.00mm_Vertical_Brown`: rows A (y 0) and B
+  (+2.0), A1 at the origin and A19 at x -36 as the silkscreen (A1 / A19 / B19); shroud 40.4 x 6.9 mm, its B-side wall low
+  over the middle 22.8 mm as the photo shows; 7.0 mm tall ESTIMATED.
+- **CN9A, the 50-way SCSI header**: stock `IDC-Header_2x25_P2.54mm_Latch9.5mm_Vertical` (its pads fit: the pin tips
+  read 2.740 mm apart along the row and 2.77 mm across, 2.54 mm at the tips' 1.08 magnification) with the model
+  `IDC-Header_2x25_P2.54mm_Latch_Vertical_H14_Black`, as KiCad ships no model for the latch footprints. The housing is
+  taller and narrower than the generic 837-11814 CN203 body: with the camera about 181 mm up, the pin tips stand about
+  13.4 mm and the shroud's top edges about 14.0 mm (+/-1.5 mm with the camera height), and the top is about 7.5 mm
+  across (8.0 drawn, 0.9 mm walls). Three 5 mm slots cut the south (odd-row, polarising) wall at the centre and +/-11.5 mm,
+  down to about 7 mm; with the stock rotation 90 they face the board's +y as on the photo, which puts pin 1 at the west
+  end if the part follows the usual slot-to-pin-1 rule (not seen on the photo). The east latch is closed, its top 1.6-7.5
+  mm past the last pin; the west one stands open on the photo. Both are drawn closed in 8 mm end walls, 4.4 mm wide,
+  16.5 mm tall with ribbed thumb grips. The body sits inside the stock outline (82.9 mm shroud, open-latch outlines), so
+  the stock courtyard covers it with room to spare.
+- **Marked bodies** on the 837-11814's packages: IC11 / IC12 `PLCC-44_16.6x16.6mm_WD33C93BJM_9432E` (WDC mark and WDC /
+  WD33C93BJM / 00-06 9432 E / 79711A2-2021, both alike; the mark now drawn as WD's grid with the diagonal bar); IC5
+  `QFP-100_14x20mm_L64111QC_MAD-UD2` (LSI in a box / L64111QC / MAD-UD2 / WA0252?P / NNP 94?8 (triangle)(circle) /
+  8C13H?MUDFAA, no '-30'; the three '?' lie under an orange smudge and are left off); IC16 / IC17
+  `QFP-48_12x12mm_MB89371AH_9421Z44`; IC47 `QFP-80_14x20mm_MB89363BH_9442K19` (the photo's lead pitch is 0.8 mm, as
+  the 837-11814 body's FPT-80P-M06 already is; the board's pads run about 1 mm past stock PQFP-80_14x20mm's); X701 /
+  X702 `Oscillator_SG-615P_19.6608MHz_4440A` / `Oscillator_SG-615P_8.0000MHz_4440A` (SG-615P B / frequency M / Epson
+  mark 4440A). IC54 `SOP-24_5.3x15mm_Sony_CXD1175AM_LotUnread` (SONY / CXD1175AM where the 837-11814 lot has them; the
+  out-of-focus lot line left off) and `SOP-24_5.3x15mm_Sony_Plain` for IC53 / IC59, which show no legible print.
+- **Logic**: IC31 / IC32 / IC35 Toshiba TC74ACT541F `SOP-20_5.3x12.6mm_TC74ACT541F_9443H` (Toshiba T / 9443H /
+  74ACT541): a 300 mil EIAJ SOP, its top face 5.1 x 12.7 mm with the lead tips about 7.8 mm and the pads about 9.2 mm
+  apart, so tbd's `SOP-20_5.3x12.6mm_P1.27mm` fits rather than SOIC-20W. IC37 / IC38 National 74ACTQ543
+  `SOIC-24W_7.5x15.4mm_74ACTQ543_P47AB` (National mark, a slashed ring here / P47AB / 74ACTQ543, pin-1 dimple). Hitachi
+  HD74AC138FP (IC18-IC20) `SOP-16_5.3x10.2mm_HD74AC138FP_4G1T` (FP-16DA, 10.06 mm), AC04 (IC45)
+  `SOP-14_5.3x10.3mm_HD74AC04FP_4G1T` and AC08 (IC42) `SOP-14_5.3x10.3mm_HD74AC08FP_LotPartRead` (lot 4?1T: its second
+  character is not legible, and a template match cannot separate G from C even on IC20), each with the Hitachi emblem
+  and the index dimple; lot and type lines placed as IC20's, the clearest.
+- **IC6** (Toshiba SOJ-26/20, '-70', marking illegible) needs nothing new: tbd's `SOJ-20-26_7.62x17.15mm_P1.27mm`
+  carries a plain body.
+
+### GU-2825-2 ROM card (Denon, A build), 2026-12-06
+
+The A build's card with the CS0 mask-ROM column (three SOP-44s fitted, four sites empty, as on the 837-11814) and its bus
+buffers. Its photo (ConsoleMods, third-party, about 17 px/mm, a night-mode shot) was rectified to board millimetres by
+the TechDocs research tools and used only to read markings, layouts and lands; it is not in this repository.
+
+- **CN702B, the board-to-board socket** (the mate of the GU-2825-1's CN702A): `BtoB_2x35_P1.27mm_Vertical_THT_Staggered`
+  with `BtoB_2x35_P1.27mm_Vertical_Socket_Black`. A vertical socket, not an overhanging one: its two rows of 35 contacts
+  read 1.333 mm apart in the photo, 1.27 mm at the 1.05 magnification of their ~8 mm height, which also moves their image
+  4.4 mm outward over the board edge. On the board, one row of 18 tails at 2.541 mm (x 19.4-62.6, y 220.66, square to the
+  edge within 0.2 degrees) spans exactly the 35 contacts' 43.18 mm, so it is one row's odd contacts; the other three
+  rows lie under the housing and are ASSUMED as the even ones and the B row mirrored about the contact rows, 1.905 mm
+  apart, which centres them on the contact rows as measured. Housing 60.3 x 7.5 mm (outline 0.9 mm before the tail row),
+  9.0 mm tall, with a rib at the middle of the A side that the silkscreen outline also has, square guide holes in the end
+  towers and the open slot. Pad 1 at the A-side end at -x; the contact-1 end is not seen. CN702A on the GU-2825-1 shows
+  the same tail row (2.535 mm, 18, 43.0 mm), outline, rib and towers. Placed by the pin-field centre: CN702B (41.0, 223.5)
+  at rotation 0, CN702A (229.36, 56.1) at rotation 90 on their cards' survey frames.
+- **RAX1 / RAX2** (no designator seen): `R_Array_SIP9_P1.778mm_Flat` with `R_Array_SIP9_P1.778mm_Flat_Blue`. Blue SIP
+  networks lying flat over the SOP-20s' top lead rows, their pins along the body's upper edge at 1.79 mm (taken as 0.07
+  in): RAX2 shows nine (x 21.9-36.25), RAX1 seven with two more under C117, counted from its 16 mm body.
+- **CN911**: `JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal_ReverseNumbered`. A red 3-way side-entry header at 2.5 mm whose board
+  prints '1' at the end JST's S3B-XH-A numbers 3 (mating face out over the left edge, '3' at the top): KiCad's land and
+  model with the pads numbered 3-2-1, used at the same rotation (270) as the stock land.
+- **Logic**: IC21-IC23 `SOP-20_5.3x12.6mm_HD74HC541FP_4F2T` (Hitachi emblem / 4F2T / HC541, measured on IC21; ejector
+  marks at two corners); IC24 `SOP-20_5.3x12.6mm_Toshiba_Plain` (no legible print); IC26
+  `SOP-20_5.3x12.6mm_TC74ACT541F_LotPartRead` (Toshiba T / 94??H / 74ACT541 laid out as the GU-2825-1's 9443H, the lot's
+  middle two left off); IC27 `SOP-16_5.3x10.2mm_HD74AC138FP_LotUnread` (emblem / AC138; the lot reads ?C1?, and C cannot be
+  told from G here, so it is left off). All on tbd's `SOP-20_5.3x12.6mm_P1.27mm` and stock `SOIC-16W_5.3x10.2mm_P1.27mm`.
+- **Stand-in bodies** for parts on stock lands: X703 `Crystal_SMD_Black_4.2x11.0mm_OnHC49-SD` (a black two-terminal part,
+  unmarked but for a round dimple toward the board's -y; the photo's pads sit about 9.6 mm apart against the land's 8.5);
+  C118 / C119 / C125 `CP_Moulded_Black_10-16v_OnEIA-7343-31` (black moulded, '10 16v', a light band at the pad-1 end);
+  L106 / L107 `L_Moulded_Black_4.8x3.0mm_4R7N_OnL2010` ('4R7N'); L105 `L_Moulded_Brown_4.4x3.0mm_OnL1812` (unmarked);
+  FL3 `Filter_EMI_3Pin_Tube_Brown_SP21` on tbd's `Filter_EMI_3Pin_SMD_P2.50mm_SP21` (a brown tube 9.4 x 2.9 mm, longer
+  and thinner than the main board's leaning discs; terminals not seen). Types not identified.
+
+### GU-2825-3 rear card (Denon, A build), 2026-12-06
+
+Measured on a third-party photo of the card (the ConsoleMods wiki's, whole component side, ~15.3 px/mm), which stays in
+the TechDocs research tools and is used only to read markings, layouts and lands; it is not in this repository. The
+card's survey frame: 36.95 x 243.28 mm, origin at the top-left corner, the jacks and D-subs along the right edge.
+
+- **CN12B**: `PinSocket_2x19_P2.00mm_Vertical_AB` with `PinSocket_2x19_P2.00mm_Vertical_Brown`. A brown top-entry socket,
+  19 openings a row at 2.0 mm, rows A (right) and B (left) with A1 / B1 / A19 / B19 printed at the ends as the land's
+  pads are numbered. Housing 40.2 x 5.0 mm with the parallax of its top taken out (about 4.6 mm up), 4.6 mm tall; at
+  rotation 270 the A1 pad sits at the bottom right, as on the board.
+- **IC67**: `SIP-22_P1.778mm`, no body. An empty row of 22 plated holes at 1.78 mm (x 12.0, y 195.5-232.9) in a 5 mm wide
+  outline; every SCSI line from CN12B runs through it. At rotation 270 pin 1 is at the top. The GU-2825-1 has the same
+  row in front of its CN12A.
+- **CN18 / CN19**: `DSUB-25_Socket_Horizontal_P2.77x2.84mm_EdgePinOffset6.50mm_Housed_MountingHolesOffset9.34mm` and
+  `DSUB-9_Pins_..._EdgePinOffset6.50mm_Housed_MountingHolesOffset9.34mm`, with bodies of the same names. The bracket feet
+  end in tinned board-lock forks at x 27.2-28.2 (CN18 47.1 mm apart, CN19 about 25.5), in line with the rear pin row (the
+  silkscreen's end numbers put the rows at about x 27.6 and 30.4), 9.3-9.7 mm behind the board edge; the front row is
+  about 6.5 mm from it. KiCad's nearest stock land (EdgePinOffset7.70mm, MountingHolesOffset9.12mm) has its holes
+  between the rows, which puts the edge 1.2 mm too far out when the pins fit. Pin grid (2.77 x 2.84), lock spacing
+  (47.04 / 24.99), flange and shell are standard; the bodies' height and depth are ESTIMATED. At rotation 90: CN18 pin 1
+  at (27.6, 63.0), CN19 pin 1 at (27.6, 27.0).
+- **CN707 / CN708**: tbd's `Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal` holds: the foot-plate rivets read 46.4 and
+  46.8 mm apart (46.5 on the land), the silkscreen's 1 / 2 / 26 / 27 and 24 / 25 / 49 / 50 match its numbering at
+  rotation 270, and the upper contacts, seen through the open top, bend down at about x 28.4 and 30.3 after parallax,
+  the land's two rear tail rows (28.3, 30.2). The body differs from 3M's, so it gets its own:
+  `Connector_HalfPitch50_RA_OpenTop_OnMDR102-50`, flat metal foot plates 6.8 x 9.6 mm riveted at the holes, raised shell
+  sides, a black insulator open over its rear showing the 25 upper contacts (long and short in turn, 1.27 mm), the
+  flange at the board edge 6.8 mm ahead of the rivets (3M's sits at 8.6) and a D shroud beyond. Heights ESTIMATED.
+- **Bodies on stock lands**: IC66 `SOIC-16_3.9x9.9mm_MAX202CSE_DateUnread` ('MAX202' / 'CSE', reading top to bottom on
+  the board; the date code is not resolved, so it is left off; the board's pads are longer than the stock land's);
+  D1 / D2 `D_SMA_B72` (black, 'B72', a grey cathode band at pad 1); F101 / F102 `Fuse_SMD_White_6.3x2.5mm_OnFuse_2920`
+  (a white 2410-class fuse with end caps; the board's pads are 3.7 x 2.4 mm about 7.2 mm apart, the stock 2920 land
+  is close; its two-line print not read); RA60 / RA61 `R_Array_SIP11_Standing_Black` (black, standing about 6 mm, the
+  stock land's outline; 11 pins at 2.54 mm fit the 27.5 mm outline and a dual terminator's 9 lines and 2 commons). IC52
+  / IC64 keep the plain body of tbd's `SOP-14_5.3x10.3mm_P1.27mm` (tops blank in this photo).
+
+### GU-2826-1 video card (Denon, A build), 2026-12-06
+
+Measured on a third-party photo of the card (the ConsoleMods wiki's, whole component side, taken at an angle, ~14-18
+px/mm), which stays in the TechDocs research tools and is used only to read markings, layouts and lands; it is not in
+this repository. The card's survey frame: 40.01 x 195.46 mm, origin at the top-left corner, the jacks along the left
+edge. The camera sat about 162 mm above board point (-12.7, 91.5), so anything raised reads displaced away from that
+point by (P - (-12.7, 91.5)) * h / (162 - h); the positions below have that taken out.
+
+- **CN921A / B, CN923A-D**: `RCA_Jack_Single_Horizontal_SideLug` with `RCA_Jack_Single_Horizontal_SideLug_Black`. At
+  board level each jack shows its centre-contact hole in a small silkscreen box 13.2 mm behind the board edge (pin 1),
+  and a tinned ground-lug blade (1.9 mm long, along the jack) 16.2 mm behind the edge and 6.85 mm to the side, toward
+  +y on the board (pin 2, a slot). The jacks are **14.0 mm apart** (centres y 47.16, 61.23 and 100.98, 115.03, 129.12,
+  143.01, ±0.3): the bright contact tails, which read 15.0 mm apart, are about 6.7 mm up and spread by the parallax. The
+  housing (11.2 wide below, 8.4 above, 12.3 mm tall, 10.3 deep behind a nickel front plate at the board edge) with a
+  cream contact spring in a window on top, the Ø8.3 barrel on an axis 6.5 mm up, and a low rail down the lug side are
+  from the photo, heights ESTIMATED. No other pin is visible; the front plate may have legs under the housing. At
+  rotation 90: pin 1 at (13.2, y centre).
+- **CN922**: `MiniDIN-4_Horizontal_RearTab` with `MiniDIN-4_Horizontal_RearTab_Black`. The part's only visible board
+  feature is a tinned L at the back: a 4.3 mm tab across the axis 13.0-14.3 mm behind the edge, with an arm back to 17.0
+  mm on its upper side (board y 165.2-166.3). The MD-40SM's earth tab sits 4.7 mm behind the face instead, so this land
+  puts a 4.0 x 0.9 mm slot and a 1.1 x 2.7 mm copper arm there. Pins 1-4 and the two shield legs are hidden under the
+  body and kept from the MD-40SM (ASSUMED). The body is the MD-40SM's size with its top black, as the photo shows, and a
+  tinned shield on the sides and the back. At rotation 90: pin 1 at (8.5, 170.55), axis y 167.3, face at the board edge.
+- **CN920**: `DSUB-9_Socket_Horizontal_P2.77x2.84mm_EdgePinOffset5.12mm_Housed_MountingHolesOffset7.96mm`, with a body of
+  the same name. The board-lock forks at (7.99, 6.18) / (7.93, 31.21) are 25.03 mm apart and 7.96 mm from the board
+  edge, 1.4 mm closer than on the GU-2825-3's D-subs. Pins are hidden under the housing; the rows are put in line with
+  the locks as on the GU-2825-3 (ASSUMED), so the front row is 5.12 mm from the edge. At rotation 270: pin 1 at
+  (7.96, 24.24).
+- **LF901 / LF902**: `Filter_4Pin_Block_P5.00x3.50mm` with `Filter_4Pin_Block_Brown_7.0x5.2mm`. Brown blocks about 7.0 x
+  5.2 mm; the +y row shows two lead fillets 5.0 mm apart (x 23.5 / 28.5); the other row is under the body, with two
+  bright wire ends above it, and is ESTIMATED 3.5 mm away. EMI filter or common-mode choke: not identified, pin numbers
+  not seen. At rotation 0: LF902 pin 1 at (23.5, 184.7), LF901 pin 1 at (23.7, 190.7).
+- **IC901**: `Outline_Silk_3.3x8.0mm_NoPads`, silkscreen and fab outline only, a notch at the top end, origin at the
+  centre (19.45, 82.5); nothing fitted and no land on the component side.
+- **Bodies on stock lands**: the red-brown dipped film capacitors lie bent over along +x from pad 1, the body's centre
+  3.35 mm along: `C_Film_Dipped_RedBrown_BentFlat_OnC_Rect_P5.00mm` (0.5 mm toward -y; C912, C910) and
+  `C_Film_Dipped_RedBrown_BentFlat_Lean_OnC_Rect_P5.00mm` (1.8 mm toward -y; C916, C90X, C9X2), on stock
+  `C_Rect_L7.0mm_W3.5mm_P5.00mm`. C9X1 is tipped the other way, off the left of its `C_Disc_D5.0mm_W2.5mm_P2.50mm` land:
+  `C_Dipped_RedBrown_BentFlat_OnC_Disc_P2.50mm`. The wire links take `Jumper_Wire_Bare_OnR_Axial_P5.08mm`, `P7.62mm`,
+  `P10.16mm`, `P12.70mm`, `P15.24mm` and `P20.32mm` on the stock axial land of that pitch: a bare tinned wire 0.6 mm
+  above the board.

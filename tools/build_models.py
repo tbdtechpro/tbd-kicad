@@ -769,28 +769,31 @@ def fujitsu_emblem(u0, u1, v0, v1, top):
     return [(Part.makeCompound(parts), EPOXY_MARK)]
 
 
-def mb89371ah():
+def mb89371ah(marks=None, dot=(-4.4, -4.6, 0.45), emblem=(-4.4, -2.25, 2.6, 4.6)):
     """Fujitsu MB89371AH (dual USART) in a 48-pin QFP matching Fujitsu FPT-48P-M16 (drawing F48026S-1C-1, MB89170 data sheet
     DS07-12518-7E; a candidate, no source names this chip's package): 12 x 12 mm, 12 leads a side at 0.8 mm, 17.2 mm over
     the long leads with a 1.8 mm foot, 0.30 mm leads, 2.70 mm max (body 2.3 mm on 0.15 assumed). Marking measured on the
-    SP21 GU-2902 I/O unit photo (IC423)."""
+    SP21 GU-2902 I/O unit photo (IC423) unless marks are given (emblem: fujitsu_emblem's u0, u1, v0, v1)."""
     top = 0.15 + 2.3
-    return qfp_marked(12.0, 12.0, 2.3, 12, 12, 0.8, 17.2, 17.2, 0.3,
-                      [('JAPAN', -1.1, 3.1, 4.7, 1.0, FONT), ('MB89371AH', -4.4, 1.45, 8.65, 1.25, FONT), ('9551 Z15', -4.4, -0.4, 7.15, 1.15, FONT)],
-                      dot=(-4.4, -4.6, 0.45), standoff=0.15, zs=1.0, foot=1.8, extra=fujitsu_emblem(-4.4, -2.25, 2.6, 4.6, top))
+    if marks is None:
+        marks = [('JAPAN', -1.1, 3.1, 4.7, 1.0, FONT), ('MB89371AH', -4.4, 1.45, 8.65, 1.25, FONT),
+                 ('9551 Z15', -4.4, -0.4, 7.15, 1.15, FONT)]
+    return qfp_marked(12.0, 12.0, 2.3, 12, 12, 0.8, 17.2, 17.2, 0.3, marks,
+                      dot=dot, standoff=0.15, zs=1.0, foot=1.8, extra=fujitsu_emblem(emblem[0], emblem[1], emblem[2], emblem[3], top))
 
 
-def mb89363bh():
+def mb89363bh(marks=None, ejectors=((-6.25, 0.3, 0.86), (5.94, 0.3, 0.86)), dot=(-8.28, -4.7, 0.25),
+              emblem=(-4.22, -2.66, 3.98, 6.17)):
     """Fujitsu MB89363BH (dual 8255-class PPI) in an 80-pin QFP matching Fujitsu FPT-80P-M06 (drawing F80010S-3C-2, MB89870
     data sheet DS07-12516-4E; a candidate): 14 x 20 mm, 24 / 16 leads at 0.8 mm, 23.9 x 17.9 mm over the leads, 0.35 mm
     leads, 0.8 mm foot, body 2.75 mm on 0.25 (from the 2002 re-issue's 3.05 mm height). Marking measured on the SP21
-    GU-2902 I/O unit photo (IC422)."""
+    GU-2902 I/O unit photo (IC422) unless marks are given."""
     top = 0.25 + 2.75
-    return qfp_marked(20.0, 14.0, 2.75, 24, 16, 0.8, 23.9, 17.9, 0.35,
-                      [('JAPAN', -0.94, 4.69, 5.0, 1.4, FONT), ('MB89363BH', -4.22, 2.73, 9.53, 1.56, FONT),
-                       ('9546 K44', -4.16, 0.58, 7.5, 1.5, FONT)],
-                      ejectors=((-6.25, 0.3, 0.86), (5.94, 0.3, 0.86)), dot=(-8.28, -4.7, 0.25), standoff=0.25, zs=1.2,
-                      extra=fujitsu_emblem(-4.22, -2.66, 3.98, 6.17, top))
+    if marks is None:
+        marks = [('JAPAN', -0.94, 4.69, 5.0, 1.4, FONT), ('MB89363BH', -4.22, 2.73, 9.53, 1.56, FONT),
+                 ('9546 K44', -4.16, 0.58, 7.5, 1.5, FONT)]
+    return qfp_marked(20.0, 14.0, 2.75, 24, 16, 0.8, 23.9, 17.9, 0.35, marks,
+                      ejectors=ejectors, dot=dot, standoff=0.25, zs=1.2, extra=fujitsu_emblem(emblem[0], emblem[1], emblem[2], emblem[3], top))
 
 
 def dip_marks_to_frame(parts, rows):
@@ -1072,13 +1075,13 @@ def tsop2_50(marks=(), extra=()):
                       standoff=0.13, zs=0.45, foot=0.45, extra=list(extra))
 
 
-def sg615p(marks=()):
+def sg615p(marks=(), extra=()):
     """Epson SG-615P SMD crystal oscillator (Epson quartz catalogue 1999, p.30): 14.0 x 8.65 mm, 4.06 mm body on 0.25 mm
     (4.7 mm max), four 0.51 mm J-leads 5.08 mm apart along it, 7.62 mm across at the board, 9.8 mm over them; half-round
     index notch at the pin 1 / 4 end. Footprint frame: long side along X, pin 1 at the lower left."""
     z0, z1 = 0.25, 4.31
     body = rounded_box(-7.0, 7.0, -4.325, 4.325, z0, z1, 0.3, r_top=0.15).cut(cyl(0.9, 5.0, (-7.0, 0, 0)))
-    g = [(body, DARK)]
+    g = [(body, DARK)] + list(extra)
     for text, x, y, w, hh, font in marks:
         silk(g, text, x, y, z1, colour=EPOXY_MARK, align='l', font=font, fit=(w, hh))
     for x in (-2.54, 2.54):
@@ -1497,14 +1500,17 @@ def blue_box_z1():
     return g
 
 
-def hitachi_sop14(lot, part, ty_lot, ty_part, logo_xy, marks_x, ejectors):
-    """Hitachi HD74HC in the EIAJ SOP-14 the tbd SOP-14_5.3x10.3mm body uses (10.3 x 5.3 mm, 1.9 mm, 7.8 mm over the leads),
-    with the half-round index notch at the pin-1 end; laser marking: the Hitachi emblem as two rings, then the lot and the
-    type on two lines (marks_x: left edges of lot and type)."""
+def hitachi_sop14(lot, part, ty_lot, ty_part, logo_xy, marks_x, ejectors, n_side=7, L=10.3, sizes=(3.35, 1.05, 4.2, 1.42),
+                  more=()):
+    """Hitachi HD74HC / HD74AC in the EIAJ SOP-14 the tbd SOP-14_5.3x10.3mm body uses (10.3 x 5.3 mm, 1.9 mm, 7.8 mm over the
+    leads; n_side and L for the SOP-16), with the half-round index notch at the pin-1 end; laser marking: the Hitachi
+    emblem as two rings, then the lot and the type on two lines (marks_x: left edges of lot and type; sizes: lot w, h and
+    type w, h; lot None leaves the lot to `more`, extra marks)."""
     top, (lx, ly) = 0.1 + 1.9, logo_xy
     emblem = [(ring(lx, ly, top, top + 0.04, 0.76, 0.62), EPOXY_MARK), (ring(lx, ly, top, top + 0.04, 0.36, 0.22), EPOXY_MARK)]
-    return qfp_marked(10.3, 5.3, 1.9, 7, 0, 1.27, 0, 7.8, 0.42,
-                      [(lot, marks_x[0], ty_lot, 3.35, 1.05, FONT), (part, marks_x[1], ty_part, 4.2, 1.42, FONT)],
+    marks = ([(lot, marks_x[0], ty_lot, sizes[0], sizes[1], FONT)] if lot else []) + \
+        [(part, marks_x[1], ty_part, sizes[2], sizes[3], FONT)] + list(more)
+    return qfp_marked(L, 5.3, 1.9, n_side, 0, 1.27, 0, 7.8, 0.42, marks,
                       ejectors=ejectors, notch=0.5, standoff=0.1, zs=1.0, extra=emblem)
 
 
@@ -1636,6 +1642,596 @@ MAIN_BOARD_A = {
                                                                 standoff=0.1, zs=1.1, foot=0.5),
     'QFP-28-6T_7x7mm_P0.65mm_Sega_315-5746_Plain': lambda: sega_315_5746([]),
     'CardEdge_Socket_2x70_P1.27mm_Vertical_Black': card_edge_2x70,
+}
+
+
+# --- SP21 GU-2825-1 SCSI / MPEG-audio card (Denon 2222825003, A build) -----------------------------------------------------
+# The early karaoke card: the 837-11814's karaoke chips in earlier lots, so the bodies reuse that board's packages with this
+# card's markings. Markings MEASURED on a third-party board photo (not kept here) rectified to 20 px/mm (about 16 px/mm
+# native, so about 0.08 mm of blur is taken off each text box), relative to each part's top face as seen. Unread characters
+# are left out rather than guessed. Connector bodies to the photo's outlines; heights ESTIMATED unless a catalogue says.
+FONT_SERIF_BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
+
+
+def wdc_logo(u0, u1, v0, v1, top):
+    """The Western Digital mark of the WD33C93 era: a 3 x 3 grid of squares whose centre gives way to a diagonal bar
+    from the lower left to the upper right, set off by dark gaps (upright frame, box u0..u1 x v0..v1)."""
+    gap = (u1 - u0) * 0.07
+    cell = (u1 - u0 - 2 * gap) / 3
+    sq = [box(u0 + i * (cell + gap), u0 + i * (cell + gap) + cell, v0 + j * (cell + gap), v0 + j * (cell + gap) + cell,
+              top, top + 0.04) for i in range(3) for j in range(3) if (i, j) != (1, 1)]
+    cx, cy, ln = (u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) * 1.3
+    band = rotz(box(-ln / 2, ln / 2, -cell * 0.55, cell * 0.55, top - 0.1, top + 0.2), 45).translated(Vector(cx, cy, 0))
+    bar = rotz(box(-ln / 2, ln / 2, -cell * 0.33, cell * 0.33, top, top + 0.04), 45).translated(Vector(cx, cy, 0))
+    bar = bar.common(box(u0, u1, v0, v1, top - 0.1, top + 0.2))
+    return [(Part.makeCompound([s.cut(band) for s in sq] + [bar]), EPOXY_MARK)]
+
+
+def wd33c93bjm_9432e():
+    """WDC WD33C93BJM, lot 00-06 9432 E 79711A2-2021 (GU-2825-1 IC11 / IC12, both alike): the 837-11814 body (PLCC-44,
+    16.59 mm, 3.8 on 0.6) with this lot's marking laid out upright in the footprint frame (pin 1 at the top)."""
+    g = plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
+                    [('WDC', -0.82, 2.07, 4.86, 2.12, FONT_BOLD, 0), ('WD33C93BJM', -5.61, -0.82, 9.46, 1.23, FONT, 0),
+                     ('00-06', -5.52, -2.2, 4.62, 1.26, FONT, 0), ('9432', 0.24, -2.2, 3.63, 1.26, FONT, 0),
+                     ('E', 5.08, -2.2, 0.71, 1.26, FONT, 0), ('79711A2-2021', -5.54, -3.68, 11.32, 1.24, FONT, 0)])
+    return g + wdc_logo(-5.66, -1.69, 0.31, 3.93, 0.6 + 3.8)
+
+
+def l64111qc_mad_ud2():
+    """LSI Logic L64111QC MPEG audio decoder (GU-2825-1 IC5): the 837-11814 body (QFP-100 14 x 20) with this lot's marking,
+    no '-30' suffix: (LSI in a box) / L64111QC / MAD-UD2 / WA0252?P / NNP 94?8 (triangle)(circle) / 8C13H?MUDFAA. The three
+    '?' lie under an orange smudge and are left off."""
+    top = 0.1 + 2.7
+    return qfp_marked(20, 14, 2.7, 30, 20, 0.65, 23.2, 17.2, 0.3,
+        [('LSI', -4.11, 3.23, 5.36, 2.11, FONT_SERIF_BOLD), ('L64111QC', -4.53, 0.83, 6.25, 0.93, FONT),
+         ('MAD-UD2', -4.6, -0.39, 6.18, 0.98, FONT), ('WA0252', -4.57, -1.65, 4.96, 0.91, FONT), ('P', 1.45, -1.65, 0.58, 0.91, FONT),
+         ('NNP', -4.58, -2.86, 2.38, 0.95, FONT), ('94', -1.65, -2.86, 1.31, 0.95, FONT), ('8', 0.72, -2.86, 0.62, 0.95, FONT),
+         ('△', 1.64, -2.86, 1.0, 0.95, FONT_BOLD), ('8C13H', -4.61, -4.02, 3.92, 1.02, FONT),
+         ('MUDFAA', 0.04, -4.02, 4.66, 1.02, FONT)],
+        logo=(-4.48, 1.69, 1.54, 4.8), ejectors=((-7.04, 4.5, 1.05), (7.63, -4.04, 1.05)), dot=(-8.94, -5.84, 0.3),
+        standoff=0.1, zs=1.1, extra=[(ring(3.49, -2.86, top, top + 0.04, 0.64, 0.5), EPOXY_MARK)])
+
+
+def epson_mark(u0, u1, v0, v1, top, t=0.17):
+    """The small Epson mark on 1990s SG-615 oscillators as the photo resolves it: an M-like zigzag of two peaks."""
+    w, h = u1 - u0, v1 - v0
+    pts = [(u0, v0), (u0 + 0.27 * w, v1), (u0 + 0.5 * w, v0 + 0.4 * h), (u0 + 0.73 * w, v1), (u1, v0)]
+    strokes = []
+    for (xa, ya), (xb, yb) in zip(pts[:-1], pts[1:]):
+        ln = ((xb - xa) ** 2 + (yb - ya) ** 2) ** 0.5
+        s = rotz(box(0, ln, -t / 2, t / 2, top, top + 0.04), math.degrees(math.atan2(yb - ya, xb - xa)))
+        strokes.append(s.translated(Vector(xa, ya, 0)))
+    return [(Part.makeCompound(strokes), EPOXY_MARK)]
+
+
+# GU-2825-1 bodies; the Hitachi lot / type lines placed as IC20's (the clearest), each type's left edge as read
+GU2825 = {
+    # IC47: lot 9442 K19; the 837-11814's FPT-80P-M06 body is already 0.8 mm pitch (24 / 16 leads), as the photo measures
+    'QFP-80_14x20mm_MB89363BH_9442K19': lambda: mb89363bh(
+        [('JAPAN', -0.58, 4.63, 4.7, 1.07, FONT), ('MB89363BH', -3.92, 2.65, 8.56, 1.22, FONT),
+         ('9442', -3.88, 0.81, 3.42, 1.31, FONT), ('K19', 0.78, 0.81, 2.5, 1.31, FONT)],
+        ejectors=((-6.02, 0.37, 1.0), (6.15, 0.37, 1.0)), dot=(-7.85, -4.38, 0.3), emblem=(-3.99, -1.96, 3.94, 6.03)),
+    # IC16 / IC17: lot 9421 Z44 (both); measured on IC17, IC16 lies in a support's shadow
+    'QFP-48_12x12mm_MB89371AH_9421Z44': lambda: mb89371ah(
+        [('JAPAN', -1.76, 3.57, 4.61, 1.02, FONT), ('MB89371AH', -4.88, 1.93, 8.43, 1.15, FONT),
+         ('9421', -4.92, 0.24, 3.09, 1.13, FONT), ('Z44', -0.4, 0.24, 2.37, 1.13, FONT)],
+        dot=(-4.45, -4.08, 0.55), emblem=(-4.9, -2.94, 3.06, 4.99)),
+    'PLCC-44_16.6x16.6mm_WD33C93BJM_9432E': wd33c93bjm_9432e,
+    'QFP-100_14x20mm_L64111QC_MAD-UD2': l64111qc_mad_ud2,
+    # IC54: SONY / CXD1175AM sit where the 837-11814 lot's do (within the out-of-focus blur); the lot line is not legible
+    'SOP-24_5.3x15mm_Sony_CXD1175AM_LotUnread': lambda: qfp_marked(15.0, 5.3, 1.75, 12, 0, 1.27, 0, 7.9, 0.45,
+        [('SONY', -1.63, 1.7, 3.63, 0.73, FONT_BOLD), ('CXD1175AM', -3.23, 0.28, 6.57, 1.1, FONT)],
+        dot=(-6.17, -1.17, 0.6), standoff=0.1, zs=0.85, foot=0.5),
+    # IC53 / IC59: the same Sony SOP-24P-L01 with no legible print
+    'SOP-24_5.3x15mm_Sony_Plain': lambda: qfp_marked(15.0, 5.3, 1.75, 12, 0, 1.27, 0, 7.9, 0.45, [],
+        dot=(-6.17, -1.17, 0.6), standoff=0.1, zs=0.85, foot=0.5),
+    # X701 / X702: SG-615P B / frequency M / (Epson mark) 4440A; X701's fainter print measured 0.15 mm larger to match
+    'Oscillator_SG-615P_19.6608MHz_4440A': lambda: sg615p(
+        [('SG-615P', -4.36, 1.56, 6.66, 1.13, FONT), ('B', 3.8, 1.56, 0.96, 1.13, FONT), ('19.6608', -2.99, -0.39, 6.18, 1.09, FONT),
+         ('M', 3.8, -0.39, 1.0, 1.09, FONT), ('4440A', -0.2, -2.28, 5.0, 1.26, FONT)],
+        extra=epson_mark(-4.76, -3.59, -2.88, -1.67, 4.31)),
+    'Oscillator_SG-615P_8.0000MHz_4440A': lambda: sg615p(
+        [('SG-615P', -4.45, 1.3, 6.88, 1.19, FONT), ('B', 4.13, 1.3, 0.89, 1.19, FONT), ('8.0000', -1.95, -0.68, 5.21, 1.11, FONT),
+         ('M', 4.28, -0.68, 0.83, 1.11, FONT), ('4440A', 0.11, -2.57, 4.82, 1.26, FONT)],
+        extra=epson_mark(-4.51, -3.44, -3.24, -1.9, 4.31)),
+    # IC31 / IC32 / IC35: Toshiba TC74ACT541F, a 300 mil EIAJ SOP-20 (top face 5.1 x 12.7 mm, lead tips ~7.8 mm apart,
+    # pads ~9.2): the tbd SOP-20_5.3x12.6mm_P1.27mm land fits, not SOIC-20W. Toshiba 'T', lot 9443H
+    'SOP-20_5.3x12.6mm_TC74ACT541F_9443H': lambda: qfp_marked(12.6, 5.3, 1.9, 10, 0, 1.27, 0, 7.8, 0.42,
+        [('T', -3.91, 0.77, 1.44, 1.43, FONT), ('9443H', -1.84, 1.13, 4.5, 1.0, FONT), ('74ACT541', -3.95, -0.86, 7.63, 1.16, FONT)],
+        standoff=0.1, zs=1.0),
+    # IC37 / IC38: National 74ACTQ543 in the JEDEC SO-24 wide (M24B), lot P47AB; pin-1 dimple; the National mark before
+    # the lot stood in for by a slashed ring (a letter there would read as part of the lot)
+    'SOIC-24W_7.5x15.4mm_74ACTQ543_P47AB': lambda: qfp_marked(15.4, 7.5, 2.35, 12, 0, 1.27, 0, 10.3, 0.42,
+        [('P47AB', -4.29, 2.16, 4.68, 1.2, FONT), ('74ACTQ543', -5.14, 0.4, 7.66, 1.24, FONT)],
+        ejectors=((-5.78, -2.0, 0.6),), standoff=0.1, zs=1.3,
+        extra=[(ring(-4.81, 2.16, 2.45, 2.49, 0.52, 0.38).fuse(rotz(box(-0.45, 0.45, -0.07, 0.07, 2.45, 2.49), 50)
+                                                              .translated(Vector(-4.81, 2.16, 0))), EPOXY_MARK)]),
+    # IC18 / IC19 / IC20: Hitachi HD74AC138FP, FP-16DA (10.06 x 5.5 mm; body as the SOIC-16W_5.3x10.2mm land's), lot 4G1T
+    'SOP-16_5.3x10.2mm_HD74AC138FP_4G1T': lambda: hitachi_sop14('4G1T', 'AC138', 1.07, -0.96, (-2.17, 1.05), (-0.83, -1.83),
+        ((-4.21, -0.05, 0.6),), n_side=8, L=10.06, sizes=(3.15, 1.02, 5.11, 1.23)),
+    'SOP-14_5.3x10.3mm_HD74AC04FP_4G1T': lambda: hitachi_sop14('4G1T', 'AC04', 1.07, -0.96, (-1.99, 1.05), (-0.77, -1.65),
+        ((-4.2, -0.05, 0.6),), sizes=(3.15, 1.02, 3.86, 1.23)),
+    # IC42: the lot's second character is not legible (a template match cannot separate G from C even on IC20)
+    'SOP-14_5.3x10.3mm_HD74AC08FP_LotPartRead': lambda: hitachi_sop14(None, 'AC08', 1.07, -0.96, (-2.1, 1.05), (-0.3, -1.43),
+        ((-3.93, 0.0, 0.6),), sizes=(3.15, 1.02, 3.7, 1.23),
+        more=[('4', -0.3, 1.07, 0.7, 1.02, FONT), ('1T', 1.28, 1.07, 1.45, 1.02, FONT)]),
+}
+
+
+def edge_plug_2x70():
+    """B401: black card-edge plug, straddle mount, 72 positions at 1.27 mm with the middle two keyed (70 contacts a face),
+    in the frame of tbd's CardEdge_Plug_2x70_P1.27mm_Straddle_CentreKey (origin at the key on the board edge, the board
+    toward footprint -Y, the blade toward +Y, contact 1 at +X; A on the top face). Housing about 108 mm with end ears,
+    gripping the board 4.5 mm deep and standing 2.7 mm off each face (parallax of the contact rows); the blade 1.6 mm
+    thick and 6 mm long to the CN1 socket's slot (ESTIMATED), its contacts as gold strips on both faces. Board 1.6 mm."""
+    xn = lambda n: 45.085 - ((n if n <= 35 else n + 2) - 1) * 1.27
+    tb = 1.6                                                              # board thickness; model z = 0 at the top face
+    rear = box(-50.0, 50.0, -1.5, 4.5, -tb - 2.7, 2.7).cut(box(-50.1, 50.1, -0.1, 4.6, -tb, 0.0))   # model y = -fp y
+    blade = box(-45.8, 45.8, -7.5, -1.5, -tb, 0.0).cut(box(-1.135, 1.135, -7.6, -3.5, -tb - 0.1, 0.1))
+    g = [(rear.fuse(blade), BLACK)]
+    for x0, x1 in ((-54.0, -50.0), (50.0, 54.0)):                         # end ears
+        g.append((box(x0, x1, -4.0, 4.5, -tb - 3.4, 3.4), (0.12, 0.12, 0.13)))
+    gold, wires = [], []
+    for n in range(1, 71):
+        x = xn(n)
+        gold += [box(x - 0.3, x + 0.3, -7.3, -2.0, 0.0, 0.05), box(x - 0.3, x + 0.3, -7.3, -2.0, -tb - 0.05, -tb)]
+        # the contact wires run over the housing's outer faces (as seen) and down its front to the blade
+        wires += [box(x - 0.2, x + 0.2, -2.0, 4.0, 2.7, 2.85), box(x - 0.2, x + 0.2, -2.0, 4.0, -tb - 2.85, -tb - 2.7),
+                  box(x - 0.2, x + 0.2, -2.0, -1.6, -tb - 2.85, 2.85)]
+    g.append((Part.makeCompound(gold), GOLD))
+    g.append((Part.makeCompound(wires), SILVER))
+    return g
+
+
+def btob_2x35(socket=True):
+    """CN702B (socket) / CN702A: black vertical 1.27 mm 2 x 35 board-to-board connector in the frame of tbd's
+    BtoB_2x35_P1.27mm_Vertical_THT_Staggered (origin at the pin-field centre, contacts along X, the A side toward footprint
+    -Y): housing 60.3 x 7.5 mm, 9.0 mm tall (the GU-2825-2 contacts magnify 1.05 on its photo, so they stand ~8 mm),
+    a 4.3 mm rib at the middle of the A side, end towers. socket: the open slot (46 x 1.8 mm) with the two contact rows
+    on its walls and square guide holes in the towers, as the GU-2825-2's shows; otherwise a closed top (the GU-2825-1's,
+    whose top is not seen). Tails 0.5 mm square in the footprint's four staggered rows."""
+    H, hx, hy = 9.0, 30.15, 3.75
+    body = box(-hx, hx, -hy, hy, 0.0, H).fuse(box(-2.15, 2.15, hy, hy + 0.5, 0.0, H - 1.0))   # model y = -footprint y
+    g = []
+    if socket:
+        body = body.cut(box(-23.0, 23.0, -0.9, 0.9, 2.5, H + 0.1))
+        for xe in (-27.9, 27.9):
+            body = body.cut(box(xe - 1.25, xe + 1.25, -1.25, 1.25, H - 5.0, H + 0.1))
+        contacts = []
+        for n in range(1, 36):
+            x = (n - 18) * 1.27
+            contacts += [box(x - 0.2, x + 0.2, 0.72, 0.9, 3.0, H - 0.8), box(x - 0.2, x + 0.2, -0.9, -0.72, 3.0, H - 0.8)]
+        g.append((Part.makeCompound(contacts), GOLD))
+    tails = []
+    for n in range(1, 36):
+        x = (n - 18) * 1.27
+        for y in ((2.8575, -2.8575) if n % 2 else (0.9525, -0.9525)):
+            tails.append(box(x - 0.25, x + 0.25, y - 0.25, y + 0.25, -3.0, 0.5))
+    return [(body, BLACK)] + g + [(Part.makeCompound(tails), SILVER)]
+
+
+BROWN = (0.42, 0.24, 0.15)
+
+
+def pinsocket_2x19_brown():
+    """CN12B (GU-2825-3) / CN12A (GU-2825-1): brown top-entry 2 x 19 socket at 2.0 mm in the frame of tbd's
+    PinSocket_2x19_P2.00mm_Vertical_AB (A1 at the origin, row A along -X on y = 0, row B on y = +2.0): housing 40.2 x 5.0
+    mm about the pin field (the GU-2825-3 photo, parallax taken out), 4.6 mm tall (ESTIMATED from the parallax of its top),
+    a 1.0 mm square opening over each contact with a dark floor, 0.5 mm square tails."""
+    h = 4.6
+    body = box(-38.1, 2.1, -3.5, 1.5, 0.0, h)                              # model y = -footprint y
+    holes, floors = [], []
+    for i in range(19):
+        for y in (0.0, -2.0):
+            x = -2.0 * i
+            holes.append(box(x - 0.5, x + 0.5, y - 0.5, y + 0.5, 1.4, h + 0.1))
+            floors.append(box(x - 0.5, x + 0.5, y - 0.5, y + 0.5, 1.4, 1.45))
+    body = body.cut(Part.makeCompound(holes))
+    tails = [box(-2.0 * i - 0.25, -2.0 * i + 0.25, y - 0.25, y + 0.25, -3.0, 1.4) for i in range(19) for y in (0.0, -2.0)]
+    return [(body, (0.55, 0.30, 0.20)), (Part.makeCompound(floors), DARK), (Part.makeCompound(tails), GOLD)]
+
+
+ZH_ORANGE = (0.86, 0.42, 0.10)
+
+
+def zh_top(n, colour=ZH_ORANGE):
+    """JST B{n}B-ZR top-entry header (1.5 mm) in KiCad's JST_ZH_..._Vertical frame (pin 1 at the origin, pins along +X):
+    housing B = A + 3.0 long, 3.5 mm deep (footprint y -1.3 to 2.2), 5.6 mm tall (JST: 5.6 mm mounting height), open on
+    top with 0.6 mm walls, a lock window in the wall on footprint -Y; 0.5 mm square posts 2.7 mm below the board."""
+    A = 1.5 * (n - 1)
+    body = box(-1.5, A + 1.5, -2.2, 1.3, 0.0, 5.6).cut(box(-0.9, A + 0.9, -1.6, 0.7, 1.2, 5.7))   # model y = -footprint y
+    for i in range(n):
+        body = body.cut(box(1.5 * i - 0.35, 1.5 * i + 0.35, 1.2, 1.4, 3.6, 5.0))
+    posts = [box(1.5 * i - 0.25, 1.5 * i + 0.25, -0.25, 0.25, -2.7, 4.8) for i in range(n)]
+    return [(body, colour), (Part.makeCompound(posts), SILVER)]
+
+
+def box_header_2x19_brown():
+    """CN705: brown shrouded 2 x 19 header at 2.0 mm in the frame of tbd's BoxHeader_2x19_P2.00mm_Vertical_AB (A1 at the
+    origin, row A along -X on y = 0, row B on y = +2.0): shroud 40.4 x 6.9 mm about the pin field (the photo's outline),
+    7.0 mm tall (ESTIMATED), 0.8 mm walls, the B-side wall cut down to 2.0 mm over the middle 22.8 mm as the photo shows;
+    0.5 mm square posts."""
+    cx, cy = -18.0, -1.0                                                   # pin-field centre (model y = -footprint y)
+    hx, hy, h = 20.2, 3.45, 7.0
+    body = box(cx - hx, cx + hx, cy - hy, cy + hy, 0.0, h).cut(box(cx - hx + 0.8, cx + hx - 0.8, cy - hy + 0.8, cy + hy - 0.8, 1.2, h + 0.1))
+    body = body.cut(box(cx - 11.4, cx + 11.4, cy - hy - 0.1, cy - hy + 0.9, 2.0, h + 0.1))
+    posts = [box(-2.0 * i - 0.25, -2.0 * i + 0.25, y - 0.25, y + 0.25, -3.0, h - 1.0) for i in range(19) for y in (0.0, -2.0)]
+    return [(body, (0.55, 0.30, 0.20)), (Part.makeCompound(posts), GOLD)]
+
+
+def idc_latch_tall(rows=25):
+    """CN9A: black 2 x rows 2.54 mm ejector-latch header in KiCad's IDC-Header_2x..._Latch9.5mm_Vertical frame (pin 1 at
+    the origin, even row at x = 2.54, pins down footprint +Y), measured from the GU-2825-1 photo's parallax (camera ~181 mm
+    up: the pin tips magnify 1.08, so they stand ~13.4 mm): shroud 8.0 x (span + 16) mm, 14.0 mm tall (+/-1.5 with the
+    camera height), 0.9 mm walls on a 3 mm floor, three 5 mm slots in the odd-row (polarising) wall at the centre and
+    +/-11.5 mm, cut down to 7 mm; latches closed, 4.4 mm wide in slots through the end walls, hooks 2 mm past the end
+    pins at 14.6-16.5 mm, ribbed thumb grips outside. Not a particular maker's part."""
+    L = 2.54 * (rows - 1)
+    cx, hw, H = 1.27, 4.0, 14.0
+    body = box(cx - hw, cx + hw, -(L + 8.0), 8.0, 0.0, H)                  # model y = -footprint y
+    body = body.cut(box(cx - hw + 0.9, cx + hw - 0.9, -(L + 5.0), 5.0, 3.0, H + 0.1))
+    for ye in (5.0, -(L + 8.1)):                                           # latch slots through both end walls
+        body = body.cut(box(cx - 2.3, cx + 2.3, ye, ye + 3.1, 3.0, H + 0.1))
+    for off in (-11.5, 0.0, 11.5):                                         # polarising slots, odd-row wall
+        yc = -(L / 2 + off)
+        body = body.cut(box(cx - hw - 0.1, cx - hw + 1.0, yc - 2.5, yc + 2.5, 7.0, H + 0.1))
+    g = [(body, BLACK)]
+    for s, ye in ((1, 8.0), (-1, -(L + 8.0))):                             # s points outward along model y
+        y0 = ye - s * 2.0
+        arm = box(cx - 2.2, cx + 2.2, min(y0, ye), max(y0, ye), 1.0, 16.5)
+        hook = box(cx - 2.2, cx + 2.2, min(ye - s * 6.0, ye), max(ye - s * 6.0, ye), 14.6, 16.5)
+        latch = arm.fuse(hook)
+        for z in (12.0, 12.9, 13.8, 14.7, 15.6):
+            latch = latch.fuse(box(cx - 2.2, cx + 2.2, min(ye, ye + s * 0.4), max(ye, ye + s * 0.4), z, z + 0.45))
+        g.append((latch, BLACK))
+    pins = [box(x - 0.32, x + 0.32, -2.54 * i - 0.32, -2.54 * i + 0.32, -3.0, 13.4) for i in range(rows) for x in (0.0, 2.54)]
+    g.append((Part.makeCompound(pins), GOLD))
+    return g
+
+
+GU2825_CONNECTORS = {
+    'CardEdge_Plug_2x70_P1.27mm_Straddle_Black': edge_plug_2x70,
+    'PinSocket_2x19_P2.00mm_Vertical_Brown': pinsocket_2x19_brown,
+    'JST_ZH_B15B-ZR_1x15_P1.50mm_Vertical_Orange': lambda: zh_top(15),
+    'BoxHeader_2x19_P2.00mm_Vertical_Brown': box_header_2x19_brown,
+    'IDC-Header_2x25_P2.54mm_Latch_Vertical_H14_Black': idc_latch_tall,
+    'BtoB_2x35_P1.27mm_Vertical_Socket_Black': btob_2x35,
+    'BtoB_2x35_P1.27mm_Vertical_Housing_Black': lambda: btob_2x35(False),
+}
+
+
+# ---- SP21 GU-2825-2 ROM card (Denon, A build): bodies measured on its ConsoleMods photo (third-party, ~17 px/mm, not kept
+# here), each in the frame of the footprint the card's survey puts the part on.
+def sip9_flat_blue():
+    """RAX1 / RAX2: blue SIP-9 resistor network at 1.778 mm lying flat, in tbd's R_Array_SIP9_P1.778mm_Flat frame (pin 1
+    at the origin, pins along +X, the body toward footprint +Y): body 16.0 x 3.0 x 2.0 mm on 0.3 mm, each lead leaving its
+    long edge and bending down into its hole (the photo shows the pin row as bright points along the body's edge)."""
+    p = 1.778
+    body = rounded_box(-0.9, 8 * p + 0.9, -3.4, -0.4, 0.3, 2.3, 0.4, r_top=0.5)              # model y = -footprint y
+    leads = []
+    for i in range(9):
+        x = i * p
+        leads += [box(x - 0.25, x + 0.25, -0.6, 0.2, 1.05, 1.35), box(x - 0.25, x + 0.25, -0.2, 0.2, -3.0, 1.35)]
+    return [(body, (0.22, 0.38, 0.60)), (Part.makeCompound(leads), SILVER)]
+
+
+def crystal_black_4x11():
+    """X703: two-terminal black plastic SMD part (crystal or resonator, unmarked) on the stock Crystal_SMD_HC49-SD land
+    (long axis along X): body 11.0 x 4.2 x 3.5 mm on 0.2 mm, a round dimple 4 mm from the centre toward +X (toward the
+    board's -y as the card fits it), flat terminals under both ends. The photo's pad pair sits ~9.6 mm apart against
+    the stand-in's 8.5."""
+    L, W, H = 11.0, 4.2, 3.5
+    g = [(rounded_box(-L / 2, L / 2, -W / 2, W / 2, 0.2, 0.2 + H, 0.3, r_top=0.3), DARK),
+         (cyl(0.45, 0.02, (4.0, 0.0, 0.2 + H)), (0.11, 0.11, 0.12))]
+    for s in (-1, 1):
+        g.append((box(min(s * 4.3, s * 5.75), max(s * 4.3, s * 5.75), -1.6, 1.6, 0.0, 0.2)
+                  .fuse(box(min(s * 5.5, s * 5.75), max(s * 5.5, s * 5.75), -1.6, 1.6, 0.0, 1.4)), SILVER))
+    return g
+
+
+def cap_moulded_black():
+    """C118 / C119 / C125: black moulded SMD capacitor on the stock CP_EIA-7343-31 land: body 5.6 x 4.3 x 2.6 mm on 0.1
+    mm, a light band at the -X (pad 1, +) end as the photo shows, '10' / '16v' as on C125, tinned terminals folded
+    under the ends. Type not identified (tantalum or aluminium)."""
+    L, W, H = 5.6, 4.3, 2.6
+    top = 0.1 + H
+    g = [(rounded_box(-L / 2, L / 2, -W / 2, W / 2, 0.1, top, 0.2, r_top=0.2), DARK),
+         (box(-L / 2 + 0.25, -L / 2 + 1.45, -W / 2 + 0.3, W / 2 - 0.3, top, top + 0.02), (0.55, 0.55, 0.55))]
+    silk(g, '10', 0.25, 0.75, top, colour=EPOXY_MARK, align='l', fit=(1.2, 1.0))
+    silk(g, '16v', 0.25, -0.75, top, colour=EPOXY_MARK, align='l', fit=(1.8, 1.0))
+    for s in (-1, 1):
+        g.append((box(min(s * 2.5, s * 3.0), max(s * 2.5, s * 3.0), -1.2, 1.2, 0.0, 0.12)
+                  .fuse(box(min(s * 2.8, s * 3.0), max(s * 2.8, s * 3.0), -1.2, 1.2, 0.0, 1.3)), SILVER))
+    return g
+
+
+def inductor_moulded(L, W, H, colour, mark=None):
+    """L105-L107: moulded SMD inductor, rounded body L x W x H with tinned terminals at the ends (on the stock L_2010 /
+    L_1812 lands, long axis along X); mark printed upright along X."""
+    g = [(rounded_box(-L / 2 + 0.3, L / 2 - 0.3, -W / 2, W / 2, 0.15, 0.15 + H, 0.6, r_top=0.5), colour)]
+    if mark:
+        silk(g, mark, 0.0, 0.0, 0.15 + H, colour=(0.62, 0.58, 0.40), fit=(L * 0.6, W * 0.38))
+    for s in (-1, 1):
+        g.append((box(min(s * (L / 2 - 0.6), s * L / 2), max(s * (L / 2 - 0.6), s * L / 2), -W / 2 + 0.3, W / 2 - 0.3, 0.0, 1.2),
+                  SILVER))
+    return g
+
+
+def emi_tube3_brown():
+    """FL3: brown tubular 3-terminal filter on tbd's Filter_EMI_3Pin_SMD_P2.50mm_SP21 land (the card's 8.4 x 2.6 silk box
+    matches it): a 9.4 mm long, 2.9 mm diameter body with rounded ends lying along X on three short leads. Terminals not
+    seen; type not identified."""
+    r, L = 1.45, 9.4
+    tube = cyl(r, L, (-L / 2, 0.0, 0.35 + r), axis=(1, 0, 0))
+    try:
+        tube = tube.makeFillet(0.6, tube.Edges)
+    except Exception:
+        pass
+    leads = Part.makeCompound([box(x - 0.3, x + 0.3, -0.6, 0.6, 0.0, 0.25).fuse(box(x - 0.2, x + 0.2, -0.15, 0.15, 0.0, 0.8))
+                               for x in (-2.5, 0.0, 2.5)])
+    return [(tube, (0.50, 0.26, 0.11)), (leads, SILVER)]
+
+
+GU2825_2 = {
+    # IC21-IC23: Hitachi HD74HC541FP in FP-20DA (12.6 x 5.5 mm; the tbd SOP-20_5.3x12.6mm land), (emblem) 4F2T / HC541,
+    # measured on IC21 (IC22 alike, IC23's lot line faint); ejector marks at two corners
+    'SOP-20_5.3x12.6mm_HD74HC541FP_4F2T': lambda: hitachi_sop14('4F2T', 'HC541', 0.81, -1.0, (-2.49, 0.81), (-1.05, -2.11),
+        ((-4.75, -1.54, 0.5), (4.7, 1.26, 0.5)), n_side=10, L=12.6, sizes=(2.6, 1.0, 4.8, 1.38)),
+    # IC24: the TC74ACT541F's Toshiba SOP-20 with no legible print
+    'SOP-20_5.3x12.6mm_Toshiba_Plain': lambda: qfp_marked(12.6, 5.3, 1.9, 10, 0, 1.27, 0, 7.8, 0.42, [], standoff=0.1, zs=1.0),
+    # IC26: Toshiba T / 94??H / 74ACT541, laid out as the GU-2825-1's 9443H (within 0.3 mm); the lot's middle two left off
+    'SOP-20_5.3x12.6mm_TC74ACT541F_LotPartRead': lambda: qfp_marked(12.6, 5.3, 1.9, 10, 0, 1.27, 0, 7.8, 0.42,
+        [('T', -3.91, 0.77, 1.44, 1.43, FONT), ('94', -1.84, 1.13, 1.65, 1.0, FONT), ('H', 1.7, 1.13, 0.85, 1.0, FONT),
+         ('74ACT541', -3.95, -0.86, 7.63, 1.16, FONT)], standoff=0.1, zs=1.0),
+    # IC27: (emblem) ?C1? / AC138, the type line where the GU-2825-1's IC20 has it; the lot is left off (C / G again)
+    'SOP-16_5.3x10.2mm_HD74AC138FP_LotUnread': lambda: hitachi_sop14(None, 'AC138', 1.07, -0.96, (-2.17, 1.05), (-0.83, -1.83),
+        ((-4.21, -0.05, 0.6),), n_side=8, L=10.06, sizes=(3.15, 1.02, 5.11, 1.23)),
+    'Crystal_SMD_Black_4.2x11.0mm_OnHC49-SD': crystal_black_4x11,
+    'CP_Moulded_Black_10-16v_OnEIA-7343-31': cap_moulded_black,
+    # L106 / L107: black, '4R7N' (4.7 uH); L105: dark brown, unmarked
+    'L_Moulded_Black_4.8x3.0mm_4R7N_OnL2010': lambda: inductor_moulded(4.8, 3.0, 2.8, (0.09, 0.08, 0.07), '4R7N'),
+    'L_Moulded_Brown_4.4x3.0mm_OnL1812': lambda: inductor_moulded(4.4, 3.0, 2.5, (0.24, 0.16, 0.10)),
+    'Filter_EMI_3Pin_Tube_Brown_SP21': emi_tube3_brown,
+    'R_Array_SIP9_P1.778mm_Flat_Blue': sip9_flat_blue,
+}
+
+
+# ---- SP21 GU-2825-3 rear card (Denon, A build): bodies measured on its ConsoleMods photo (third-party, ~15.3 px/mm, not
+# kept here), each in the frame of the footprint the card's survey puts the part on.
+def halfpitch50_opentop():
+    """CN707 / CN708: half-pitch 50-position right-angle receptacle as the GU-2825-3 fits it, on tbd's
+    Connector_3M_MDR_102-50_2x25_P1.27mm_Horizontal land (mounting holes at the origin 46.5 apart, mating face toward
+    footprint -Y = model +Y): flat metal foot plates 6.8 x 9.6 mm riveted at the holes, raised shell sides, a black
+    insulator open on top over the rear 7.6 mm showing the upper contacts (positions 1-25) running back to their bends
+    into the two rear tail rows (long to the rearmost row, short to the next, as the photo shows), the panel flange at
+    the board edge 6.8 mm ahead of the holes (the photo; 3M's own part has it at 8.6) and a D shroud beyond it. Heights
+    ESTIMATED; maker not identified."""
+    g = []
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 19.6, s * 26.4))
+        g.append((box(x0, x1, -2.8, 6.8, 0.0, 0.4), NICKEL))
+        g.append((cyl(1.6, 0.5, (s * 23.25, 0.0, 0.4)).fuse(cyl(1.0, 3.0, (s * 23.25, 0.0, -2.6))), NICKEL))
+        a0, a1 = sorted((s * 16.2, s * 19.6))
+        g.append((box(a0, a1, -2.8, 6.8, 0.0, 9.0), NICKEL))
+    flange = box(-26.2, 26.2, 6.8, 7.6, 0.0, 9.4)
+    for x in (-23.25, 23.25):
+        flange = flange.cut(cyl(1.25, 2.0, (x, 6.0, 4.83), (0, 1, 0)))
+    g.append((flange, NICKEL))
+    outer = Part.Face(Part.makePolygon([Vector(-17.75, 7.6, 7.98), Vector(17.75, 7.6, 7.98), Vector(16.6, 7.6, 1.68),
+                                        Vector(-16.6, 7.6, 1.68), Vector(-17.75, 7.6, 7.98)])).extrude(Vector(0, 6.5, 0))
+    inner = Part.Face(Part.makePolygon([Vector(-17.15, 7.5, 7.43), Vector(17.15, 7.5, 7.43), Vector(16.1, 7.5, 2.23),
+                                        Vector(-16.1, 7.5, 2.23), Vector(-17.15, 7.5, 7.43)])).extrude(Vector(0, 6.7, 0))
+    g.append((outer.cut(inner), NICKEL))
+    g.append((box(-15.6, 15.6, 7.6, 13.0, 3.7, 5.95), BLACK))                 # contact tongue
+    ins = box(-16.2, 16.2, -3.4, 6.8, 0.0, 8.0).cut(box(-15.7, 15.7, -1.0, 6.4, 5.4, 8.1))
+    ins = ins.cut(Part.makeCompound([box(-15.24 + 2.54 * k - 0.35, -15.24 + 2.54 * k + 0.35, -2.4, -0.9, 5.4, 8.1)
+                                     for k in range(13)]))                     # rear comb slots for the long contacts
+    g.append((ins, BLACK))
+    c = []
+    for p in range(1, 26):
+        x = -15.24 + (p - 1) * 1.27
+        yb = -1.9 if p % 2 else 0.0                                            # model y of positions 1-25's tail rows
+        c += [box(x - 0.2, x + 0.2, yb - 0.2, 6.4, 5.4, 5.75), box(x - 0.2, x + 0.2, yb - 0.2, yb + 0.2, -3.9, 5.75)]
+        y2 = 1.9 if p % 2 else 3.8                                             # positions 26-50, hidden in the insulator
+        c.append(box(x - 0.2, x + 0.2, y2 - 0.2, y2 + 0.2, -3.9, 0.4))
+    g.append((Part.makeCompound(c), GOLD))
+    return g
+
+
+def d_prism(xc, zc, wt, h, y0, depth):
+    """D-sub shell outline (wider side up, 10 degree sides) in the XZ plane at y0, extruded toward -Y by depth."""
+    wb = wt - 2 * h * math.tan(math.radians(10))
+    pts = [Vector(xc - wt / 2, y0, zc + h / 2), Vector(xc + wt / 2, y0, zc + h / 2), Vector(xc + wb / 2, y0, zc - h / 2),
+           Vector(xc - wb / 2, y0, zc - h / 2)]
+    return Part.Face(Part.makePolygon(pts + pts[:1])).extrude(Vector(0, -depth, 0))
+
+
+def dsub_ra(n, female, e=9.34):
+    """CN18 (DB-25 socket) / CN19 (DE-9 plug) in the frame of tbd's DSUB-..._EdgePinOffset6.50mm_Housed_
+    MountingHolesOffset9.34mm lands (pin 1 at the origin, rear row 1..r1 on y = 0, front row on y = 2.84, the board edge
+    at y = 9.34): a black insulator body behind the panel flange, the flange (standard 53.04 / 30.81 mm wide, 12.55 tall)
+    at the board edge, the shell's D (wider side up) 6 mm beyond, hex jackscrew posts at the standard holes, bracket feet
+    from the flange back to board-lock forks in line with the rear row. Body height and depth ESTIMATED. e = the locks'
+    distance from the board edge (7.96 for the GU-2826-1's CN920)."""
+    r1, r2, s = (n + 1) // 2, n // 2, -1 if female else 1
+    D, F, S = {25: (47.04, 53.04, 38.4), 9: (24.99, 30.81, 16.9)}[n]
+    zc, H = 6.3, 7.9                                                           # model: board edge at y = -e
+    xc = s * 2.77 * (r1 - 1) / 2
+    g = [(box(xc - (S + 3.0) / 2, xc + (S + 3.0) / 2, -e, 2.6, 0.0, 11.0), BLACK)]
+    flange = box(xc - F / 2, xc + F / 2, -e - 1.0, -e, 0.0, 12.55)
+    g.append((flange, NICKEL))
+    for x in (xc - D / 2, xc + D / 2):
+        foot = box(x - 2.4, x + 2.4, -e, 2.0, 0.0, 0.5).fuse(box(x - 2.4, x - 1.9, -e, 0.0, 0.0, 6.0))
+        fork = box(x - 1.4, x - 0.3, -0.5, 0.5, -3.0, 0.5).fuse(box(x + 0.3, x + 1.4, -0.5, 0.5, -3.0, 0.5))
+        g.append((foot.fuse(fork), NICKEL))
+        g.append((moved(rotz(hex_prism(4.8, 4.6, 0, 0, 0), -90), x, -e - 1.0, zc), NICKEL))
+    if female:
+        shell = d_prism(xc, zc, S, H, -e - 1.0, 6.0).cut(d_prism(xc, zc, S - 0.6, H - 0.6, -e - 1.2, 6.0))
+        face = d_prism(xc, zc, S - 0.6, H - 0.6, -e - 1.0, 5.7)
+        face = face.cut(Part.makeCompound(
+            [cyl(0.55, 1.0, (s * 2.77 * i, -e - 6.2, zc + 1.42), (0, 1, 0)) for i in range(r1)] +
+            [cyl(0.55, 1.0, (s * (1.385 + 2.77 * j), -e - 6.2, zc - 1.42), (0, 1, 0)) for j in range(r2)]))
+        g += [(shell, NICKEL), (face, BLACK)]
+    else:
+        shell = d_prism(xc, zc, S, H, -e - 1.0, 6.0).cut(d_prism(xc, zc, S - 0.6, H - 0.6, -e - 1.5, 6.0))
+        g += [(shell, NICKEL), (d_prism(xc, zc, S - 0.6, H - 0.6, -e - 1.0, 0.5), BLACK)]
+        g.append((Part.makeCompound(
+            [cyl(0.5, 5.0, (s * 2.77 * i, -e - 1.5, zc + 1.42), (0, -1, 0)) for i in range(r1)] +
+            [cyl(0.5, 5.0, (s * (1.385 + 2.77 * j), -e - 1.5, zc - 1.42), (0, -1, 0)) for j in range(r2)]), GOLD))
+    tails = [box(s * 2.77 * i - 0.3, s * 2.77 * i + 0.3, -0.3, 0.3, -3.0, 1.0) for i in range(r1)]
+    tails += [box(s * (1.385 + 2.77 * j) - 0.3, s * (1.385 + 2.77 * j) + 0.3, -3.14, -2.54, -3.0, 1.0) for j in range(r2)]
+    g.append((Part.makeCompound(tails), GOLD))
+    return g
+
+
+def diode_sma_marked(mark):
+    """D1 / D2: black moulded SMA-class diode on the stock D_SMA land (pad 1, cathode, at -X): body 4.3 x 2.6 x 2.1 mm on
+    0.1 mm, a light grey cathode band 0.9 mm wide, the mark upright along X as the photo reads it, tinned J-bend
+    terminals at the ends."""
+    L, W, H = 4.3, 2.6, 2.1
+    top = 0.1 + H
+    g = [(rounded_box(-L / 2, L / 2, -W / 2, W / 2, 0.1, top, 0.15, r_top=0.15), (0.15, 0.15, 0.16)),
+         (box(-L / 2 + 0.15, -L / 2 + 1.05, -W / 2 + 0.12, W / 2 - 0.12, top, top + 0.02), (0.55, 0.55, 0.56))]
+    silk(g, mark, 0.3, 0.0, top, colour=(0.80, 0.80, 0.78), fit=(2.3, 1.15))
+    for s in (-1, 1):
+        g.append((box(min(s * 2.15, s * 2.6), max(s * 2.15, s * 2.6), -0.75, 0.75, 0.0, 1.0)
+                  .fuse(box(min(s * 1.5, s * 2.6), max(s * 1.5, s * 2.6), -0.75, 0.75, 0.0, 0.12)), SILVER))
+    return g
+
+
+def fuse_white_6x25():
+    """F101 / F102: white ceramic SMD fuse 6.3 x 2.5 x 2.5 mm (2410 class) with tinned end caps 1.1 mm long, lying along X
+    on the stock Fuse_2920_7451Metric land (the board's pads are 3.7 x 2.4 mm, ~7.2 mm apart: close to the 2920's). The
+    two-line print not read, so left off; maker not identified."""
+    L, W, H = 6.3, 2.5, 2.5
+    g = [(box(-L / 2 + 1.1, L / 2 - 1.1, -W / 2 + 0.05, W / 2 - 0.05, 0.05, H), (0.90, 0.88, 0.82))]
+    for s in (-1, 1):
+        g.append((box(min(s * (L / 2 - 1.1), s * L / 2), max(s * (L / 2 - 1.1), s * L / 2), -W / 2, W / 2, 0.0, H + 0.05),
+                  (0.80, 0.80, 0.78)))
+    return g
+
+
+def sip11_standing_black():
+    """RA60 / RA61: black standing SIP-11 network (2.54 mm) on the stock R_Array_SIP11 land (pin 1 at the origin, pins
+    along +X, body x -1.29..26.69 as the land's outline): 2.5 mm thick, its top 6.0 mm up (ESTIMATED from the parallax of
+    its top in the photo, ~5.4 mm), rounded top edge, leads 0.5 x 0.3 mm. Unmarked as seen; value not read."""
+    body = rounded_box(-1.29, 26.69, -1.25, 1.25, 0.5, 6.0, 0.3, r_top=0.6)
+    leads = [box(2.54 * i - 0.25, 2.54 * i + 0.25, -0.15, 0.15, -3.0, 0.6) for i in range(11)]
+    return [(body, (0.11, 0.11, 0.12)), (Part.makeCompound(leads), SILVER)]
+
+
+GU2825_3 = {
+    'Connector_HalfPitch50_RA_OpenTop_OnMDR102-50': halfpitch50_opentop,
+    'DSUB-25_Socket_Horizontal_P2.77x2.84mm_EdgePinOffset6.50mm_Housed_MountingHolesOffset9.34mm': lambda: dsub_ra(25, True),
+    'DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset6.50mm_Housed_MountingHolesOffset9.34mm': lambda: dsub_ra(9, False),
+    # IC66: Maxim MAX202CSE (narrow SO-16), 'MAX202' / 'CSE 9???' (date code not resolved, so left off)
+    'SOIC-16_3.9x9.9mm_MAX202CSE_DateUnread': lambda: qfp_marked(9.9, 3.9, 1.5, 8, 0, 1.27, 0, 6.0, 0.42,
+        [('MAX202', -3.0, 0.85, 4.0, 0.8, FONT), ('CSE', -3.0, -0.32, 1.9, 0.8, FONT)], standoff=0.15, zs=0.75),
+    'D_SMA_B72': lambda: diode_sma_marked('B72'),
+    'Fuse_SMD_White_6.3x2.5mm_OnFuse_2920': fuse_white_6x25,
+    'R_Array_SIP11_Standing_Black': sip11_standing_black,
+}
+
+
+# --- SP21 GU-2826-1 video rear card (Denon, A build) ---------------------------------------------------------------------
+def rca_single_sidelug():
+    """CN921A/B, CN923A-D: single right-angle RCA jack in the frame of tbd's RCA_Jack_Single_Horizontal_SideLug (centre
+    contact at the origin, opening toward 3D +Y, face 13.2 mm ahead): black housing 11.2 wide to 8 mm up and 8.4 wide
+    above, 12.3 mm tall, 10.3 deep behind a nickel front plate; a cream contact spring in a window on top (as the photo
+    shows); Ø8.3 barrel 9 mm ahead with a Ø10 collar, axis 6.5 mm up; a low rail down the -X side to the ground-lug
+    blade 16.2 mm behind the face; the centre contact's tail out of the rear at the axis height and down to pin 1.
+    Heights ESTIMATED from the photo's parallax (window top ~12.5, contact tail ~6.7, lug top ~4.2 mm)."""
+    Y = lambda u: 13.2 - u                                     # distance behind the face -> model Y
+    body = box(-5.6, 5.6, Y(10.6), Y(0.3), 0.0, 8.0).fuse(rounded_box(-4.2, 4.2, Y(10.6), Y(0.3), 7.9, 12.3, 0.0, r_top=0.8))
+    body = body.cut(box(-1.6, 1.6, Y(7.5), Y(4.9), 11.2, 12.5))
+    g = [(body, BLACK), (box(-1.5, 1.5, Y(7.45), Y(4.95), 11.0, 12.2), (0.86, 0.80, 0.62)),
+         (box(-6.6, -5.6, Y(15.0), Y(3.0), 0.0, 4.2), BLACK),
+         (box(-5.6, 5.6, Y(0.3), Y(-0.2), 0.0, 12.0), NICKEL),
+         (box(-7.0, -6.7, Y(17.1), Y(15.2), -3.0, 4.2).fuse(box(-6.7, -6.55, Y(15.4), Y(15.0), 3.4, 4.2)), NICKEL),
+         (box(-0.5, 0.5, -0.2, Y(10.6), 6.2, 6.8).fuse(box(-0.5, 0.5, -0.2, 0.2, -3.0, 6.8)), SILVER)]
+    rca_barrel(g, 0.0, Y(-0.2), 6.5, 9.0, 10.0, 1.5)
+    return g
+
+
+def mdin4_reartab():
+    """CN922: the MD-40SM-sized mini-DIN 4 (black body 14 x 13 x 13 mm, socket axis 6.5 mm up, four contacts and two side
+    legs as Same Sky's) in the frame of tbd's MiniDIN-4_Horizontal_RearTab: the top left black as the photo shows it, a
+    tinned shield on the sides and the back, its 4.3 mm ground tab down from the back into the slot 13.65 mm behind the
+    face, and the tinned L it is soldered in on the board."""
+    face, ax, xc = 8.5, 6.5, 3.25
+    bore = cyl(4.0, 9.0, (xc, face + 0.1, ax), (0, -1, 0))
+    body = box(-3.75, 10.25, face - 13.0, face - 0.05, 0, 13.0).cut(bore)
+    shield = box(-3.9, -3.75, face - 13.15, face, 0, 12.8).fuse(box(10.25, 10.4, face - 13.15, face, 0, 12.8))
+    shield = shield.fuse(box(-3.9, 10.4, face - 13.15, face - 13.0, 1.5, 12.8))
+    ins = cyl(3.55, 7.0, (xc, face - 1.2, ax), (0, -1, 0)).cut(box(xc - 0.6, xc + 0.6, face - 3.0, face, ax - 3.6, ax - 2.4))
+    for dx, dz in ((-1.7, -0.9), (1.7, -0.9), (-1.4, 1.4), (1.4, 1.4)):
+        ins = ins.cut(cyl(0.45, 2.0, (xc + dx, face - 1.1, ax + dz), (0, -1, 0)))
+    tab = box(1.05, 5.35, -5.3, -4.5, 1.2, 1.5).fuse(box(1.05, 5.35, -5.3, -5.0, -3.0, 1.5))
+    g = [(body, BLACK), (shield, (0.86, 0.84, 0.78)), (ins, (0.12, 0.12, 0.13)),
+         (ring_y(xc, face - 8.0, face - 0.3, ax, 4.0, 3.75), SILVER), (box(-3.9, 10.4, face - 0.4, face, 0.0, 13.0).cut(bore), BLACK),
+         (tab, (0.86, 0.84, 0.78)),
+         (box(1.05, 5.35, -5.8, -4.5, 0.0, 0.12).fuse(box(4.25, 5.35, -8.5, -5.8, 0.0, 0.12)), (0.86, 0.84, 0.78))]
+    pins = [cyl(0.4, 4.0, (x, y, -3.5)) for x, y in ((0, 0), (6.5, 0), (0, -2.5), (6.5, -2.5))]
+    pins += [box(x - 0.27, x + 0.27, 3.0, 4.6, -3.0, 0.5) for x in (-3.45, 9.95)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def filter_4pin_block():
+    """LF901 / LF902: brown block 7.0 x 5.2 mm, 4 mm tall (ESTIMATED), on tbd's Filter_4Pin_Block_P5.00x3.50mm (pin 1 at
+    the origin, pins on a 5.0 x 3.5 mm rectangle toward +X / -Y in the model); two tinned wire ends on top over the
+    pin-1 row and the four leads, as the photo shows them."""
+    g = [(rounded_box(-1.0, 6.0, -4.35, 0.85, 0.3, 4.0, 0.9, r_top=0.7), (0.36, 0.20, 0.12))]
+    ends = [cyl(0.35, 1.0, (x, -0.5, 4.0), (0, 1, 0)) for x in (1.4, 3.6)]
+    g.append((Part.makeCompound(ends), SILVER))
+    g.append((Part.makeCompound([cyl(0.3, 3.6, (x, y, -3.0)) for x, y in ((0, 0), (5.0, 0), (5.0, -3.5), (0, -3.5))]), SILVER))
+    return g
+
+
+FILM_RED = (0.55, 0.20, 0.10)
+
+
+def film_bentflat(yc):
+    """C9X2 / C90X / C916 (yc 1.8) and C912 / C910 (yc 0.5): red-brown dipped film capacitor bent over on its leads to
+    lie along +X, on the stock C_Rect_L7.0mm_W3.5mm_P5.00mm land (pad 1 at the origin, pad 2 at +5.0 X): body 6.2 x 3.0
+    x 2.6 mm, its centre 3.35 mm along and yc toward 3D +Y (board -y), from the photo with the parallax taken out; pad 1's
+    lead runs up into its end, pad 2's under it."""
+    L, W, T = 6.2, 3.0, 2.6
+    g = [(rounded_box(3.35 - L / 2, 3.35 + L / 2, yc - W / 2, yc + W / 2, 0.3, 0.3 + T, 1.2, r_top=1.0), FILM_RED)]
+    leads = [cyl(0.3, 4.6, (0, 0, -3.0)), wire_between((0, 0, 1.6), (0.9, yc, 1.6), 0.3), cyl(0.3, 3.4, (5.0, 0, -3.0))]
+    g.append((Part.makeCompound(leads), SILVER))
+    return g
+
+
+def dipped_bentflat_disc():
+    """C9X1: rounded red-brown dipped capacitor (film or ceramic) tipped over toward -X off the stock
+    C_Disc_D5.0mm_W2.5mm_P2.50mm land (pad 1 at the origin, pad 2 at +2.5 X): body 4.25 x 6.35 x 2.4 mm at X -5.85..-1.6,
+    from the photo with the parallax taken out; both leads run back into its +X edge."""
+    g = [(rounded_box(-5.85, -1.6, -3.7, 2.65, 0.3, 2.7, 1.8, r_top=0.9), FILM_RED)]
+    leads = [cyl(0.3, 4.5, (0, 0, -3.0)), cyl(0.3, 4.5, (2.5, 0, -3.0)), wire_between((0, 0, 1.5), (-1.9, -0.6, 1.5), 0.3),
+             wire_between((2.5, 0, 1.5), (-1.9, 0.6, 1.5), 0.3)]
+    g.append((Part.makeCompound(leads), SILVER))
+    return g
+
+
+def wire_link(p):
+    """JV919-JV937: bare tinned wire link on a stock R_Axial land of pitch p (pad 1 at the origin, pad 2 at +p X): Ø0.6
+    wire 0.6 mm above the board with its legs down the holes."""
+    r, h = 0.3, 0.6
+    parts = [cyl(r, p, (0, 0, h), (1, 0, 0))] + [cyl(r, 3.0 + h, (x, 0, -3.0)) for x in (0, p)]
+    parts += [Part.makeSphere(r, Vector(x, 0, h)) for x in (0, p)]
+    return [(Part.makeCompound(parts), (0.82, 0.82, 0.80))]
+
+
+GU2826 = {
+    'RCA_Jack_Single_Horizontal_SideLug_Black': rca_single_sidelug,
+    'MiniDIN-4_Horizontal_RearTab_Black': mdin4_reartab,
+    'DSUB-9_Socket_Horizontal_P2.77x2.84mm_EdgePinOffset5.12mm_Housed_MountingHolesOffset7.96mm': lambda: dsub_ra(9, True, e=7.96),
+    'Filter_4Pin_Block_Brown_7.0x5.2mm': filter_4pin_block,
+    'C_Film_Dipped_RedBrown_BentFlat_OnC_Rect_P5.00mm': lambda: film_bentflat(0.5),
+    'C_Film_Dipped_RedBrown_BentFlat_Lean_OnC_Rect_P5.00mm': lambda: film_bentflat(1.8),
+    'C_Dipped_RedBrown_BentFlat_OnC_Disc_P2.50mm': dipped_bentflat_disc,
+    **{f'Jumper_Wire_Bare_OnR_Axial_P{p:.2f}mm': (lambda p=p: wire_link(p)) for p in (5.08, 7.62, 10.16, 12.70, 15.24, 20.32)},
 }
 
 
@@ -2430,6 +3026,11 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in MAIN_BOARD_QFPS.items()],
                             *[(k, v, True) for k, v in MODEM_TDK.items()],
                             *[(k, v, True) for k, v in MAIN_BOARD_A.items()],
+                            *[(k, v, True) for k, v in GU2825.items()],
+                            *[(k, v, True) for k, v in GU2825_CONNECTORS.items()],
+                            *[(k, v, True) for k, v in GU2825_2.items()],
+                            *[(k, v, True) for k, v in GU2825_3.items()],
+                            *[(k, v, True) for k, v in GU2826.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

@@ -2637,6 +2637,373 @@ def card_edge_2x70_fp():
 
 card_edge_2x70_fp()
 
+
+# === SP21 GU-2825-1 SCSI / MPEG-audio card (Denon 2222825003, A build) =====================================================
+# Its connectors, read on a third-party board photo rectified to 20 px/mm (about 16 px/mm native; not kept here). Pin fields
+# MEASURED where the photo shows pins or pads, the rest ASSUMED as each description says.
+def pad_oval_tht(num, x, y, sx, sy, drill, shape='oval'):
+    rr = ' (roundrect_rratio 0.25)' if shape == 'roundrect' else ''
+    return (f'(pad "{num}" thru_hole {shape} (at {f(x)} {f(y)}) (size {f(sx)} {f(sy)}) (drill {f(drill)})'
+            f' (layers "*.Cu" "*.Mask"){rr} (remove_unused_layers no) (uuid "{U()}"))')
+
+
+def card_edge_plug_2x70_fp():
+    """B401: the plug half of CardEdge_Socket_2x70_P1.27mm_Vertical_THT_CentreKey, straddling the board edge."""
+    items = []
+    xn = lambda n: 45.085 - ((n if n <= 35 else n + 2) - 1) * 1.27         # contact n; positions 36-37 are the key
+    for side, layer in (('A', 'F.Cu'), ('B', 'B.Cu')):
+        for n in range(1, 71):
+            items.append(pad_smd(f'{side}{n}', xn(n), -2.0, 0.7, 3.0, layer))
+    for lay in ('F.Fab', 'B.Fab'):
+        items.append(f'(fp_poly (pts (xy -54 -4) (xy -50 -4) (xy -50 -4.5) (xy 50 -4.5) (xy 50 -4) (xy 54 -4) (xy 54 4)'
+                     f' (xy 50 4) (xy 50 1.5) (xy 45.8 1.5) (xy 45.8 7.5) (xy 1.135 7.5) (xy 1.135 3.5) (xy -1.135 3.5)'
+                     f' (xy -1.135 7.5) (xy -45.8 7.5) (xy -45.8 1.5) (xy -50 1.5) (xy -50 4) (xy -54 4))'
+                     f' (stroke (width 0.1) (type default)) (fill no) (layer "{lay}") (uuid "{U()}"))')
+    items.append(fp_line(-56.0, 0.0, 56.0, 0.0, 'Dwgs.User', 0.1))                          # the board edge
+    items.append(fp_text('board edge', -48.0, 0.8, 'Dwgs.User', 0.8, 0.1))
+    items.append(fp_line(-54.25, -4.75, 54.25, -4.75, 'F.SilkS'))
+    for x in (-54.25, 54.25):
+        items.append(fp_line(x, -4.75, x, -0.3, 'F.SilkS'))
+    items.append(f'(fp_poly (pts (xy {f(xn(1))} -5.15) (xy {f(xn(1) - 0.6)} -6.05) (xy {f(xn(1) + 0.6)} -6.05)) (stroke (width 0.1)'
+                 f' (type solid)) (fill yes) (layer "F.SilkS") (uuid "{U()}"))')            # triangle over contact 1
+    items.append(fp_text('1', xn(1) + 1.5, -5.6, 'F.SilkS', 1.0, 0.15))
+    items.append(fp_text('70', xn(70) + 0.4, -5.6, 'F.SilkS', 1.0, 0.15))
+    for lay in ('F.CrtYd', 'B.CrtYd'):
+        items.append(fp_rect(-54.5, -5.0, 54.5, 8.0, lay, 0.05))
+    items.append(fp_text('${REFERENCE}', 0, -2.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'CardEdge_Plug_2x70_P1.27mm_Straddle_Black.wrl'))
+    name = 'CardEdge_Plug_2x70_P1.27mm_Straddle_CentreKey'
+    write_fp(name, footprint(
+        name, 'Card-edge plug straddling the board edge, the mate of CardEdge_Socket_2x70_P1.27mm_Vertical_THT_CentreKey: '
+        '70 contacts a face at 1.27 mm over 72 positions, the middle two keyed; SMD pads A1-A70 on the top face (F.Cu) and '
+        'B1-B70 on the bottom (B.Cu), numbered and placed as the socket\'s (contact 1 at +x, the key at the origin), so the '
+        'top face mates the socket\'s A wall when the card\'s top faces the socket\'s A (+y) side; facing the other way, '
+        'pad xn(n) on F.Cu meets the socket\'s B(71-n). Origin on the board edge (Dwgs.User line), the board toward -y, '
+        'the blade toward +y. As fitted at B401 of the Sega Super Prologue 21 GU-2825-1 card: 72 positions and the centre '
+        'key MEASURED on a board photo (the contacts run over the housing); housing about 108 mm with end ears, gripping '
+        'the board about 4.5 mm (photo, parallax-corrected); the pads lie under the housing and are ESTIMATED (0.7 x 3.0 mm, '
+        '0.5-3.5 mm in from the edge). Maker not identified.',
+        'card edge plug straddle 1.27 2x70 140 key sega sp21 karaoke gu-2825 b401', 'smd', items, -7.0, 9.0))
+
+
+# CN702A (GU-2825-1) / CN702B (GU-2825-2), the pair between the two cards: vertical 1.27 mm 2 x 35 connectors, both
+# photos showing the same housing (about 60.3 mm long, a rib at the middle of the A side, end towers) and the same row
+# of 18 tails at 2.54 mm just inside its A-side edge, spanning 43.18 mm = 34 x 1.27, so the odd contacts of one row; the
+# GU-2825-2's shows 35 contacts a row at 1.27 mm (apparent 1.333 at their ~8 mm height) in an open slot. The other three
+# tail rows are hidden: taken as the even A contacts and the B row mirrored about the contact rows, 1.905 mm apart, which
+# centres the four rows on the contact rows as measured (ASSUMED); drills and pads ESTIMATED.
+def btob_2x35_fp():
+    items = []
+    xn = lambda n: (n - 18) * 1.27                                         # contact n of a row, 18 at the centre
+    for side, s in (('A', -1), ('B', 1)):
+        for n in range(1, 36):
+            items.append(pad_tht(f'{side}{n}', xn(n), s * (2.8575 if n % 2 else 0.9525), 1.1, 0.7,
+                                 'rect' if (side, n) == ('A', 1) else 'circle'))
+    hx, hy, rx = 30.15, 3.75, 2.15
+
+    def outline(d, layer, w):
+        return (f'(fp_poly (pts (xy {f(-hx - d)} {f(-hy - d)}) (xy {f(-rx - d)} {f(-hy - d)}) (xy {f(-rx - d)} {f(-hy - 0.5 - d)})'
+                f' (xy {f(rx + d)} {f(-hy - 0.5 - d)}) (xy {f(rx + d)} {f(-hy - d)}) (xy {f(hx + d)} {f(-hy - d)})'
+                f' (xy {f(hx + d)} {f(hy + d)}) (xy {f(-hx - d)} {f(hy + d)})) (stroke (width {f(w)}) (type default))'
+                f' (fill no) (layer "{layer}") (uuid "{U()}"))')
+    items.append(outline(0.0, 'F.Fab', 0.1))
+    items.append(fp_rect(-23.0, -0.9, 23.0, 0.9, 'F.Fab', 0.1))                              # the contact slot
+    items.append(outline(0.11, 'F.SilkS', 0.12))
+    items.append(fp_line(xn(1) - 0.6, -4.9, xn(1) + 0.6, -4.9, 'F.SilkS'))                   # A1 tick
+    items.append(fp_rect(-hx - 0.5, -hy - 1.3, hx + 0.5, hy + 0.5, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 2.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'BtoB_2x35_P1.27mm_Vertical_Socket_Black.wrl'))
+    name = 'BtoB_2x35_P1.27mm_Vertical_THT_Staggered'
+    write_fp(name, footprint(
+        name, 'Vertical board-to-board connector, 2 rows of 35 contacts at 1.27 mm (A1-A35, B1-B35; contact n at x = (n - 18) '
+        'x 1.27, the origin at the pin-field centre), through-hole tails at 2.54 mm staggered in four rows 1.905 mm apart: A '
+        'odd at y -2.8575, A even -0.9525, B even +0.9525, B odd +2.8575; housing 60.3 x 7.5 mm with a rib at the middle of '
+        'the A side. As fitted at CN702A of the Sega Super Prologue 21 GU-2825-1 card and CN702B of the GU-2825-2, which '
+        'mate: the A-odd tail row (18 at 2.54 mm), the 35-contact rows, the housing length and the rib MEASURED on board '
+        'photos; the other three tail rows ASSUMED, drills and pads ESTIMATED; contact 1 end not seen. Model: the '
+        "GU-2825-2's socket (BtoB_2x35_P1.27mm_Vertical_Housing_Black for the GU-2825-1's, whose top is not seen). Maker "
+        'not identified.', 'board to board connector 1.27 2x35 70 staggered sega sp21 karaoke gu-2825 cn702a cn702b',
+        'through_hole', items, -5.6, 5.0))
+
+
+def sip9_flat_fp():
+    """RAX1 / RAX2 (GU-2825-2): blue 9-pin SIP networks at 1.778 mm lying flat beside their pin row."""
+    items, p = [], 1.778
+    for i in range(9):
+        items.append(pad_tht(str(i + 1), i * p, 0.0, 1.3, 0.8, 'rect' if i == 0 else 'circle'))
+    x0, x1 = -0.9, 8 * p + 0.9
+    items.append(fp_rect(x0, 0.4, x1, 3.4, 'F.Fab', 0.1))
+    items.append(fp_line(x0 - 0.11, 1.0, x0 - 0.11, 3.51, 'F.SilkS'))
+    items.append(fp_line(x0 - 0.11, 3.51, x1 + 0.11, 3.51, 'F.SilkS'))
+    items.append(fp_line(x1 + 0.11, 3.51, x1 + 0.11, 1.0, 'F.SilkS'))
+    items.append(fp_line(-1.3, -0.8, -1.3, 0.8, 'F.SilkS'))                                    # pin-1 tick
+    items.append(fp_rect(x0 - 0.6, -1.0, x1 + 0.6, 3.9, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 4 * p, 1.9, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'R_Array_SIP9_P1.778mm_Flat_Blue.wrl'))
+    name = 'R_Array_SIP9_P1.778mm_Flat'
+    write_fp(name, footprint(
+        name, 'Resistor network, SIP-9 at 1.778 mm (0.07 in) lying flat: one row of 9 pins along +X (pin 1 at the origin), '
+        'the body (16.0 x 3.0 mm) on the board beside them toward +Y. As fitted twice (blue, no designator seen) on the Sega '
+        'Super Prologue 21 GU-2825-2 card: pitch (1.79 mm), pin row and body MEASURED on a board photo; the pins hidden under '
+        'a capacitor counted from the body length; drills and pads ESTIMATED; pin-1 end not seen. Maker not identified.',
+        'resistor network array SIP SIP9 1.778 0.07 flat sega sp21 gu-2825', 'through_hole', items, -1.8, 4.6))
+
+
+def xh_s3b_revnum_fp():
+    """CN911 (GU-2825-2): KiCad's JST XH S3B-XH-A land numbered the other way, as that board's silkscreen."""
+    items = []
+    for i, num in enumerate(('3', '2', '1')):
+        items.append(pad_oval_tht(num, 2.5 * i, 0.0, 1.7, 1.95, 0.95, 'roundrect' if num == '1' else 'oval'))
+    items.append(fp_rect(-2.45, -2.3, 7.45, 9.2, 'F.Fab', 0.1))
+    items.append(fp_rect(-2.56, -2.41, 7.56, 9.31, 'F.SilkS'))
+    items.append(fp_line(4.4, -2.8, 5.6, -2.8, 'F.SilkS'))                                    # pin-1 tick
+    items.append(fp_rect(-2.95, -2.81, 7.95, 9.7, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 2.5, 5.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(PG.STOCK_3D + 'Connector_JST.3dshapes/JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal.step'))
+    name = 'JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal_ReverseNumbered'
+    write_fp(name, footprint(
+        name, "KiCad's JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal pads and model with the pads numbered the other way (3, 2, "
+        "1 along +X, pin 1 at x 5.0; housing outline simplified to its box), for a 3-way 2.5 mm side-entry header whose "
+        "board marks pin 1 at that end: CN911 of the Sega Super Prologue 21 GU-2825-2 card (red housing, its mating face "
+        "out over the board edge, '3' and '1' printed at the ends; pitch MEASURED on a board photo). Not JST's numbering: "
+        'type and maker not identified.', 'connector JST XH side entry 2.5 3 pin reverse numbered sega sp21 gu-2825 cn911',
+        'through_hole', items, -3.6, 10.4))
+
+
+def sip22_row_fp():
+    """IC67 (GU-2825-3) and the unlabelled row in front of the GU-2825-1's CN12A: 22 plated holes at 1.778 mm, empty."""
+    items, p = [], 1.778
+    for i in range(22):
+        items.append(pad_tht(str(i + 1), i * p, 0.0, 1.3, 0.8, 'rect' if i == 0 else 'circle'))
+    x0, x1 = -2.5, 21 * p + 2.5
+    items.append(fp_rect(x0, -2.5, x1, 2.5, 'F.Fab', 0.1))
+    items.append(fp_rect(x0 - 0.11, -2.61, x1 + 0.11, 2.61, 'F.SilkS'))
+    items.append(fp_line(-1.0, -1.1, 1.0, -1.1, 'F.SilkS'))                                   # pin-1 tick
+    items.append(fp_rect(x0 - 0.5, -3.0, x1 + 0.5, 3.0, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 10.5 * p, 1.6, 'F.Fab', 1.0, 0.15))
+    name = 'SIP-22_P1.778mm'
+    write_fp(name, footprint(
+        name, 'Single row of 22 plated through holes at 1.778 mm (0.07 in) along +X, pin 1 at the origin, in a 42.3 x 5.0 mm '
+        'outline; no body (the sites seen are empty). As on the Sega Super Prologue 21 GU-2825-3 card (IC67: holes and '
+        'outline MEASURED on a board photo, 1.78 mm, every SCSI line from CN12B routed through it) and in front of CN12A on '
+        'the GU-2825-1 card (the same 22 x 1.78 mm row, one hole seen open); pads and drills ESTIMATED; pin-1 end not seen. '
+        'The part meant for it is not identified.', 'SIP SIP22 1.778 0.07 single row empty site sega sp21 gu-2825 ic67',
+        'through_hole', items, -3.6, 3.6))
+
+
+def pinsocket_2x19_ab_fp():
+    """CN12B (GU-2825-3) / CN12A (GU-2825-1): brown 2 x 19 2.0 mm top-entry socket, rows A and B as CN12B's silkscreen."""
+    items = []
+    for n in range(1, 20):
+        items.append(pad_tht(f'A{n}', -2.0 * (n - 1), 0.0, 1.35, 0.8, 'rect' if n == 1 else 'circle'))
+        items.append(pad_tht(f'B{n}', -2.0 * (n - 1), 2.0, 1.35, 0.8))
+    x0, x1, y0, y1 = -38.1, 2.1, -1.5, 3.5
+    items.append(fp_rect(x0, y0, x1, y1, 'F.Fab', 0.1))
+    items.append(fp_rect(x0 - 0.11, y0 - 0.11, x1 + 0.11, y1 + 0.11, 'F.SilkS'))
+    for t, x, y in (('A1', 3.4, 0.0), ('B1', 3.4, 2.0), ('A19', -39.7, 0.0), ('B19', -39.7, 2.0)):
+        items.append(fp_text(t, x, y, 'F.SilkS', 0.8, 0.12))
+    items.append(fp_rect(x0 - 2.9, y0 - 0.5, x1 + 2.5, y1 + 0.5, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', -18.0, 1.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'PinSocket_2x19_P2.00mm_Vertical_Brown.wrl'))
+    name = 'PinSocket_2x19_P2.00mm_Vertical_AB'
+    write_fp(name, footprint(
+        name, 'Top-entry 2 x 19 socket at 2.0 mm, rows A (y 0) and B (y +2.0), A1 at the origin and A19 at x -36 (to the '
+        "left), pads numbered A1-A19 / B1-B19 as the board's silkscreen; housing 40.2 x 5.0 mm about the pin field. As "
+        'fitted at CN12B of the Sega Super Prologue 21 GU-2825-3 card (brown; 19 openings a row at 2.0 mm, the housing and '
+        'the A1 / A19 / B1 / B19 marks MEASURED on a board photo, its height ESTIMATED) and, by its matching housing, CN12A of '
+        "the GU-2825-1 card; pad and drill as KiCad's 2.00 mm headers. Maker not identified.",
+        'socket female 2.0 2x19 top entry brown sega sp21 karaoke gu-2825 cn12a cn12b', 'through_hole', items, -2.6, 4.6))
+
+
+def dsub_ra_fp(n, female, edge=9.34, fitted=None, board='gu-2825'):
+    """CN18 / CN19 (GU-2825-3): right-angle D-subs whose board locks sit in line with the rear pin row, the front row 6.50
+    mm and the locks 9.34 mm from the board edge (KiCad's nearest stock land, EdgePinOffset7.70mm_..._MountingHolesOffset
+    9.12mm, has the locks between the rows). edge = lock-to-board-edge distance; fitted = the description's 'As fitted
+    at ...' sentence for another board."""
+    r1, r2, s = (n + 1) // 2, n // 2, -1 if female else 1
+    D, F, S = {25: (47.04, 53.04, 38.4), 9: (24.99, 30.81, 16.9)}[n]          # lock spacing, flange, D-shell width
+    front = edge - 2.84
+    xc = s * 2.77 * (r1 - 1) / 2
+    items = []
+    for i in range(r1):
+        items.append(pad_tht(str(i + 1), s * 2.77 * i, 0.0, 1.6, 1.0, 'rect' if i == 0 else 'circle'))
+    for j in range(r2):
+        items.append(pad_tht(str(r1 + j + 1), s * (1.385 + 2.77 * j), 2.84, 1.6, 1.0))
+    for x in (xc - D / 2, xc + D / 2):
+        items.append(pad_tht('MP', x, 0.0, 4.0, 3.2))
+    xl, xr = xc - F / 2, xc + F / 2
+    items += [fp_rect(xl, -2.6, xr, edge, 'F.Fab', 0.1), fp_rect(xl, edge, xr, edge + 1.0, 'F.Fab', 0.1),
+              fp_rect(xc - S / 2, edge + 1.0, xc + S / 2, edge + 7.0, 'F.Fab', 0.1),
+              fp_line(xl - 2.0, edge, xr + 2.0, edge, 'Dwgs.User', 0.1),
+              fp_text('board edge', xc, edge - 0.8, 'Dwgs.User', 0.8, 0.1)]
+    items.append(fp_rect(xl - 0.11, -2.71, xr + 0.11, edge - 0.15, 'F.SilkS'))
+    items.append(fp_text('1', -s * 1.6, -1.5, 'F.SilkS', 1.0, 0.15))
+    items.append(fp_rect(xl - 0.5, -3.2, xr + 0.5, edge + 7.5, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', xc, 5.0, 'F.Fab', 1.0, 0.15))
+    kind = 'Socket' if female else 'Pins'
+    name = f'DSUB-{n}_{kind}_Horizontal_P2.77x2.84mm_EdgePinOffset{front:.2f}mm_Housed_MountingHolesOffset{edge:.2f}mm'
+    items.append(model(MODEL + name + '.wrl'))
+    if fitted is None:
+        fitted = (f'As fitted at {"CN18" if female else "CN19"} of the Sega Super Prologue 21 GU-2825-3 card: lock positions, '
+                  "board edge and the silkscreen's end pin numbers MEASURED on a board photo (+/-0.5 mm)")
+    write_fp(name, footprint(
+        name, f'{n}-pin D-Sub connector, horizontal / angled (90 deg), THT, {"socket (female)" if female else "pins (male)"}, '
+        f'pitch 2.77 x 2.84 mm: board locks ({D:.2f} mm apart, as the standard mounting holes) in line with the rear pin row, '
+        f'the front row {front:.2f} mm and the locks {edge:.2f} mm behind the board edge. {fitted}; pin grid, flange and '
+        "shell standard; pads and drills as KiCad's D-sub lands. Maker not identified.",
+        f'connector D-sub DSUB DB{n} DE{n} right angle board lock sega sp21 {board}', 'through_hole', items, -4.2, edge + 8.4))
+
+
+def jst_zh_b15b_fp():
+    """CN17A: JST ZH B15B-ZR, top entry, the stock ZH geometry extended to 15 circuits (KiCad ships B2B-B12B)."""
+    items = []
+    for i in range(15):
+        items.append(pad_oval_tht(str(i + 1), 1.5 * i, 0.0, 1.03, 1.73, 0.73, 'roundrect' if i == 0 else 'oval'))
+    A = 1.5 * 14
+    items.append(fp_rect(-1.5, -1.3, A + 1.5, 2.2, 'F.Fab', 0.1))
+    items.append(fp_rect(-1.61, -1.41, A + 1.61, 2.31, 'F.SilkS'))
+    items.append(fp_line(-1.9, -1.0, -1.9, 1.0, 'F.SilkS'))                                  # pin-1 tick
+    items.append(fp_rect(-2.0, -1.8, A + 2.0, 2.7, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', A / 2, 0.5, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'JST_ZH_B15B-ZR_1x15_P1.50mm_Vertical_Orange.wrl'))
+    name = 'JST_ZH_B15B-ZR_1x15_P1.50mm_Vertical'
+    write_fp(name, footprint(
+        name, 'JST ZH series connector, B15B-ZR, top entry, 15 circuits at 1.5 mm: the pads and outline of KiCad\'s '
+        'JST_ZH_BxxB-ZR footprints (1.03 x 1.73 mm, 0.73 mm drills; housing A + 3.0 = 24.0 x 3.5 mm, 5.6 mm mounting '
+        'height per JST) extended to 15. As fitted at CN17A of the Sega Super Prologue 21 GU-2825-1 card (orange housing, '
+        "'1' at the left end).", 'connector JST ZH B15B-ZR 1.5 top entry sega sp21 gu-2825 cn17a', 'through_hole', items,
+        -2.8, 3.8))
+
+
+def box_header_2x19_ab_fp():
+    """CN705: brown shrouded 2 x 19 at 2.0 mm, rows A and B, A1 at the right as the board's silkscreen."""
+    items = []
+    for n in range(1, 20):
+        items.append(pad_tht(f'A{n}', -2.0 * (n - 1), 0.0, 1.35, 0.8, 'rect' if n == 1 else 'circle'))
+        items.append(pad_tht(f'B{n}', -2.0 * (n - 1), 2.0, 1.35, 0.8))
+    x0, x1, y0, y1 = -38.2, 2.2, -2.45, 4.45
+    items.append(fp_rect(x0, y0, x1, y1, 'F.Fab', 0.1))
+    items.append(fp_rect(-29.4, 3.65, -6.6, 4.45, 'F.Fab', 0.1))                             # the low wall on the B side
+    items.append(fp_rect(x0 - 0.11, y0 - 0.11, x1 + 0.11, y1 + 0.11, 'F.SilkS'))
+    items.append(fp_text('A1', 0.0, -3.4, 'F.SilkS', 1.0, 0.15))
+    items.append(fp_text('A19', -36.0, -3.4, 'F.SilkS', 1.0, 0.15))
+    items.append(fp_text('B19', -39.6, 3.0, 'F.SilkS', 1.0, 0.15, 90))
+    items.append(fp_rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', -18.0, 1.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'BoxHeader_2x19_P2.00mm_Vertical_Brown.wrl'))
+    name = 'BoxHeader_2x19_P2.00mm_Vertical_AB'
+    write_fp(name, footprint(
+        name, 'Shrouded 2 x 19 header at 2.0 mm, rows A (y 0) and B (y +2.0), A1 at the origin and A19 at x -36 (to the '
+        "left), pads numbered A1-A19 / B1-B19 as the board's silkscreen; shroud 40.4 x 6.9 mm about the pin field, its "
+        'B-side wall low over the middle. As fitted at CN705 of the Sega Super Prologue 21 GU-2825-1 card: pin rows and '
+        'the brown shroud MEASURED on a board photo, its height ESTIMATED; pad and drill as KiCad\'s 2.00 mm pin headers. '
+        'Maker not identified.', 'box header shrouded 2.0 2x19 brown sega sp21 karaoke gu-2825 cn705', 'through_hole',
+        items, -4.8, 5.8))
+
+
+# --- SP21 GU-2826-1 video rear card (Denon, A build) -----------------------------------------------------------------------
+# Jack frame as jack_fp: pin 1 at the origin, the opening toward -Y. On the card (jacks facing the left edge) that is
+# rotation 90, the footprint's -X pointing down the board (+y).
+def rca_single_sidelug_fp():
+    """CN921A/B, CN923A-D: single right-angle RCA jack, black, centre contact at the rear, one ground lug at one side."""
+    U = lambda u: u - 13.2                                       # distance behind the face -> footprint y
+    items = [pad_tht('1', 0, 0, 2.2, 1.2, 'rect'), slot_pad('2', -6.85, U(16.2), 0.8, 2.3)]
+    for x0, y0, x1, y1 in ((-5.6, U(0.3), 5.6, U(10.6)), (-6.6, U(3.0), -5.6, U(15.0))):   # housing, lug-side rail
+        items.append(fp_rect(x0, y0, x1, y1, 'F.Fab', 0.1))
+    items += [fp_rect(-5.0, U(-1.5), 5.0, U(0.0), 'F.Fab', 0.1), fp_rect(-4.15, U(-9.0), 4.15, U(-1.5), 'F.Fab', 0.1),
+              fp_line(-7.5, U(0.0), 7.5, U(0.0), 'Dwgs.User', 0.1), fp_text('board edge', 0, U(0.0) - 0.8, 'Dwgs.User', 0.8, 0.1)]
+    items.append(fp_rect(-6.3, U(0.0), 6.3, U(11.7), 'F.SilkS'))
+    items.append(fp_rect(-8.2, U(-9.5), 6.8, U(18.0), 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, U(5.5), 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'RCA_Jack_Single_Horizontal_SideLug_Black.wrl'))
+    name = 'RCA_Jack_Single_Horizontal_SideLug'
+    write_fp(name, footprint(
+        name, 'Single RCA (phono) jack, right angle, black housing with a nickel front plate and barrel: pin 1 centre '
+        'contact at the origin, 13.2 mm behind the face; pin 2 ground lug (a 1.9 mm blade, slot) 3.0 mm further back and '
+        '6.85 mm to the side (-X); opening toward -Y, face at the board edge. Housing 11.2 x 10.6 mm, 12.3 mm tall, axis 6.5 '
+        'mm up, a low rail along the lug side to the lug. As fitted six times (CN921A/B, CN923A-D, 14.0 mm apart) on the '
+        'Sega Super Prologue 21 GU-2826-1 card: the centre-contact holes and their silkscreen boxes, the lug blades and the '
+        "housings MEASURED on one angled board photo with the camera's parallax taken out (+/-0.3 mm for pin 1, +/-0.6 mm "
+        'for the lug and the body); heights ESTIMATED; no other pin seen (the front plate may have hidden legs). Maker not '
+        'identified.', 'RCA phono jack single right angle black side lug sega sp21 gu-2826', 'through_hole', items,
+        U(-10.5), U(19.0)))
+
+
+def mdin4_reartab_fp():
+    """CN922: 4-pin mini-DIN with its shield's ground tab at the rear, soldered in an L of copper."""
+    items = [pad_tht('1', 0, 0, 1.8, 1.0, 'rect'), pad_tht('2', 6.5, 0, 1.8, 1.0), pad_tht('3', 0, 2.5, 1.8, 1.0),
+             pad_tht('4', 6.5, 2.5, 1.8, 1.0), pad_tht('SH', -3.45, -3.8, 3.3, 2.5), pad_tht('SH', 9.95, -3.8, 3.3, 2.5),
+             slot_pad('SH', 3.2, 5.15, 4.0, 0.9), pad_smd('SH', 4.8, 7.15, 1.1, 2.7)]
+    items += [fp_rect(-3.75, -8.5, 10.25, 4.5, 'F.Fab', 0.1), fp_rect(-3.75, -8.5, 10.25, 3.6, 'F.SilkS'),
+              fp_line(-5.5, -8.5, 12.0, -8.5, 'Dwgs.User', 0.1), fp_text('board edge', 3.25, -9.3, 'Dwgs.User', 0.8, 0.1)]
+    items.append(fp_rect(-5.4, -9.0, 11.9, 9.0, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 3.25, -2.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'MiniDIN-4_Horizontal_RearTab_Black.wrl'))
+    name = 'MiniDIN-4_Horizontal_RearTab'
+    write_fp(name, footprint(
+        name, '4-pin mini-DIN (S-video type) receptacle, right angle, shielded, with the shield grounded by a 4.3 mm tab at '
+        'the rear: pins 1/2 at the origin row, 3/4 2.5 mm behind, 6.5 mm apart, two shield legs 3.8 mm ahead of pin 1 '
+        '(SH), the rear tab in a 4.0 x 0.9 mm slot 13.65 mm behind the face on the axis, with a 1.1 x 2.7 mm copper arm '
+        'beside it (the L the tab is soldered in); axis 6.5 mm up, opening toward -Y, 14 x 13 mm body, face 8.5 mm ahead '
+        'of pin 1. As fitted at CN922 of the Sega Super Prologue 21 GU-2826-1 card: the soldered L MEASURED on a board '
+        "photo (+/-0.4 mm); the pins and legs are hidden under the body and taken from Same Sky's MD-40SM (ASSUMED). Maker "
+        'not identified.', 'mini-din 4 s-video connector right angle shielded rear tab sega sp21 gu-2826', 'through_hole',
+        items, -10.0, 9.8))
+
+
+def filter_4pin_block_fp():
+    """LF901 / LF902: brown 4-terminal block filter, leads on a 5.0 x 3.5 mm rectangle."""
+    items = [pad_tht('1', 0, 0, 1.7, 0.9, 'rect'), pad_tht('2', 5.0, 0, 1.7, 0.9), pad_tht('3', 5.0, 3.5, 1.7, 0.9),
+             pad_tht('4', 0, 3.5, 1.7, 0.9)]
+    items += [fp_rect(-1.0, -0.85, 6.0, 4.35, 'F.Fab', 0.1), fp_rect(-1.11, -0.96, 6.11, 4.46, 'F.SilkS'),
+              fp_line(-1.6, -0.6, -1.6, 0.6, 'F.SilkS'), fp_rect(-1.5, -1.35, 6.5, 4.85, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 2.5, 1.75, 'F.Fab', 0.8, 0.12), model(MODEL + 'Filter_4Pin_Block_Brown_7.0x5.2mm.wrl')]
+    name = 'Filter_4Pin_Block_P5.00x3.50mm'
+    write_fp(name, footprint(
+        name, 'Four-terminal block filter (EMI filter or common-mode choke, kind not identified), leads on a 5.0 x 3.5 mm '
+        'rectangle, pin 1 at the origin and numbered round it; brown body 7.0 x 5.2 mm, about 4 mm tall. As fitted at '
+        'LF901 / LF902 of the Sega Super Prologue 21 GU-2826-1 card: body and the two lead fillets of the +Y row MEASURED on '
+        'a board photo (+/-0.5 mm); the -Y row (under the body, two bright wire ends above it) and all heights ESTIMATED; '
+        'pin numbers not seen. Part not identified.', 'filter emi common mode choke 4 pin block brown sega sp21 gu-2826 lf901',
+        'through_hole', items, -2.0, 5.5))
+
+
+def outline_silk_nopads_fp():
+    """IC901 (GU-2826-1): a silkscreen outline with no land: 3.3 x 8.0 mm, notch at the top end."""
+    items = []
+    for layer, w in (('F.SilkS', 0.12), ('F.Fab', 0.1)):
+        items += [fp_line(-1.65, -4.0, -0.6, -4.0, layer, w), fp_arc((-0.6, -4.0), (0.0, -3.4), (0.6, -4.0), layer, w),
+                  fp_line(0.6, -4.0, 1.65, -4.0, layer, w), fp_line(1.65, -4.0, 1.65, 4.0, layer, w),
+                  fp_line(1.65, 4.0, -1.65, 4.0, layer, w), fp_line(-1.65, 4.0, -1.65, -4.0, layer, w)]
+    items.append(fp_rect(-1.9, -4.25, 1.9, 4.25, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 0, 0, 'F.Fab', 0.8, 0.12, 90))
+    name = 'Outline_Silk_3.3x8.0mm_NoPads'
+    write_fp(name, footprint(
+        name, 'Silkscreen outline only, 3.3 x 8.0 mm with a notch at the -Y end, origin at its centre: no pads, holes or '
+        'body. For an empty, padless site such as IC901 of the Sega Super Prologue 21 GU-2826-1 card (outline MEASURED on a '
+        'board photo; nothing fitted, no land on the component side).', 'outline silkscreen empty site no pads dnp sega '
+        'sp21 gu-2826 ic901', 'exclude_from_pos_files exclude_from_bom', items, -5.0, 5.0))
+
+
+card_edge_plug_2x70_fp()
+btob_2x35_fp()
+sip9_flat_fp()
+xh_s3b_revnum_fp()
+sip22_row_fp()
+pinsocket_2x19_ab_fp()
+dsub_ra_fp(25, True)
+dsub_ra_fp(9, False)
+jst_zh_b15b_fp()
+box_header_2x19_ab_fp()
+dsub_ra_fp(9, True, edge=7.96, board='gu-2826',
+           fitted='As fitted at CN920 of the Sega Super Prologue 21 GU-2826-1 card: the board-lock forks (25.03 mm apart) and '
+                  'the board edge MEASURED on a board photo (+/-0.5 mm); the pins are hidden under the housing and placed in '
+                  "line with the locks as on the GU-2825-3 card's D-subs (ASSUMED)")
+rca_single_sidelug_fp()
+mdin4_reartab_fp()
+filter_4pin_block_fp()
+outline_silk_nopads_fp()
+
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)
 with open(os.path.join(LIB, LIBNAME + '.kicad_sym'), 'w') as fh:
