@@ -656,10 +656,15 @@ def h8_510():
     01-SE board photo; the Hitachi emblem is drawn as two plain rings."""
     top = 0.1 + 2.7
     emblem = [(ring(-4.65, 4.3, top, top + 0.04, 1.25, 1.05), EPOXY_MARK), (ring(-4.65, 4.3, top, top + 0.04, 0.55, 0.37), EPOXY_MARK)]
-    return qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3,
-                      [('H8/510', -2.6, 4.3, 8.9, 1.9, FONT), ('4F3', -2.4, 1.85, 2.9, 1.2, FONT), ('R', 3.75, 1.85, 0.75, 1.2, FONT),
-                       ('HD6415108F10', -7.75, -0.6, 15.0, 1.5, FONT), ('JAPAN', 1.9, -3.2, 4.4, 1.1, FONT)],
-                      ejectors=((-7.0, 7.0, 1.0), (7.5, -6.9, 1.0)), extra=emblem)
+    return fp112_marked([('H8/510', -2.6, 4.3, 8.9, 1.9, FONT), ('4F3', -2.4, 1.85, 2.9, 1.2, FONT), ('R', 3.75, 1.85, 0.75, 1.2, FONT),
+                         ('HD6415108F10', -7.75, -0.6, 15.0, 1.5, FONT), ('JAPAN', 1.9, -3.2, 4.4, 1.1, FONT)],
+                        ((-7.0, 7.0, 1.0), (7.5, -6.9, 1.0)), emblem)
+
+
+def fp112_marked(marks, ejectors, emblem):
+    """The FP-112 body shared by h8_510 and the H8/3003s: 20 x 20 mm, 28 leads a side at 0.65 mm, 23.2 mm over the
+    leads, 0.30 mm leads, 2.70 mm body on 0.1 mm."""
+    return qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3, marks, ejectors=ejectors, extra=emblem)
 
 
 def h8_3003():
@@ -668,10 +673,27 @@ def h8_3003():
     rings, H8/3003 / 6A3 T / HD6413003F10 / JAPAN, mould marks top-left and bottom-right."""
     top = 0.1 + 2.7
     emblem = [(ring(-5.1, 3.83, top, top + 0.04, 1.33, 1.12), EPOXY_MARK), (ring(-5.1, 3.83, top, top + 0.04, 0.6, 0.4), EPOXY_MARK)]
-    return qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3,
-                      [('H8/3003', -3.23, 3.83, 10.33, 2.0, FONT), ('6A3', -4.5, 1.2, 3.83, 1.27, FONT), ('T', 2.5, 1.2, 0.83, 1.27, FONT),
-                       ('HD6413003F10', -8.17, -0.87, 14.93, 1.6, FONT), ('JAPAN', 1.17, -3.38, 4.57, 1.1, FONT)],
-                      ejectors=((-7.17, 7.23, 0.75), (6.93, -6.73, 0.75)), extra=emblem)
+    return fp112_marked([('H8/3003', -3.23, 3.83, 10.33, 2.0, FONT), ('6A3', -4.5, 1.2, 3.83, 1.27, FONT), ('T', 2.5, 1.2, 0.83, 1.27, FONT),
+                         ('HD6413003F10', -8.17, -0.87, 14.93, 1.6, FONT), ('JAPAN', 1.17, -3.38, 4.57, 1.1, FONT)],
+                        ((-7.17, 7.23, 0.75), (6.93, -6.73, 0.75)), emblem)
+
+
+def h8_3003_4j1():
+    """The same H8/3003 with lot 4J1, as on the SP21 GU-2824-3 I/O unit (IC421). Marking measured on that board's
+    rectified photo at 40 px/mm: H8/3003 / 4J1 T / HD6413003F10 / JAPAN. The photo resolves the Hitachi emblem, so it is
+    drawn as outer and inner rings, a centre dot and four ticks through the outer ring."""
+    top = 0.1 + 2.7
+    ex, ey = -5.09, 4.22
+    emblem = [(ring(ex, ey, top, top + 0.04, 1.12, 0.89), EPOXY_MARK), (ring(ex, ey, top, top + 0.04, 0.70, 0.47), EPOXY_MARK),
+              (cyl(0.2, 0.04, (ex, ey, top)), EPOXY_MARK)]
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        u0, u1 = sorted((dx * 0.80, dx * 1.25)) if dx else (-0.1, 0.1)
+        v0, v1 = sorted((dy * 0.80, dy * 1.25)) if dy else (-0.1, 0.1)
+        emblem.append((box(ex + u0, ex + u1, ey + v0, ey + v1, top, top + 0.04), EPOXY_MARK))
+    return fp112_marked([('H8/3003', -3.17, 4.25, 10.21, 2.1, FONT), ('4J1', -4.36, 1.65, 3.21, 1.62, FONT),
+                         ('T', 2.71, 1.61, 0.98, 1.57, FONT), ('HD6413003F10', -8.11, -0.67, 14.63, 1.65, FONT),
+                         ('JAPAN', 1.17, -3.31, 4.31, 1.05, FONT)],
+                        ((-7.1, 7.45, 0.75), (6.92, -6.72, 0.75)), emblem)
 
 
 # --- right-angle RCA and mini-DIN jacks, in their footprint frame (pin 1 at the origin, opening toward 3D +Y) ------------
@@ -785,7 +807,8 @@ def pdip_marked(rows, L, W, thick, standoff, pin_len, marks, notch=0.8, dot=None
     cx, cy = 7.62, -2.54 * (rows - 1) / 2
     top = standoff + thick
     body = rounded_box(cx - W / 2, cx + W / 2, cy - L / 2, cy + L / 2, standoff, top, 0.3, r_top=0.25, r_bottom=0.2)
-    body = body.cut(cyl(notch, thick + 1, (cx, cy + L / 2, standoff - 0.5)))
+    if notch:
+        body = body.cut(cyl(notch, thick + 1, (cx, cy + L / 2, standoff - 0.5)))
     g = [(body, DARK)]
     up = []
     for text, x, y, w, h, font in marks:
@@ -814,7 +837,7 @@ def cat28c64bp():
                        dot=(-16.9, -5.4, 0.75))
 
 
-def cerdip32_tms27c010a(label=None):
+def cerdip32_tms27c010a(label=None, marks=None):
     """TI TMS27C010A-10JL (1M UV EPROM), 32-pin windowed ceramic DIP, TI drawing 4040084/B (J, R-CDIP-T**; data sheet
     SMLS110C p.12): body 41.9 mm long, 14.0 mm wide (measured on the board; TI lists 13.06-13.74 and 14.50-15.19 columns),
     4.0 mm thick on 0.8 mm, shoulders 1.4 mm to the seating plane, 0.46 mm pins 3.2 mm long, pin 1 1.9 mm from the end.
@@ -855,10 +878,13 @@ def cerdip32_tms27c010a(label=None):
     g.append((Part.makeCompound(wires), GOLD))
     g.append((cyl(3.8, 0.9, (cx, cy, top - 0.9)), QUARTZ))
     g.append((ring(cx, cy, top - 0.02, top + 0.01, 4.0, 3.8), FRIT))
-    up = []
-    for text, x, y, w, h in (('TMS JL', -1.08, -8.03, 5.61, 1.68), ('27C010A-10', -4.66, -10.86, 9.35, 1.77)):
-        silk(up, text, -y, x, top, rot=90, colour=MARK, align='l', font=FONT_NARROW, fit=(w, h))
-    g += dip_marks_to_frame(up, rows)
+    if marks is not None:
+        g += spec_marks(marks, top, rows)
+    else:
+        up = []
+        for text, x, y, w, h in (('TMS JL', -1.08, -8.03, 5.61, 1.68), ('27C010A-10', -4.66, -10.86, 9.35, 1.77)):
+            silk(up, text, -y, x, top, rot=90, colour=MARK, align='l', font=FONT_NARROW, fit=(w, h))
+        g += dip_marks_to_frame(up, rows)
     if label:
         paper_label(g, label, top)
     return g
@@ -895,6 +921,25 @@ def phd_side(n):
             posts.append(box(x - 0.25, x + 0.25, face + 1.0, ytail + 0.25, z - 0.25, z + 0.25))
             posts.append(box(x - 0.25, x + 0.25, ytail - 0.25, ytail + 0.25, -3.0, z + 0.25))
     return [(body, PHD_WHITE), (Part.makeCompound(posts), SILVER)]
+
+
+def vh_top(n, colour=PHD_WHITE):
+    """JST B{n}P-VH top-entry header (3.96 mm) in KiCad's JST_VH_..._Vertical frame (pin 1 at the origin, pins along +X,
+    the lock wall toward footprint -Y), from JST's VH catalogue (eVH, Jan 2026, p.3; printed: 10.9 mm post above the
+    board, 3.7 below, 8.5 mm deep, B = A + 3.9, pins 3.7 mm from the lock side; scaled from the exact-scale drawing: base
+    6.80 deep x 3.20 tall, a 1.20 mm lock wall A + 1.40 long rising to 9.40 with a 0.5 mm latch ridge at 7.2-7.8 and a
+    ramp to the top, 1.14 mm square posts)."""
+    A = 3.96 * (n - 1)
+    g = []
+    base = box(-1.95, A + 1.95, -4.8, 2.0, 0.0, 3.2)                     # model y = -footprint y
+    wall = box(-0.70, A + 0.70, 2.0, 3.2, 0.0, 9.4)
+    ridge = Part.Face(Part.makePolygon([Vector(0, 3.2, 7.2), Vector(0, 3.7, 7.2), Vector(0, 3.7, 7.8), Vector(0, 3.2, 9.4),
+                                        Vector(0, 3.2, 7.2)])).extrude(Vector(A + 1.4, 0, 0))
+    ridge.translate(Vector(-0.70, 0, 0))
+    g.append((base.fuse(wall).fuse(ridge), colour))
+    posts = [box(3.96 * i - 0.57, 3.96 * i + 0.57, -0.57, 0.57, -3.7, 10.9) for i in range(n)]
+    g.append((Part.makeCompound(posts), SILVER))
+    return g
 
 
 def rj11_shielded():
@@ -1247,11 +1292,39 @@ MAIN_BOARD_QFPS = {
     'JST_PHD_B18B-PHDSS_2x09_P2.00mm_Vertical': lambda: phd_top(18),
     'JST_PHD_S16B-PHDSS_2x08_P2.00mm_Horizontal': lambda: phd_side(16),
     'JST_PHD_S18B-PHDSS_2x09_P2.00mm_Horizontal': lambda: phd_side(18),
+    # Epson SRM20100 128K x 8 SRAM (SP21 GU-2824-3 I/O unit IC453 / IC454): marking measured on the ConsoleMods photo; the
+    # speed suffix after LM is printed small and reads 85 (or 8S)
+    'SOP-32_11.3x20.5mm_SRM20100LM85': lambda: sop32_525(
+        [('SRM20100LM', -6.63, 2.56, 10.25, 1.25, FONT), ('85', 3.75, 2.31, 1.75, 0.75, FONT), ('F475 372', -4.75, 0.19, 8.0, 1.25, FONT),
+         ('\u25b3', -2.03, -2.06, 2.1, 1.25, FONT_BOLD), ('JAPAN', 0.25, -2.0, 5.25, 1.2, FONT)], notch=0.9),
+    'DIP-18_W7.62mm_Plain': lambda: dip300_plain(9, 22.86),
+    'JST_VH_B2P-VH_1x02_P3.96mm_Vertical': lambda: vh_top(2),
+    'JST_VH_B2P-VH_1x02_P3.96mm_Vertical_Orange': lambda: vh_top(2, (0.93, 0.42, 0.07)),   # colour_stock_models.py's Orange
     'PLCC-44_16.6x16.6mm_WD33C93BJM': lambda: plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
         [('WDC', -1.03, -2.0, 5.94, 2.06, FONT_BOLD, 90), ('WD33C93BJM', 1.88, -6.69, 9.06, 1.0, FONT, 90),
          ('00-06 9601 E', 3.09, -6.69, 10.94, 0.94, FONT, 90), ('42216A4-1921', 4.44, -6.69, 11.06, 1.13, FONT, 90)],
         logo=(-2.69, -7.13, 0.25, -3.25), rot_photo=90),
 }
+
+def dip300_plain(rows, L, W=6.35, thick=3.3, standoff=0.5, pin_len=3.3):
+    """Plain plastic 300 mil DIP in the stock Package_DIP frame (pin 1 at the origin, pins down -Y, second row at x = 7.62):
+    JEDEC MS-001 typical body, shoulders to the seating plane, 0.46 mm pins, half-round notch at the pin-1 end. For stock
+    footprints whose STEP model ships without a VRML."""
+    cx, cy = 3.81, -2.54 * (rows - 1) / 2
+    top = standoff + thick
+    body = rounded_box(cx - W / 2, cx + W / 2, cy - L / 2, cy + L / 2, standoff, top, 0.3, r_top=0.25, r_bottom=0.2)
+    body = body.cut(cyl(0.75, thick + 1, (cx, cy + L / 2, standoff - 0.5)))
+    g = [(body, DARK)]
+    leads, zm = [], standoff + thick / 2
+    for i in range(rows):
+        y = -2.54 * i
+        for xc, xa, xb in ((0.0, -0.125, cx - W / 2 + 0.3), (7.62, cx + W / 2 - 0.3, 7.745)):
+            leads.append(box(xa, xb, y - 0.65, y + 0.65, zm - 0.125, zm + 0.125))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.65, y + 0.65, 0.0, zm + 0.125))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.23, y + 0.23, -pin_len, 0.0))
+    g.append((Part.makeCompound(leads), SILVER))
+    return g
+
 
 def sop32_525(marks=(), dot=None, notch=None):
     """525 mil SOP-32: 20.5 x 11.3 mm body, 2.6 mm on 0.1 mm, about 14.1 mm over the leads (typical values). Marked
@@ -1389,7 +1462,7 @@ def wire_between(p0, p1, r=0.035):
     return Part.makeCylinder(r, d.Length, Vector(*p0), d)
 
 
-def fdip28w_eprom(label=None):
+def fdip28w_eprom(label=None, marks=None, lot=None):
     """ST FDIP28W, mid values of datasheet Table 14: body D 36.9 x E1 13.2, A1 0.9 above the seating plane, A2 4.25 thick,
     7.11 mm quartz window centred on the lid, shoulders B1 1.45 down to the seating plane, pins B 0.48 x C 0.25 reaching
     L 3.3 below it.  The frame is the stock Package_DIP DIP-28_W15.24mm model's: pin 1 at the origin, pins 1-14 down -Y,
@@ -1439,26 +1512,129 @@ def fdip28w_eprom(label=None):
 
     # lid markings: left edge, line centre and outline box measured on the photo (footprint mm, x right, y down from pin 1);
     # the ST mark is stood in for by slanted bold letters
-    for text, x, y, w, h in (('M27C512', 3.98, 24.0, 5.78, 1.4), ('-10F1', 6.47, 25.85, 3.48, 1.35), ('B88AG', 7.03, 27.77, 4.27, 1.4),
-                             ('9540CS', 7.03, 29.49, 5.03, 1.4), ('SINGAPORE', 3.65, 31.38, 7.84, 1.45)):
-        silk(g, text, x, -y, top, colour=MARK, align='l', font=FONT_NARROW, fit=(w, h))
-    silk(g, 'ST', 3.65, -29.1, top, colour=MARK, align='l', font=FONT_LOGO, fit=(2.9, 1.9))
+    if marks is not None:
+        g += spec_marks(marks, top, 14)
+    else:
+        l1, l2 = lot or ('B88AG', '9540CS')                       # the two lot lines differ between parts
+        for text, x, y, w, h in (('M27C512', 3.98, 24.0, 5.78, 1.4), ('-10F1', 6.47, 25.85, 3.48, 1.35), (l1, 7.03, 27.77, 4.27, 1.4),
+                                 (l2, 7.03, 29.49, 5.03, 1.4), ('SINGAPORE', 3.65, 31.38, 7.84, 1.45)):
+            silk(g, text, x, -y, top, colour=MARK, align='l', font=FONT_NARROW, fit=(w, h))
+        silk(g, 'ST', 3.65, -29.1, top, colour=MARK, align='l', font=FONT_LOGO, fit=(2.9, 1.9))
     if label:
         paper_label(g, label, top)
+    return g
+
+
+def cerdip_window(rows, L, W, z0, zs0, zs1, top, win, base_col=CER_BASE, lid_col=CER_LID, label=None, marks=None, notch=0.75):
+    """Generic windowed ceramic (frit-seal) DIP, 600 mil, in the stock DIP frame (pin 1 at the origin, pins down -Y, second
+    row at x = 15.24): body L x W, base z0..zs0, frit seal zs0..zs1, lid up to top; win: ('round', d) or ('rect', w, l)
+    quartz window centred on the lid (long side along the body); shoulders 1.3 mm wide to the seating plane, 0.46 mm pins
+    3.2 mm below it; half-round notch at the pin-1 end; optional spec marks (upright frame) and paper label."""
+    cx, cy, hw, hl = 7.62, -2.54 * (rows - 1) / 2, W / 2, L / 2
+    nt = cyl(notch, 8.0, (cx, cy + hl, -0.5)) if notch else None
+    if win[0] == 'round':
+        window = cyl(win[1] / 2, top - zs0 + 0.2, (cx, cy, zs0 - 0.1))
+        quartz = cyl(win[1] / 2, 0.9, (cx, cy, top - 0.9))
+        cav = (win[1] / 2 - 0.3, win[1] / 2 - 0.3)
+    else:
+        ww, wl = win[1] / 2, win[2] / 2
+        window = rounded_box(cx - ww, cx + ww, cy - wl, cy + wl, zs0 - 0.1, top + 0.1, 0.6)
+        quartz = rounded_box(cx - ww, cx + ww, cy - wl, cy + wl, top - 0.9, top, 0.6)
+        cav = (ww - 0.3, wl - 0.3)
+    floor = zs0 - 0.75
+    cavity = box(cx - cav[0], cx + cav[0], cy - cav[1], cy + cav[1], floor, zs0 + 0.01)
+    base = rounded_box(cx - hw, cx + hw, cy - hl, cy + hl, z0, zs0, 0.5, r_bottom=0.25).cut(cavity)
+    frit = rounded_box(cx - hw + 0.05, cx + hw - 0.05, cy - hl + 0.05, cy + hl - 0.05, zs0, zs1, 0.45).cut(window)
+    lid = rounded_box(cx - hw, cx + hw, cy - hl, cy + hl, zs1, top, 0.5, r_top=0.3).cut(window)
+    if nt:
+        base, frit, lid = base.cut(nt), frit.cut(nt), lid.cut(nt)
+    g = [(base, base_col), (frit, FRIT), (lid, lid_col)]
+    leads = []
+    for i in range(rows):
+        y = -2.54 * i
+        for xc, xa, xb in ((0.0, -0.125, cx - hw + 0.4), (15.24, cx + hw - 0.4, 15.365)):
+            leads.append(box(xa, xb, y - 0.65, y + 0.65, zs0 + 0.025, zs1 - 0.025))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.65, y + 0.65, 0.0, zs1 - 0.025))
+            leads.append(box(xc - 0.125, xc + 0.125, y - 0.23, y + 0.23, -3.2, 0.0))
+    g.append((Part.makeCompound(leads), SILVER))
+    g.append((box(cx - cav[0], cx + cav[0], cy - cav[1], cy + cav[1], floor, floor + 0.02), GOLD))
+    g.append((box(cx - cav[0] * 0.7, cx + cav[0] * 0.7, cy - cav[1] * 0.7, cy + cav[1] * 0.7, floor + 0.02, floor + 0.4), DIE))
+    g.append((quartz, QUARTZ))
+    if marks:
+        g += spec_marks(marks, top, rows)
+    if label:
+        paper_label(g, label, top)
+    return g
+
+
+SPEC_FONTS = {'regular': FONT, 'narrow': FONT_NARROW, 'bold': FONT_BOLD, 'logo': FONT_LOGO}
+
+
+def spec_marks(marks, top, rows=None, colour=MARK):
+    """Markings from a spec (see the EPROM_LABEL block): [{"t", "x", "y", "w", "h"[, "font", "rot"]}] in the upright frame
+    (long axis along X, pin 1 at the lower left, origin at the body centre; x the text's left edge, y its centre line;
+    font 'regular' (default), 'narrow', 'bold' or 'logo'), plus {"ring": [x, y, r_out, r_in]}, {"dot": [x, y, r]} (grey)
+    and {"mould": [x, y, r]} (dark ejector or index mark) entries. rows: turn them into the stock DIP frame (dip_marks_to_frame); None leaves them upright."""
+    up = []
+    for m in marks:
+        if 'ring' in m:
+            x, y, ro, ri = m['ring']
+            up.append((ring(x, y, top, top + 0.04, ro, ri), colour))
+        elif 'dot' in m:
+            x, y, r = m['dot']
+            up.append((cyl(r, 0.01, (x, y, top)), GREY))
+        elif 'mould' in m:                                       # dark ejector / index mark
+            x, y, r = m['mould']
+            up.append((cyl(r, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
+        else:
+            silk(up, m['t'], m['x'], m['y'], top, rot=m.get('rot', 0), colour=colour, align='l',
+                 font=SPEC_FONTS[m.get('font', 'regular')], fit=(m['w'], m['h']))
+    return dip_marks_to_frame(up, rows) if rows else up
+
+
+def pdip_spec(rows, L, W, thick, standoff, pin_len):
+    """A plain-epoxy 600 mil DIP for a spec (pdip_marked) with its marks, optional label and "notch" (radius of the
+    pin-1 end notch, 0 for none; default 0.8)."""
+    def build(spec):
+        g = pdip_marked(rows, L, W, thick, standoff, pin_len, [], notch=spec.get('notch', 0.8))
+        if spec.get('marks'):
+            g += spec_marks(spec['marks'], standoff + thick, rows, EPOXY_MARK)
+        if spec.get('label'):
+            paper_label(g, spec['label'], standoff + thick)
+        return g
+    return build
+
+
+def sop44_spec(spec):
+    """NEC P44GX 600 mil SOP-44 (sop44_nec) with spec marks in its upright frame."""
+    g = sop44_nec([])
+    if spec.get('marks'):
+        g += [(rotz(s, -90), c) for s, c in spec_marks(spec['marks'], 0.15 + 2.7, None, EPOXY_MARK)]
     return g
 
 
 def paper_label(g, spec, z):
     """A paper label lying on a surface at height z.  spec (footprint mm, y down; contents relative to the label's top-left):
     {"x", "y", "w", "h", "t": thickness,
-     "texts": [{"t", "x", "y", "w", "h"[, "rot"]}]            text centred at x, y, its outline box w x h (before an
-                                                              optional rotation in degrees, -90 reads down the footprint),
+     "texts": [{"t", "x", "y", "w", "h"[, "rot", "font"]}]    text centred at x, y, its outline box w x h (before an
+                                                              optional rotation in degrees, -90 reads down the footprint;
+                                                              font as spec_marks, bold by default),
+     "colour": [r, g, b]                                      paper colour (default white),
+     "border_dots": {"inset", "pitch", "r"}                   a printed dotted frame,
      "rows":  [{"chars", "x": [...], "y", "h"}]               one character at each x, glyphs h tall,
      "lines": [{"x0", "x1", "y", "w"}]                        printed rules,
      "dots":  [{"x", "y", "r"}]}                              hand-inked dots, under the print."""
     x0, y0, t = spec['x'], spec['y'], spec.get('t', 0.1)
-    g.append((box(x0, x0 + spec['w'], -(y0 + spec['h']), -y0, z, z + t), PAPER))
+    g.append((box(x0, x0 + spec['w'], -(y0 + spec['h']), -y0, z, z + t), tuple(spec.get('colour', PAPER))))
     zt = z + t
+    if spec.get('border_dots'):                               # {"inset", "pitch", "r"}: a printed dotted frame
+        bd = spec['border_dots']
+        xa, xb, ya, yb = x0 + bd['inset'], x0 + spec['w'] - bd['inset'], y0 + bd['inset'], y0 + spec['h'] - bd['inset']
+        pts = []
+        for a, b, fixed, horiz in ((xa, xb, ya, True), (xa, xb, yb, True), (ya, yb, xa, False), (ya, yb, xb, False)):
+            n = max(1, int(round((b - a) / bd['pitch'])))
+            pts += [((a + (b - a) * i / n, fixed) if horiz else (fixed, a + (b - a) * i / n)) for i in range(n + 1)]
+        g.append((Part.makeCompound([cyl(bd['r'], 0.015, (px, -py, zt)) for px, py in pts]), INK))
     dots = [cyl(d['r'], 0.015, (x0 + d['x'], -(y0 + d['y']), zt)) for d in spec.get('dots', [])]
     if dots:
         g.append((Part.makeCompound(dots), RED_INK))
@@ -1467,7 +1643,8 @@ def paper_label(g, spec, z):
     if rules:
         g.append((Part.makeCompound(rules), INK))
     for s in spec.get('texts', []):
-        silk(g, s['t'], x0 + s['x'], -(y0 + s['y']), zt, rot=s.get('rot', 0), colour=INK, font=FONT_BOLD, fit=(s.get('w'), s['h']))
+        silk(g, s['t'], x0 + s['x'], -(y0 + s['y']), zt, rot=s.get('rot', 0), colour=INK,
+             font=SPEC_FONTS.get(s.get('font'), FONT_BOLD), fit=(s.get('w'), s['h']))
     for r in spec.get('rows', []):
         for ch, x in zip(r['chars'], r['x']):
             # every digit the same height, so a narrow '1' keeps its own width
@@ -1936,6 +2113,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('QFP-160_28x28mm_R00677245', rhr2342, True),
                             ('QFP-112_20x20mm_Hitachi_FP-112_H8-510', h8_510, True),
                             ('QFP-112_20x20mm_Hitachi_FP-112_H8-3003', h8_3003, True),
+                            ('QFP-112_20x20mm_Hitachi_FP-112_H8-3003_4J1', h8_3003_4j1, True),
                             ('DIN-8_SDS-80J', din8_sds80j, True),
                             ('RCA_Jack_2x1_Stacked_SameSky_RCJ-22', rcj22, True),
                             ('RCA_Jack_2x2_Stacked_Switchcraft_PJRAS2X2S01', pjras2x2, True),
@@ -1977,18 +2155,38 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
         write_step(os.path.join(OUT, name + '.step'), g)
     print('built', name, len(g), 'groups')
 
-# A windowed EPROM with a paper label over its window, from a label spec kept outside this repo; builds only that model:
-#     EPROM_LABEL=/path/to/label.json freecad.cmd tools/build_models.py
-# The JSON holds "name" (model file name), "out" (output folder, relative to the JSON file), "label" (see paper_label)
-# and optionally "body": "fdip28w" (ST M27C512, the default), "wdip40_tc574200d" (Toshiba TC574200D) or
-# "cerdip32_tms27c010a" (TI TMS27C010A).
+# A chip body from a spec kept outside this repo (a windowed EPROM with its paper label, or a ROM with its own lot
+# marking); builds only that model:
+#     EPROM_LABEL=/path/to/spec.json freecad.cmd tools/build_models.py
+# The JSON holds "name" (model file name), "out" (output folder, relative to the JSON file), optionally "label" (see
+# paper_label) and "marks" (see spec_marks; replaces the body's default lid marking), and "body": "fdip28w" (ST M27C512,
+# the default), "wdip40_tc574200d" (Toshiba TC574200D), "cerdip32_tms27c010a" (TI TMS27C010A), "pdip28_cat" (Catalyst
+# 600 mil PDIP-28), "pdip32" (typical 600 mil PDIP-32), "pdip42" (typical 600 mil PDIP-42) or "sop44_nec" (NEC P44GX).
+# Optional: "lot" (fdip28w: its two lot lines), "notch" (plastic DIPs: pin-1 notch radius, 0 for none) and "offset"
+# ([x, y, z] mm in the model frame, e.g. a 40-pin part sitting one hole in on a 42-hole footprint).
+SPEC_BODIES = {'fdip28w': lambda s: fdip28w_eprom(s.get('label'), s.get('marks'), s.get('lot')),
+               'wdip40_tc574200d': lambda s: wdip40_tc574200d(s.get('label')),
+               'cerdip32_tms27c010a': lambda s: cerdip32_tms27c010a(s.get('label'), s.get('marks')),
+               'pdip28_cat': pdip_spec(14, 36.7, 13.7, 3.95, 0.9, 3.3),
+               # Macronix PDIP-32 (MX27C1000 sheet PM0234 p.13, DWG 6110-0202.2): 41.91 x 13.97, 3.94 on 0.64, pins 3.3
+               'pdip32': pdip_spec(16, 41.91, 13.97, 3.94, 0.64, 3.3),
+               # Hitachi DP-40 (1992 Nonvolatile Memory Data Book M13T012 p.1-2): 52.8 x 13.4, 5.08 max, 0.51 min standoff
+               'pdip40': pdip_spec(20, 52.8, 13.4, 3.9, 0.6, 3.3), 'pdip42': pdip_spec(21, 52.6, 13.8, 3.8, 0.5, 3.3),
+               'sop44_nec': sop44_spec,
+               # NEC P42D-100-600A-1 windowed ceramic DIP-42 (1995 NEC Semiconductor Selection Guide p.201): 55.88 max x 14.93,
+               # 1.0 min standoff, 2.64 to the top of the window lid (drawn flat here), rounded-square window ~9.3 mm (scaled
+               # from the sketch), black ceramic; the uPD27C8000D's code is inferred (the guide's only 42-pin ceramic DIP)
+               'cerdip42_nec': lambda s: cerdip_window(21, 55.88, 14.93, 1.0, 2.2, 2.45, 3.64, ('rect', 9.3, 9.3),
+                                                       base_col=(0.06, 0.06, 0.06), lid_col=(0.08, 0.075, 0.075),
+                                                       label=s.get('label'), marks=s.get('marks'))}
 if os.environ.get('EPROM_LABEL'):
     import json
     spec_path = os.path.abspath(os.environ['EPROM_LABEL'])
     spec = json.load(open(spec_path))
     out = os.path.normpath(os.path.join(os.path.dirname(spec_path), spec['out']))
-    g = {'fdip28w': fdip28w_eprom, 'wdip40_tc574200d': wdip40_tc574200d,
-         'cerdip32_tms27c010a': cerdip32_tms27c010a}[spec.get('body', 'fdip28w')](spec['label'])
+    g = SPEC_BODIES[spec.get('body', 'fdip28w')](spec)
+    if spec.get('offset'):
+        g = [(moved(s, *spec['offset']), c) for s, c in g]
     write_vrml(os.path.join(out, spec['name'] + '.wrl'), g)
     write_step(os.path.join(out, spec['name'] + '.step'), g)
     print('built', spec['name'], len(g), 'groups ->', out)

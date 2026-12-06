@@ -760,6 +760,19 @@ and connector drawings were collected from maker documents where one exists; sta
   entry 5 mm tall, 9.5 mm from the mating face to the back, rows 7.0 / 9.0 mm behind the face. `phd_top(n)` and
   `phd_side(n)` in `tools/build_models.py` make any other size.
 
+### Denon GU-2824-3 I/O unit (A build), 2026-12-05
+
+The A build's I/O unit, surveyed from the ConsoleMods photo (third-party; read for markings only). Most parts are shared
+with the GU-2902-2 above. New bodies: IC453 / IC454 Epson SRM20100 SRAMs (`SOP-32_11.3x20.5mm_SRM20100LM85` on
+`SOP-32_11.3x20.5mm_P1.27mm`: SRM20100LM85 / F475 372 / (Epson logo) JAPAN; the small speed suffix reads 85, possibly 8S);
+CN406A, an orange JST VH B2P-VH (`JST_VH_B2P-VH_1x02_P3.96mm_Vertical_Orange`, and a natural `..._Vertical`, on the stock
+footprint, whose model this KiCad does not ship), built by `vh_top(n)` from JST's VH catalogue (eVH, Jan 2026, p.3: 10.9 mm
+post above the board, 3.7 below, 8.5 mm deep with the pins 3.7 mm from the lock side; base 6.8 x 3.2 mm, lock wall to 9.4 mm
+and its latch ridge scaled from the exact-scale drawing); IC437, a DIP-18 whose marking is illegible
+(`DIP-18_W7.62mm_Plain`, a JEDEC-typical 300 mil body: stock KiCad ships only the STEP); IC421, the same H8/3003 with
+this board's lot (`QFP-112_20x20mm_Hitachi_FP-112_H8-3003_4J1`: H8/3003 / 4J1 T / HD6413003F10 / JAPAN, measured at
+40 px/mm; the photo resolves the Hitachi emblem's centre dot and four ticks, which this variant draws).
+
 ## Sega Super Prologue 21 main board (837-11814 'IC BD COMMANDER C', SKC-1000C), 2026-12-05
 
 The main board is a Saturn-derived design (two SH-2s, the SCU / VDP / SCSP customs, the CD-block SH-1 and YGR019B)
