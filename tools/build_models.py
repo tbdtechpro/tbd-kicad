@@ -928,12 +928,12 @@ def phd_side(n):
     return [(body, PHD_WHITE), (Part.makeCompound(posts), SILVER)]
 
 
-def vh_top(n, colour=PHD_WHITE):
+def vh_top(n, colour=PHD_WHITE, pins=None):
     """JST B{n}P-VH top-entry header (3.96 mm) in KiCad's JST_VH_..._Vertical frame (pin 1 at the origin, pins along +X,
     the lock wall toward footprint -Y), from JST's VH catalogue (eVH, Jan 2026, p.3; printed: 10.9 mm post above the
     board, 3.7 below, 8.5 mm deep, B = A + 3.9, pins 3.7 mm from the lock side; scaled from the exact-scale drawing: base
     6.80 deep x 3.20 tall, a 1.20 mm lock wall A + 1.40 long rising to 9.40 with a 0.5 mm latch ridge at 7.2-7.8 and a
-    ramp to the top, 1.14 mm square posts)."""
+    ramp to the top, 1.14 mm square posts). pins: the positions (0-based) that carry a post, all by default."""
     A = 3.96 * (n - 1)
     g = []
     base = box(-1.95, A + 1.95, -4.8, 2.0, 0.0, 3.2)                     # model y = -footprint y
@@ -942,7 +942,7 @@ def vh_top(n, colour=PHD_WHITE):
                                         Vector(0, 3.2, 7.2)])).extrude(Vector(A + 1.4, 0, 0))
     ridge.translate(Vector(-0.70, 0, 0))
     g.append((base.fuse(wall).fuse(ridge), colour))
-    posts = [box(3.96 * i - 0.57, 3.96 * i + 0.57, -0.57, 0.57, -3.7, 10.9) for i in range(n)]
+    posts = [box(3.96 * i - 0.57, 3.96 * i + 0.57, -0.57, 0.57, -3.7, 10.9) for i in (range(n) if pins is None else pins)]
     g.append((Part.makeCompound(posts), SILVER))
     return g
 
@@ -2493,6 +2493,185 @@ def cp_lying_blue_c1x8():
     return g
 
 
+# --- SP21 A build: 838-10834 CD daughterboard, SKC-1000 power unit, SKC-1000 'Saturn PSU' (Gorefestor's 800 px photos) --
+# The photos are soft (~5-15 px/mm), so these are simple bodies: sizes as measured, details left out.
+def slot_2x50_bracket():
+    """838-10834 CNX1 on tbd's Sega_Slot_2x50_P1.00mm_Staggered_Keyhole_SP21_CN11 land (rows along Y, centred): black
+    2 x 50 1.0 mm drive-slot housing 6 x 52 x 6 mm with a slot along its top and the contact rows in it, and the
+    raised metal bracket at the -Y end (the board's right end at the survey's rotation 90). The bracket is read with
+    the photo's parallax undone (its top sits about 2.5 / 3.2 mm off its foot): a plate 6.4 mm up over board
+    x 54-59.5, y 0-8.5, on a front lip and an end wall."""
+    body = box(-3.0, 3.0, -26.0, 26.0, 0.0, 6.0).cut(box(-0.7, 0.7, -25.2, 25.2, 2.0, 6.1))
+    g = [(body, BLACK)]
+    g.append((Part.makeCompound([box(s * 0.7 - 0.05, s * 0.7 + 0.05, -25.0, 25.0, 2.2, 5.6) for s in (-1, 1)]), GOLD))
+    br = box(-5.7, 2.8, -30.9, -25.4, 6.0, 6.4)
+    br = br.fuse(box(-5.7, -5.3, -30.9, -25.4, 0.0, 6.4)).fuse(box(-5.7, 2.8, -30.9, -30.5, 0.0, 6.4))
+    g.append((br, NICKEL))
+    return g
+
+
+def erf8_plug_plain():
+    """838-10834 CNX3 (bottom side) on the stock Samtec_ERF8-050-XX.X-DV_2x50_P0.8mm_Socket land: a plain black 2 x 50
+    0.8 mm board-to-board housing 45 x 5.8 x 4.2 mm (half of the measured ~8.3 mm stack) with a slot along its top."""
+    body = box(-22.5, 22.5, -2.9, 2.9, 0.0, 4.2).cut(box(-21.0, 21.0, -1.0, 1.0, 1.2, 4.3))
+    return [(body, BLACK), (Part.makeCompound([box(-20.8, 20.8, s * 1.0 - 0.05, s * 1.0 + 0.05, 1.4, 3.8) for s in (-1, 1)]), GOLD)]
+
+
+def relay_black_g2rl():
+    """Power unit RL901 on the stock Relay_SPDT_Omron_G2RL-1 land, centred on its pad field (3.75, -11.75): black box
+    10.6 x 25 x 14.7 mm with the round mark (a light ring, two dots) seen on its top; pins at the G2RL's five pads."""
+    cx, cy, top = 3.75, -11.75, 14.7
+    g = [(rounded_box(cx - 5.3, cx + 5.3, cy - 12.5, cy + 12.5, 0.0, top, 0.3, r_top=0.3), (0.08, 0.08, 0.09))]
+    mx, my = cx - 1.1, cy - 1.2
+    g.append((ring(mx, my, top, top + 0.03, 1.0, 0.8).fuse(cyl(0.18, 0.03, (mx - 0.4, my, top))).fuse(cyl(0.18, 0.03, (mx + 0.4, my, top))),
+              (0.75, 0.75, 0.72)))
+    g.append((Part.makeCompound([box(x - 0.4, x + 0.4, -y - 0.25, -y + 0.25, -3.5, 0.5)
+                                 for x, y in ((7.5, 20.0), (0.0, 16.5), (0.0, 23.5), (0.0, 0.0), (7.5, 0.0))]), SILVER))
+    return g
+
+
+def varistor_olive_bent():
+    """Power unit VZX1 on the stock RV_Disc_D15.5mm_W5.4mm_P7.5mm land as the survey turns it (rotation 90): an olive
+    disc Ø18 x 5 mm tipped 50 degrees out over the board's left edge, its lower edge by the leads (Nippon Chemi-Con TNR
+    olive INF), the two leads up from the pads to it."""
+    t = math.radians(50)
+    n = Vector(0, -math.cos(t), math.sin(t))                    # disc normal in the model frame
+    c = Vector(-1.25, 6.3, 7.8)
+    disc = Part.makeCylinder(9.0, 5.0, c - n * 2.5, n)
+    g = [(disc, (0.42, 0.42, 0.22))]
+    g.append((Part.makeCompound([cyl(0.4, 5.0, (0, 0, -3.0)), cyl(0.4, 5.0, (7.5, -2.4, -3.0)),
+                                 wire_between((0, 0, 2.0), (-0.5, 0.4, 2.6), 0.4), wire_between((7.5, -2.4, 2.0), (2.5, 0.4, 2.6), 0.4)]),
+              SILVER))
+    return g
+
+
+def flanged_2pin_black():
+    """Power unit CNX3 on the stock JST_VH_B2P3-VH land (pads 7.92 apart): a black 2-pin housing 17 x 7 x 8 mm with
+    raised flanges at both ends and two square contacts 7.22 mm apart on top, as the photo shows (family not
+    identified); pins at the land's pads."""
+    cx = 3.96
+    g = [(box(cx - 8.5, cx + 8.5, -3.5, 3.5, 0.0, 8.0), BLACK),
+         (box(cx - 8.5, cx - 6.5, -4.5, 4.5, 0.0, 10.0).fuse(box(cx + 6.5, cx + 8.5, -4.5, 4.5, 0.0, 10.0)), BLACK),
+         (Part.makeCompound([box(cx + s * 3.61 - 0.8, cx + s * 3.61 + 0.8, -0.8, 0.8, 8.0, 8.1) for s in (-1, 1)]), SILVER),
+         (Part.makeCompound([box(x - 0.6, x + 0.6, -0.6, 0.6, -3.7, 0.5) for x in (0.0, 7.92)]), SILVER)]
+    return g
+
+
+ORANGE_DIP = (0.85, 0.45, 0.15)
+
+
+def disc_orange_flat():
+    """Power unit C947 / C948 / CX1 on the stock C_Disc_D7.5mm_W2.5mm_P5.00mm land: an orange dipped capacitor bent over
+    to lie flat, a 6.5 x 2.6 mm oval 2.0 mm thick centred on the land, its leads under it."""
+    return [(rounded_box(-0.75, 5.75, -1.3, 1.3, 0.3, 2.3, 1.2, r_top=0.8), ORANGE_DIP),
+            (Part.makeCompound([cyl(0.3, 3.5, (x, 0, -3.0)) for x in (0, 5.0)]), SILVER)]
+
+
+def disc_bent_over(colour, d=7.5, tilt=60.0):
+    """A dipped disc capacitor on a stock C_Disc_..._P5.00mm land, tipped tilt degrees from upright toward model -Y
+    (the board's +y at rotation 0), its leads up from the pads into its lower edge."""
+    t = math.radians(tilt)
+    n = Vector(0, math.cos(t), math.sin(t))
+    c = Vector(2.5, 0, 1.5) + Vector(0, -math.sin(t), math.cos(t)) * (d / 2)
+    g = [(Part.makeCylinder(d / 2, 3.0, c - n * 1.5, n), colour)]
+    g.append((Part.makeCompound([cyl(0.3, 4.5, (x, 0, -3.0)) for x in (0, 5.0)]), SILVER))
+    return g
+
+
+def resistor_upright_green():
+    """Power unit RX1 / RX2 on the stock R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical land: a tan Ø2.5 x 6.3 mm body
+    standing on pad 1, its top lead bent over to pad 2 inside a green sleeve, as the photo shows."""
+    g = [(cyl(1.25, 6.3, (0, 0, 1.0)), (0.80, 0.68, 0.48))]
+    sleeve = cyl(0.6, 7.6, (2.54, 0, 0.3)).fuse(wire_between((0, 0, 7.6), (2.54, 0, 7.9), 0.6)).fuse(cyl(0.6, 0.6, (0, 0, 7.2)))
+    g.append((sleeve, (0.20, 0.55, 0.30)))
+    g.append((Part.makeCompound([cyl(0.3, 4.0, (0, 0, -3.0)), cyl(0.3, 3.3, (2.54, 0, -3.0))]), SILVER))
+    return g
+
+
+def choke_split_bobbin():
+    """Saturn PSU LFX1 on the stock Bourns 8100 common-mode land, centred on its pad field (7.62, -3.175): a vertical
+    split-bobbin line choke, black base 9 x 8 x 2 mm, yellow bobbin with three flanges and two copper windings, ~20 mm
+    tall (as the photo); its leads drawn at the stand-in land's four pads."""
+    cx, cy = 7.62, -3.175
+    yel, cu = (0.92, 0.78, 0.30), (0.75, 0.45, 0.20)
+    g = [(box(cx - 4.5, cx + 4.5, cy - 4.0, cy + 4.0, 0.0, 2.0), BLACK)]
+    bob = cyl(2.0, 18.0, (cx, cy, 2.0))
+    for z in (2.0, 10.6, 19.0):
+        bob = bob.fuse(cyl(4.3, 1.0, (cx, cy, z)))
+    g.append((bob, yel))
+    g.append((cyl(3.8, 7.6, (cx, cy, 3.0)).fuse(cyl(3.8, 7.4, (cx, cy, 11.6))), cu))
+    g.append((Part.makeCompound([cyl(0.35, 3.5, (x, -y, -3.0)) for x, y in ((0, 0), (0, 6.35), (15.24, 6.35), (15.24, 0))]), SILVER))
+    return g
+
+
+def transformer_yellow_tape():
+    """Saturn PSU TX1 on the stock Transformer_Wuerth_750343373 land, centred on its pad field (7.62, -7.62): a black
+    bobbin / core frame 22.5 x 17.5 x 12 mm open on top over the yellow-taped winding (16 x 13 mm), as the photo shows;
+    pins at the land's ten pads (the real pins are hidden)."""
+    cx, cy, h = 7.62, -7.62, 12.0
+    frame = box(cx - 11.25, cx + 11.25, cy - 8.75, cy + 8.75, 0.0, h).cut(box(cx - 8.0, cx + 8.0, cy - 6.5, cy + 6.5, 2.0, h + 0.1))
+    g = [(frame, (0.08, 0.08, 0.09)), (rounded_box(cx - 7.9, cx + 7.9, cy - 6.4, cy + 6.4, 2.0, h - 0.6, 1.5, r_top=1.0), (0.95, 0.72, 0.15))]
+    g.append((Part.makeCompound([cyl(0.4, 3.7, (x, -y, -3.5)) for x in (0.0, 15.24) for y in (0.0, 3.81, 7.62, 11.43, 15.24)]), SILVER))
+    return g
+
+
+ALU = (0.80, 0.80, 0.82)
+
+
+def heatsink_l_small():
+    """Saturn PSU HS1 on the stock Heatsink_AAVID_573300D00010G_TO-263 land as the survey turns it (rotation 90, centred
+    at board (40.3, 25.0), so board (bx, by) = model (25.0 - by, 40.3 - bx)): a bent aluminium L, front plate 11.5 mm
+    wide at board y 33.3-34.8 and a wall back to y 17 along x 35-36.5, 20 mm tall, fixing pins at the land's pads."""
+    X = lambda by: 25.0 - by
+    Y = lambda bx: 40.3 - bx
+    plate = box(X(34.8), X(33.3), Y(46.0), Y(34.5), 0.0, 20.0).fuse(box(X(34.8), X(17.0), Y(36.5), Y(35.0), 0.0, 20.0))
+    return [(plate, ALU), (Part.makeCompound([cyl(0.6, 3.5, (x, 0, -3.0)) for x in (-6.92, 6.92)]), SILVER)]
+
+
+def heatsink_z_plate():
+    """Saturn PSU HS2 on the stock Heatsink_Stonecold_HS-132 land as the survey places it (rotation 0, centred at board
+    (101.0, 4.5), so board (bx, by) = model (bx - 101.0, 4.5 - by)): a bent aluminium sheet 20 mm tall, front plate
+    x 64.5-82.4 at board y 33.8-35.3 (17.9 mm), left wall along x 82.4-83.9 from y 35.3 back to 2.1 (33.2 mm) and back
+    wall along y 0.6-2.1 from x 82.4 to 121 (38.6 mm), with the lanced tab on the front plate; fixing pins at the
+    land's pads."""
+    X = lambda bx: bx - 101.0
+    Y = lambda by: 4.5 - by
+    h = 20.0
+    z = box(X(64.5), X(82.4), Y(35.3), Y(33.8), 0.0, h)
+    z = z.fuse(box(X(82.4), X(83.9), Y(35.3), Y(2.1), 0.0, h)).fuse(box(X(82.4), X(121.0), Y(2.1), Y(0.6), 0.0, h))
+    z = z.cut(box(X(67.5), X(72.0), Y(35.4), Y(33.7), 6.0, 10.5))
+    tab = box(X(67.5), X(72.0), Y(33.8) - 0.0, Y(33.8) + 1.5, 6.0, 6.3)
+    return [(z.fuse(tab), ALU), (Part.makeCompound([cyl(0.75, 3.5, (x, 0, -3.0)) for x in (-8.9, 8.9)]), SILVER)]
+
+
+GOREFESTOR3 = {
+    'Sega_Slot_2x50_P1.00mm_Black_Bracket': slot_2x50_bracket,
+    'Samtec_ERF8-050_Plug_Plain_Black': erf8_plug_plain,
+    # IC101: no legible text; the round mark sits 5.75 mm right of and 0.95 mm below the body centre at the survey's
+    # rotation 270, which is (-5.75, 0.95) in qfp_marked's upright frame (pin 1 lower left): left of the text lines, as
+    # Hitachi places its emblem, and the marking reads upside down on the board
+    'QFP-112_20x20mm_Hitachi_FP-112_RoundLogo': lambda: fp112_marked([], (), [
+        (ring(-5.75, 0.95, 2.8, 2.84, 1.25, 1.05), EPOXY_MARK), (ring(-5.75, 0.95, 2.8, 2.84, 0.55, 0.37), EPOXY_MARK)]),
+    'Relay_Black_10.6x25x14.7mm_OnG2RL-1': relay_black_g2rl,
+    'Varistor_Olive_D18mm_Bent_OnRV_Disc_P7.5mm': varistor_olive_bent,
+    'JST_VH_B5P-VH_1x05_P3.96mm_Vertical_Black_Pins135': lambda: vh_top(5, BLACK, pins=(0, 2, 4)),
+    'JST_VH_B2P3-VH_1x02_P7.92mm_Vertical_Black': lambda: vh_top(3, BLACK, pins=(0, 2)),
+    'JST_VH_B2P3-VH_1x02_P7.92mm_Vertical_White': lambda: vh_top(3, pins=(0, 2)),
+    'JST_VH_B4P-VH_1x04_P3.96mm_Vertical_White_Pins14': lambda: vh_top(4, pins=(0, 3)),
+    'Connector_2Pin_Flanged_Black_OnB2P3-VH': flanged_2pin_black,
+    'C_Dipped_Orange_Flat_OnC_Disc_P5.00mm': disc_orange_flat,
+    'C_Disc_Orange_BentOver_OnC_Disc_P5.00mm': lambda: disc_bent_over(ORANGE_DIP),
+    # CX6: the blue Y-class disc lies flat over its land (x 53-59, y 29.5-36 about the land's centre in the photo)
+    'C_Disc_Blue_Flat_OnC_Disc_P5.00mm': lambda: [(cyl(4.0, 3.0, (2.5, 0.0, 0.4)), (0.25, 0.55, 0.80)),
+                                                  (Part.makeCompound([cyl(0.3, 3.5, (x, 0, -3.0)) for x in (0, 5.0)]), SILVER)],
+    'R_Axial_Upright_Tan_GreenSleeve_OnP2.54mm': resistor_upright_green,
+    'Choke_SplitBobbin_Yellow_OnBourns_8100': choke_split_bobbin,
+    'Transformer_YellowTape_22.5x17.5mm_OnWuerth_750343373': transformer_yellow_tape,
+    'Heatsink_Bent_L_Small_OnAAVID_573300D00010G': heatsink_l_small,
+    'Heatsink_Bent_Z_Plate_OnStonecold_HS-132': heatsink_z_plate,
+}
+
+
 RETROFIT = {
     'Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm': wire_loop_insulated,
     'CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm': cp_lying_blue_c1x8,
@@ -3337,6 +3516,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in GU2831_3.items()],
                             *[(k, v, True) for k, v in XR650.items()],
                             *[(k, v, True) for k, v in RETROFIT.items()],
+                            *[(k, v, True) for k, v in GOREFESTOR3.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

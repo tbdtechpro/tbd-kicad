@@ -1266,3 +1266,54 @@ displaced.
   11 can bent over flat toward the board's left edge (model +Y at the survey's rotation 90), its axis 0.9 mm to the -X
   side of pad 1 (2.2 mm off the pads' centre, as the photo shows), a grey vent end and minus stripe, the leads bent
   from its bottom into the pads.
+
+### 838-10834 CD daughterboard, power unit and 'Saturn PSU' (A build, Gorefestor's photos), 2026-12-06
+
+Read on third-party 800 px photos (Gorefestor's tear-down), which stay in the TechDocs research tools and are used only
+to read layouts and sizes; they are not in this repository. The photos are soft (5-15 px/mm), so these are simple bodies:
+sizes as measured, details left out, and most of them on the stand-in lands of the boards' surveys.
+
+- **838-10834 CNX1** (the drive slot): `Sega_Slot_2x50_P1.00mm_Black_Bracket` for tbd's CN11 slot land: a black 6 x 52 x 6
+  mm housing with a slot and the contact rows, and the raised metal bracket at the board's right end (rotation 90). The
+  bracket's top reads at x 54-62, y -3 to 5.6 on the photo and casts a shadow toward +y; with the camera's parallax
+  undone (about +2.5 / -3.2 mm at 6 mm up) it is drawn as a plate 6.4 mm up over x 54-59.5, y 0-8.5 on a front lip
+  and an end wall.
+- **838-10834 CNX3** (bottom-side plug into the 837-11135's CN4): `Samtec_ERF8-050_Plug_Plain_Black`, a plain black 2 x 50
+  0.8 mm housing 45 x 5.8 x 4.2 mm (half the ~8.3 mm stack) for the stock ERF8-050 land; KiCad ships no EdgeRate model.
+- **838-10834 IC101**: `QFP-112_20x20mm_Hitachi_FP-112_RoundLogo`, the FP-112 body with a round (two-ring) logo and no
+  text: the photo shows three faint text lines and a ring about 2.6 mm across, 5.75 mm right of and 0.95 mm below the
+  body centre at the survey's rotation 270. That is left of the text in the package's upright frame (pin 1 lower left),
+  where Hitachi puts its emblem, so the marking reads upside down on the board.
+- **838-10834 ICX2**: not identified. A light-grey, matte square about 5 mm across turned 45 degrees, with a dark edge
+  along its lower-left side and a row of tinned pads just below it that may be its own or a neighbour's; no marking and
+  no leads seen on the other sides. At this resolution it fits a small IC turned 45 degrees as well as a label or glue
+  patch. No body drawn.
+- **Power unit RL901**: `Relay_Black_10.6x25x14.7mm_OnG2RL-1`, the black box with its round top mark (a light ring with
+  two dots), centred on the G2RL-1 stand-in's pads.
+- **Power unit VZX1**: `Varistor_Olive_D18mm_Bent_OnRV_Disc_P7.5mm`, an olive Ø18 disc tipped 50 degrees out over the
+  board's left edge (seen nearly edge-on), as the survey turns the land (rotation 90).
+- **Power unit VH headers**: the stock VH model has no housing colour to change, so tbd's VH body now takes the fitted
+  positions: `JST_VH_B5P-VH_1x05_P3.96mm_Vertical_Black_Pins135` (CN902), `JST_VH_B2P3-VH_1x02_P7.92mm_Vertical_Black` /
+  `_White` (CNX1 / CN901, and the PSU's CN1), `JST_VH_B4P-VH_1x04_P3.96mm_Vertical_White_Pins14` (CNX2).
+- **Power unit pitch question** (CN901, CNX1, CNX2 reading 2-3.5 % short of 3.96): open. The pin spacings read 7.63 and
+  7.66 mm (VH 7.92; a 3.81 mm pitch gives 7.62) and 11.62 (VH 11.88; 3.81 gives 11.43). Barrel distortion does not
+  explain it: CNX4 sits further from the image centre and measures true. Parallax does not either, as it only
+  lengthens what stands above the board. The housings say less: CN901's is about 11.7 mm against VH 3's 11.82, CNX2's
+  about 15.15 against VH 4's 15.78. The VH stand-ins stay; a 3.81 mm family is not ruled out.
+- **Power unit CNX3**: `Connector_2Pin_Flanged_Black_OnB2P3-VH`, a black 17 x 7 x 8 mm housing with raised end flanges
+  and two square contacts 7.22 mm apart (family not identified), on the B2P3-VH stand-in.
+- **Power unit CNX11**: not resolvable: the area is dark and soft on the photo, and nothing in it tells a side-entry
+  header from a heatsink. The XH side-entry stand-in stays; no body drawn.
+- **Power unit capacitors and resistors**: `C_Dipped_Orange_Flat_OnC_Disc_P5.00mm` (C947, C948, CX1: a 6.5 x 2.6 mm oval
+  lying flat), `C_Disc_Orange_BentOver_OnC_Disc_P5.00mm` (CX2, CX3: a Ø7.5 disc tipped 60 degrees toward the land's +y),
+  `R_Axial_Upright_Tan_GreenSleeve_OnP2.54mm` (RX1, RX2: a tan body standing on pad 1, its top lead in a green sleeve).
+  QX1 keeps the stock TO-220 horizontal body.
+- **Saturn PSU LFX1**: `Choke_SplitBobbin_Yellow_OnBourns_8100`, a vertical split-bobbin choke (black base 9 x 8, yellow
+  bobbin with three flanges and two copper windings, ~20 mm tall) centred on the Bourns 8100 stand-in's pads.
+- **Saturn PSU TX1**: `Transformer_YellowTape_22.5x17.5mm_OnWuerth_750343373`, a black frame 22.5 x 17.5 x 12 mm open on
+  top over the yellow-taped winding, centred on the Wuerth stand-in's pads (no offset needed).
+- **Saturn PSU HS1 / HS2**: `Heatsink_Bent_L_Small_OnAAVID_573300D00010G` (an 11.5 mm front plate and an 18 mm wall, 20 mm
+  tall) and `Heatsink_Bent_Z_Plate_OnStonecold_HS-132` (front plate 17.9, left wall 33.2 and back wall 38.6 mm, 20 mm
+  tall, with the lanced tab), each built for the survey's placement of its stand-in land (HS1 (40.3, 25.0) rotation 90,
+  HS2 (101.0, 4.5) rotation 0).
+- **Saturn PSU CX6**: `C_Disc_Blue_Flat_OnC_Disc_P5.00mm`, a blue Ø8 disc lying flat over its land.
