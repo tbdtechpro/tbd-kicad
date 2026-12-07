@@ -1317,3 +1317,27 @@ sizes as measured, details left out, and most of them on the stand-in lands of t
   tall, with the lanced tab), each built for the survey's placement of its stand-in land (HS1 (40.3, 25.0) rotation 90,
   HS2 (101.0, 4.5) rotation 0).
 - **Saturn PSU CX6**: `C_Disc_Blue_Flat_OnC_Disc_P5.00mm`, a blue Ø8 disc lying flat over its land.
+
+### GU-2902-1 display unit (Denon, B build), 2026-12-06
+
+Read on one third-party video frame of the board (1920 px, nearly square-on, ~5.7 px/mm), which stays in the TechDocs
+research tools and is used only to read layouts, sizes and colours; it is not in this repository. Positions are the
+board survey's, with the frame's parallax undone by its camera fit. The tact switches use `SW_Push_6x6mm_2pin_P5.08mm`
+as it is.
+
+- **LD483-LD494, light bars**: `LED_LightBar_21.3x6.2x5mm_Green_OnRect7.62x4.55`, `_Red_` and `_PaleGreen_` for the
+  stock `LED_Rectangular_W7.62mm_H4.55mm_P5.08mm_R3` stand-in, centred on its pad field: a cream housing 21.3 x 6.2 x 5
+  mm with a 0.5 mm rim round the coloured diffuser face. The leads are hidden in the frame, so they are drawn at the
+  stand-in's four pads. The four pale bars (LD491-LD494) sit end to end.
+- **LD401 / LD402, 7-segment display**: `Display_7Seg_3Digit_0.56in_37.8x19x8mm_Red_OnCA56-12` for the stock `CA56-12EWA`
+  land as the survey turns it (rotation 90, pins 1-6 along the bottom). It is a 3-digit 0.56-inch module 37.8 x 19 x 8
+  mm, the Kingbright BA56-12 / BC56-12 size class. The face is dark, with pale red segments slanted 10 degrees and a
+  point after each digit at 12.7 mm pitch, centred on the pad field. The stock land's own outline is the 4-digit
+  module's (50.4 mm) and overlaps the neighbour.
+- **Meter LED holder**: `Denon_GU-2902-1_Meter_LED_Holder_3x11`, a footprint with no pads and its origin at the holder's
+  centre (board (258.5, 25.8) in the survey). The body is a black moulding with three raised rows of 11 round windows
+  (Ø5.4) split by two grooves, with the 33 LED domes in the windows as the frame shows them: the tempo and key rows red
+  with the 6th green, the mic-echo row all green. The meter LEDs keep their own lands; their bodies would sit hidden
+  inside, so they are best left without a model. The left end and both long sides are read in the frame. The right
+  end is outside the frame, so the holder is drawn 0.75 mm past the last windows' rims, which puts it 0.5 mm inside the
+  board edge: 67.4 mm long in all. Fixing pegs are not seen, so none are drawn.

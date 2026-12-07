@@ -2672,6 +2672,94 @@ GOREFESTOR3 = {
 }
 
 
+
+# --- SP21 B build: Denon GU-2902-1 DISPLAY1 UNIT (front display / key board; a 1920 px video frame) ------------------
+# Board-level positions below are the survey's (photo tops mapped down with its camera fit), so they match its lands.
+# Every dome of the meter holder, as (x, y) on the board: 11 columns, rows tempo / key / mic echo.
+DPU_METER_X = (229.08, 235.14, 240.98, 247.05, 253.08, 259.24, 265.11, 271.17, 276.92, 282.93, 288.75)
+DPU_METER_Y = (13.71, 23.34, 32.73)
+DPU_HOLDER = (224.8, 292.2, 5.4, 46.2)                  # board x0, x1, y0, y1 of the holder at board level
+LED_RED, LED_GREEN = (0.85, 0.05, 0.06), (0.62, 0.82, 0.42)
+
+
+def light_bar(face):
+    """GU-2902-1 LD483-LD494 on the stock LED_Rectangular_W7.62mm_H4.55mm_P5.08mm_R3 land, centred on its pad field
+    (2.54, -2.54): a rectangular LED light bar 21.3 x 6.2 x 5 mm, cream housing with a 0.5 mm rim round the coloured
+    diffuser face (as the photo); leads drawn at the stand-in land's four pads (the real ones are hidden)."""
+    cx, cy = 2.54, -2.54
+    shell = box(cx - 10.65, cx + 10.65, cy - 3.1, cy + 3.1, 0.0, 5.0).cut(box(cx - 10.15, cx + 10.15, cy - 2.6, cy + 2.6, 4.0, 5.1))
+    g = [(shell, (0.93, 0.91, 0.84)), (box(cx - 10.15, cx + 10.15, cy - 2.6, cy + 2.6, 4.0, 4.97), face)]
+    g.append((Part.makeCompound([box(x - 0.25, x + 0.25, y - 0.25, y + 0.25, -3.5, 0.5) for x in (0, 5.08) for y in (0, -5.08)]), SILVER))
+    return g
+
+
+def seg7_digit(cx, cy, z, h=14.22, w=7.4, t=1.6, gap=0.2, slant=10.0):
+    """The seven segments and the point of one 7-segment digit, upright (reading +x), as thin plates on z."""
+    k = math.tan(math.radians(slant))
+    xl, xr, yt, yb, e = -w / 2 + t / 2, w / 2 - t / 2, h / 2 - t / 2, -h / 2 + t / 2, t / 2
+
+    def plate(pts):
+        pts = [Vector(cx + x + y * k, cy + y, z) for x, y in pts]
+        return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vector(0, 0, 0.04))
+
+    def hseg(y):
+        a, b = xl + gap, xr - gap
+        return plate([(a, y), (a + e, y + e), (b - e, y + e), (b, y), (b - e, y - e), (a + e, y - e)])
+
+    def vseg(x, y0, y1):
+        a, b = y0 + gap, y1 - gap
+        return plate([(x, a), (x + e, a + e), (x + e, b - e), (x, b), (x - e, b - e), (x - e, a + e)])
+
+    segs = [hseg(yt), hseg(0.0), hseg(yb), vseg(xr, 0.0, yt), vseg(xr, yb, 0.0), vseg(xl, 0.0, yt), vseg(xl, yb, 0.0)]
+    dp = cyl(0.75, 0.04, (cx + xr + 1.7 + yb * k, cy + yb - 0.1, z))
+    return segs + [dp]
+
+
+def seg7_3digit_056():
+    """GU-2902-1 LD401 / LD402 on the stock Display_7Segment:CA56-12EWA land as the survey turns it (rotation 90, pins
+    1-6 along the bottom): a 3-digit 0.56-inch module 37.8 x 19 x 8 mm (the Kingbright BA56-12 class), dark face with
+    pale red slanted segments and a point after each digit at 12.7 mm pitch (as the photo), 12 pins at the land's pads.
+    Built upright and turned -90 so the digits read along footprint +Y; centred on the pad field (7.62, -6.35)."""
+    up = [(box(-18.9, 18.9, -9.5, 9.5, 0.0, 8.0), (0.20, 0.16, 0.15))]
+    segs = []
+    for dx in (-12.7, 0.0, 12.7):
+        segs += seg7_digit(dx - 0.5, 0.2, 8.0)
+    up.append((Part.makeCompound(segs), (0.90, 0.52, 0.50)))
+    pins = [box(x - 0.25, x + 0.25, y - 0.25, y + 0.25, -3.5, 0.5) for x in (-6.35, -3.81, -1.27, 1.27, 3.81, 6.35) for y in (-7.62, 7.62)]
+    up.append((Part.makeCompound(pins), SILVER))
+    return [(moved(rotz(sh, -90), 7.62, -6.35, 0.0), c) for sh, c in up]
+
+
+def meter_holder_3x11():
+    """GU-2902-1 meter LED holder for tbd's Denon_GU-2902-1_Meter_LED_Holder_3x11 (no pads, origin at the holder's
+    centre): a black moulding 67.4 x 40.8 x 9.7 mm with three raised rows of 11 round windows (Ø5.4, 1.5 deep) split by
+    two grooves, and the 33 LED domes in the windows (rows tempo and key red with the 6th green, mic echo all green),
+    their tops 0.3 mm proud, as the photo shows them. The 33 LED lands carry the electrical parts; their own bodies
+    would sit hidden inside, so they are best left without a model."""
+    x0, x1, y0, y1 = DPU_HOLDER
+    cx, cy, h = (x0 + x1) / 2, (y0 + y1) / 2, 9.7
+    P = lambda bx, by: (bx - cx, cy - by)
+    body = box(x0 - cx, x1 - cx, cy - y1, cy - y0, 0.0, h)
+    for gy in ((DPU_METER_Y[0] + DPU_METER_Y[1]) / 2, (DPU_METER_Y[1] + DPU_METER_Y[2]) / 2):
+        body = body.cut(box(x0 - cx - 0.1, x1 - cx + 0.1, cy - gy - 0.75, cy - gy + 0.75, h - 2.5, h + 0.1))
+    red, green = [], []
+    for r, by in enumerate(DPU_METER_Y):
+        for i, bx in enumerate(DPU_METER_X):
+            x, y = P(bx, by)
+            body = body.cut(cyl(2.7, 1.6, (x, y, h - 1.5)))
+            dome = cyl(1.5, 0.3, (x, y, h - 1.5)).fuse(Part.makeSphere(1.5, Vector(x, y, h - 1.2), Vector(0, 0, 1), 0, 90, 360))
+            (green if r == 2 or i == 5 else red).append(dome)
+    return [(body, BLACK), (Part.makeCompound(red), LED_RED), (Part.makeCompound(green), LED_GREEN)]
+
+
+DPU2902 = {
+    'LED_LightBar_21.3x6.2x5mm_Green_OnRect7.62x4.55': lambda: light_bar((0.62, 0.85, 0.48)),
+    'LED_LightBar_21.3x6.2x5mm_Red_OnRect7.62x4.55': lambda: light_bar((0.85, 0.12, 0.22)),
+    'LED_LightBar_21.3x6.2x5mm_PaleGreen_OnRect7.62x4.55': lambda: light_bar((0.76, 0.89, 0.64)),
+    'Display_7Seg_3Digit_0.56in_37.8x19x8mm_Red_OnCA56-12': seg7_3digit_056,
+    'Denon_GU-2902-1_Meter_LED_Holder_3x11': meter_holder_3x11,
+}
+
 RETROFIT = {
     'Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm': wire_loop_insulated,
     'CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm': cp_lying_blue_c1x8,
@@ -3517,6 +3605,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in XR650.items()],
                             *[(k, v, True) for k, v in RETROFIT.items()],
                             *[(k, v, True) for k, v in GOREFESTOR3.items()],
+                            *[(k, v, True) for k, v in DPU2902.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

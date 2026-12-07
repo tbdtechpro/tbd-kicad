@@ -3043,6 +3043,29 @@ def adjustable_3x_block_fp():
         -14.6, 14.6))
 
 
+
+# --- SP21 GU-2902-1 display unit (Denon, B build) ---------------------------------------------------------------------------
+def meter_holder_3x11_fp():
+    """The GU-2902-1's meter LED holder: a body-only part (no pads) over the 33 meter LED lands."""
+    x0, x1, y0, y1 = 224.8, 292.2, 5.4, 46.2                     # board level, as build_models.DPU_HOLDER
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    hw, hh = (x1 - x0) / 2, (y1 - y0) / 2
+    items = [fp_rect(-hw, -hh, hw, hh, 'F.Fab', 0.1), fp_rect(-hw - 0.25, -hh - 0.25, hw + 0.25, hh + 0.25, 'F.CrtYd', 0.05),
+             fp_text('${REFERENCE}', 0, hh - 4.0, 'F.Fab', 1.0, 0.15)]
+    for by in (13.71, 23.34, 32.73):
+        for bx in (229.08, 235.14, 240.98, 247.05, 253.08, 259.24, 265.11, 271.17, 276.92, 282.93, 288.75):
+            items.append(fp_circle(round(bx - cx, 2), round(by - cy, 2), 2.7, 'F.Fab', 0.1))
+    items.append(model(MODEL + 'Denon_GU-2902-1_Meter_LED_Holder_3x11.wrl'))
+    name = 'Denon_GU-2902-1_Meter_LED_Holder_3x11'
+    write_fp(name, footprint(
+        name, 'Black moulded LED holder 67.4 x 40.8 x 9.7 mm with three rows of 11 round windows (about 6 mm pitch) for '
+        '3 mm LEDs, origin at its centre: a body-only part with no pads (its fixing pegs are not seen). As fitted over the '
+        'tempo / key / mic-echo meter LEDs of the Denon GU-2902-1 display unit of the Sega Super Prologue 21 (B build): '
+        'outline and windows MEASURED on one video frame and mapped to board level with its camera fit (+/-1 mm); the '
+        "right end is outside the frame and is set 0.75 mm past the last windows' rims (ASSUMED). The 3D body carries the "
+        'LED domes seen in the windows.', 'led holder spacer meter bar graph 3 x 11 black denon sega sp21 gu-2902',
+        'exclude_from_pos_files', items, -hh - 1.5, hh + 1.5))
+
 card_edge_plug_2x70_fp()
 btob_2x35_fp()
 sip9_flat_fp()
@@ -3064,6 +3087,7 @@ outline_silk_nopads_fp()
 rca_2x1_stacked_black_fp()
 relay_nec_ea2_fp()
 adjustable_3x_block_fp()
+meter_holder_3x11_fp()
 
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)
