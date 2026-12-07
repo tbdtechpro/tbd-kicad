@@ -2926,6 +2926,249 @@ JA00292 = {
     'CP_Dipped_Brown_8.5x3.2mm_Flat_OnC_Disc_P5.00mm': cp_dipped_brown_flat,
 }
 
+
+# --- SP21 A build: Phylon modem board (SKC-1000, rev A2A; two 800 px photos, one rectified to board mm) ----------------
+# Markings measured upright (pin 1 at the top) from each chip's top face as the rectified photo shows it (about 4 px/mm,
+# so outlines carry about 0.25 mm of blur, taken off here). Parts whose pins are hidden are drawn on their lands as
+# the photos place their bodies; heights are read from the lean of their tops in the oblique photo (+/-1 mm).
+PHYLON_GREY = (0.78, 0.77, 0.80)            # IC4's pale grey print, a shade under the white ink of IC5 and IC12
+
+
+def signetics_block_s(x0, y0, w, h, top, t=0.36, colour=INK_WHITE):
+    """The Signetics emblem as the photo resolves it: a white block cut by two slits, the upper one from the right edge
+    and the lower one from the left, leaving an S."""
+    s = box(x0, x0 + w, y0, y0 + h, top, top + 0.04)
+    s = s.cut(box(x0 + 0.3 * w, x0 + w + 0.1, y0 + 0.62 * h, y0 + 0.62 * h + t, top - 0.1, top + 0.1))
+    s = s.cut(box(x0 - 0.1, x0 + 0.7 * w, y0 + 0.38 * h - t, y0 + 0.38 * h, top - 0.1, top + 0.1))
+    return [(s, colour)]
+
+
+def circled(g, ch, x, y, top, r=0.8, colour=INK_WHITE):
+    """A circled letter (the (M) mask-work and (C) copyright signs of a chip's legal lines)."""
+    g.append((ring(x, y, top, top + 0.04, r, r - 0.14), colour))
+    silk(g, ch, x, y, top, colour=colour, font=FONT, fit=(0.8 * r if ch == 'C' else 0.95 * r, 0.95 * r))
+
+
+def phylon_leaves(cx, cy, size, gap, top, colour, hole=0.0):
+    """Phylon's four-leaf emblem: four leaves in a square, each a disc drawn out to a sharp corner pointing away from
+    the centre; gap 0 joins them into the X of the PHY115P-2 print, with a small square hole at the middle."""
+    s = (size - gap) / 2
+    leaves = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            lx, ly = cx + sx * (s + gap) / 2, cy + sy * (s + gap) / 2
+            leaf = cyl(s / 2, 0.04, (lx, ly, top)).fuse(
+                box(min(lx, lx + sx * s / 2), max(lx, lx + sx * s / 2), min(ly, ly + sy * s / 2), max(ly, ly + sy * s / 2),
+                    top, top + 0.04))
+            leaves.append(leaf)
+    shape = leaves[0]
+    for leaf in leaves[1:]:
+        shape = shape.fuse(leaf)
+    if hole:
+        shape = shape.cut(rotz(box(-hole / 2, hole / 2, -hole / 2, hole / 2, top - 0.1, top + 0.1), 45).translated(Vector(cx, cy, 0)))
+    return [(shape, colour)]
+
+
+def signetics_p80c32ibaa():
+    """Signetics P80C32IBAA (SP21 Phylon modem IC12): JEDEC MO-047 PLCC-44 (16.59 mm body, 17.53 over the leads, 3.8 on
+    0.6) with its white print: the block-S emblem, P80C32IBAA / 2347D149440KB / (M)(C) INTEL 1980 / (M) SIGNETICS, and a
+    faint dimple at pin 1."""
+    top = 0.6 + 3.8
+    g = plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
+                    [('P80C32IBAA', -4.3, 3.15, 8.2, 1.3, FONT, 0), ('2347D149440KB', -7.35, 1.35, 11.05, 1.3, FONT, 0),
+                     ('INTEL', -2.4, -2.38, 3.85, 1.25, FONT, 0), ('1980', 2.5, -2.38, 3.0, 1.25, FONT, 0),
+                     ('SIGNETICS', -4.85, -4.18, 6.65, 1.25, FONT, 0)], dot=(-0.45, 7.4, 0.45), colour=INK_WHITE)
+    g += signetics_block_s(-7.6, 2.26, 2.05, 3.04, top)
+    for ch, x, y in (('M', -6.74, -2.4), ('C', -4.37, -2.4), ('M', -6.74, -4.2)):
+        circled(g, ch, x, y, top)
+    return g
+
+
+def phylon_0202():
+    """Phylon '0202' (SP21 Phylon modem IC4), JEDEC MO-047 PLCC-68 as the TDK modem's RC144DPi (24.2 mm body, 25.15 over
+    the leads, 3.9 on 0.6), pale grey print upright with pin 1 at the top: the four-leaf emblem, PHYLØN over a rule,
+    then Ø202 / ©1992 / 9441MTG (the last glyph G or 6)."""
+    top = 0.6 + 3.9
+    g = plcc_marked(17, 24.23, 25.15, 3.9, 0.6,
+                    [('PHYLØN', -3.18, 2.75, 12.3, 2.55, FONT, 0), ('Ø202', -1.8, -1.69, 5.7, 1.7, FONT_NARROW, 0),
+                     ('©1992', -3.05, -4.06, 7.0, 1.7, FONT_NARROW, 0), ('9441MTG', -2.7, -6.63, 9.45, 1.7, FONT_NARROW, 0)],
+                    colour=PHYLON_GREY)
+    g.append((box(-3.3, 9.1, 0.45, 0.65, top, top + 0.04), PHYLON_GREY))
+    return g + phylon_leaves(-6.84, 2.94, 5.1, 0.5, top, PHYLON_GREY)
+
+
+def phylon_phy115p2():
+    """Phylon PHY115P-2 (SP21 Phylon modem IC5), the same PLCC-68 with white print upright with pin 1 at the top: the
+    emblem as a white X, PHYLØN over a rule, PHY115P-2 / EG/AA1422-1.1 / △ 9435; two round ejector marks (lower left,
+    plain; upper right, faint) and a pin-1 dimple."""
+    top = 0.6 + 3.9
+    g = plcc_marked(17, 24.23, 25.15, 3.9, 0.6,
+                    [('PHYLØN', -3.6, 3.25, 10.6, 1.85, FONT, 0), ('PHY115P-2', -3.35, -0.5, 10.85, 1.4, FONT_NARROW, 0),
+                     ('EG/AA1422-1.1', -8.1, -2.81, 15.6, 1.5, FONT_NARROW, 0), ('△', 0.25, -5.19, 1.4, 1.3, FONT_BOLD, 0),
+                     ('9435', 2.15, -5.13, 5.35, 1.4, FONT_NARROW, 0)], dot=(-0.6, 9.3, 0.45), colour=INK_WHITE)
+    g.append((box(-3.5, 7.05, 1.38, 1.58, top, top + 0.04), INK_WHITE))
+    for x, y, r in ((-9.3, -9.05, 1.35), (8.2, 7.3, 1.3)):
+        g.append((cyl(r, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
+    return g + phylon_leaves(-6.18, 3.13, 3.9, 0.0, top, INK_WHITE, hole=0.5)
+
+
+GDT_CAP, GDT_CERAMIC, GDT_BAND = (0.40, 0.35, 0.31), (0.88, 0.85, 0.80), (0.47, 0.40, 0.35)
+
+
+def gdt_3electrode_d8_l13():
+    """Three-electrode gas discharge arrester lying flat (SP21 Phylon modem ARR1) on tbd's GDT land (pads 1-3 at 0 / 5 /
+    10 mm along X): Ø8.0 x 13.0 mm, end caps 2.5 mm, white ceramic 3.2, centre electrode band 1.6 (Ø8.3), ceramic 3.2,
+    end cap 2.5, as the photos show it; 0.5 mm off the board, its three leads straight down from the caps and the band
+    to the pads (INFERRED: the leads are under the body)."""
+    ax, r = 4.5, 4.0
+    g, x = [], -1.5
+    for length, rr, col in ((2.5, r + 0.1, GDT_CAP), (3.2, r, GDT_CERAMIC), (1.6, r + 0.15, GDT_BAND), (3.2, r, GDT_CERAMIC),
+                            (2.5, r + 0.1, GDT_CAP)):
+        g.append((cyl(rr, length, (x, 0, ax), (1, 0, 0)), col))
+        x += length
+    g.append((Part.makeCompound([cyl(0.4, ax - r + 3.5, (xl, 0, -3.0)) for xl in (0.0, 5.0, 10.0)]), SILVER))
+    return g
+
+
+JACK_GREY = (0.50, 0.49, 0.47)
+
+
+def modular_jack_6p6c_grey_13mm():
+    """Unshielded 6-position side-entry modular jack, grey, 13.0 mm tall (SP21 Phylon modem CN1 / CN2), in the frame of
+    tbd's ModularJack_6P6C_Horizontal_P1.27mm_Staggered land (pin 1 at the origin, pins at 1.27 mm toward -X in rows
+    y = 0 / 2.54, the opening toward footprint +Y): 16.0 mm wide over the front collar, 15.8 deep, the back 1.6 mm
+    behind the pin-1 row; stepped in three tiers behind the collar (16.0 / 13.2 / 10.0 mm wide), the top tier carrying
+    a comb of six slots at 1.02 mm over its rear 2/3 with the contact wires lying in it. Height from the lean of the
+    tops in the oblique photo; tier widths and the plug opening ESTIMATED (opening tab down, as usual)."""
+    cx, back, front, h = -3.175, 1.6, -14.2, 13.0
+    body = box(cx - 8.0, cx + 8.0, front, back, 0.0, 8.5)
+    body = body.fuse(box(cx - 6.6, cx + 6.6, front, back, 0.0, 11.0)).fuse(box(cx - 5.0, cx + 5.0, front, back, 0.0, h))
+    body = body.fuse(box(cx - 8.0, cx + 8.0, front, front + 2.5, 0.0, h))                  # front collar
+    cavity = box(cx - 4.83, cx + 4.83, front - 0.1, front + 12.0, 2.5, 9.2).fuse(
+        box(cx - 1.75, cx + 1.75, front - 0.1, front + 12.0, 1.2, 2.6))
+    slots = [box(cx + (k - 2.5) * 1.02 - 0.25, cx + (k - 2.5) * 1.02 + 0.25, front + 5.0, back + 0.1, h - 0.9, h + 0.1)
+             for k in range(6)]
+    g = [(body.cut(cavity).cut(Part.makeCompound(slots)), JACK_GREY)]
+    wires = []
+    for k in range(6):
+        x = cx + (k - 2.5) * 1.02
+        wires += [cyl(0.2, back - front - 5.4, (x, back - 0.2, h - 0.55), (0, -1, 0)),
+                  cyl(0.2, 3.0, (x, back + 0.2, h - 3.4)), box(x - 0.2, x + 0.2, back - 0.2, back + 0.4, h - 0.75, h - 0.35)]
+    g.append((Part.makeCompound(wires), GOLD))
+    g.append((Part.makeCompound([box(cx + (k - 2.5) * 1.02 - 0.15, cx + (k - 2.5) * 1.02 + 0.15, front + 3.0, front + 9.0, 8.6, 9.2)
+                                 for k in range(6)]), GOLD))                                 # contact faces in the cavity
+    pins = [box(-(n - 1) * 1.27 - 0.22, -(n - 1) * 1.27 + 0.22, (-2.54 if n % 2 == 0 else 0.0) - 0.15,
+                (-2.54 if n % 2 == 0 else 0.0) + 0.15, -3.3, 0.5) for n in range(1, 7)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def header_2mm_side_windowed(n, colour):
+    """2.0 mm side-entry wire-to-board header as fitted at CNX1 (13 ways, beige) / CNX2 (6 ways, white) on the SP21
+    Phylon modem, on KiCad's JST PH S-type land (pin 1 at the origin, pins along +X, the opening toward footprint +Y):
+    housing 2.2 mm beyond the end pins (28.4 / 14.4 long), 8.2 deep with the pins 0.6 mm in front of a low rear wall
+    in an open channel, then the main block with a window over each contact except the end ones and a short slot in
+    each end block. Family not identified; height 5.0 ESTIMATED."""
+    x0, x1, rear, front, h = -2.2, 2.0 * (n - 1) + 2.2, 0.6, -7.6, 5.0
+    shell = box(x0, x1, front, -1.4, 0.0, h)
+    shell = shell.fuse(box(x0, x1, -1.4, rear, 0.0, 0.5)).fuse(box(x0, x1, rear - 0.5, rear, 0.0, 3.0))
+    shell = shell.fuse(box(x0, x0 + 1.0, front, rear, 0.0, h)).fuse(box(x1 - 1.0, x1, front, rear, 0.0, h))  # end blocks
+    shell = shell.cut(box(x0 + 1.0, x1 - 1.0, front - 0.1, front + 6.0, 0.8, 4.0))          # plug opening
+    cuts = [box(2.0 * (k - 1) - 0.3, 2.0 * (k - 1) + 0.3, -6.4, -3.4, h - 1.0, h + 0.1) for k in range(2, n)]
+    cuts += [box(x - 0.3, x + 0.3, -5.2, -3.4, h - 1.0, h + 0.1) for x in (x0 + 1.0, x1 - 1.0)]
+    g = [(shell.cut(Part.makeCompound(cuts)), colour)]
+    g.append((Part.makeCompound([box(2.0 * (k - 1) - 0.3, 2.0 * (k - 1) + 0.3, -6.4, -3.4, h - 1.0, h - 0.95) for k in range(2, n)]),
+              (0.15, 0.13, 0.12)))                                                            # dark floors in the windows
+    pins = []
+    for k in range(n):
+        x = 2.0 * k
+        pins += [box(x - 0.32, x + 0.32, -0.32, 0.32, -3.4, 2.8), box(x - 0.32, x + 0.32, -2.0, 0.32, 2.2, 2.8)]
+    g.append((Part.makeCompound(pins), GOLD))
+    return g
+
+
+def xbar(x0, x1, y0, y1, z0, z1, r):
+    """Box with its four edges along X rounded (a coil or band lying along X)."""
+    s = box(x0, x1, y0, y1, z0, z1)
+    try:
+        s = s.makeFillet(r, [e for e in s.Edges if abs(e.Vertexes[0].Point.x - e.Vertexes[-1].Point.x) > 1e-6])
+    except Exception:
+        pass
+    return s
+
+
+def ei30_flat_copper_band():
+    """Line transformer on an EI-30 core lying flat (SP21 Phylon modem T1), on KiCad's Transformer_CHK_EI30-2VA land
+    (pads 1-5 at x 0, 6-10 at x 20, y 0 ... -20) as a STAND-IN: the photos show the body, not its pins. Core 25 x 30.3 mm
+    (E 30 x 20 + I 5, legs along X) from 3 to 13 mm up, centred on the pad field; the coil on the centre leg with its
+    axis along X, yellow tape 3 mm proud of the core both sides, a copper foil band 12 mm wide round it, black bobbin
+    cheeks at the ends of the window; pins at the land's pads, black terminal rails under the core (ESTIMATED)."""
+    cx, cy, z0, z1 = 10.0, 10.0, 3.0, 13.0
+    core = box(cx - 12.5, cx + 12.5, cy - 15.15, cy + 15.15, z0, z1)
+    for a, b in ((-10.15, -5.0), (5.0, 10.15)):
+        core = core.cut(box(cx - 7.5, cx + 7.5, cy + a, cy + b, z0 - 0.1, z1 + 0.1))
+    core = core.cut(box(cx + 7.45, cx + 7.55, cy - 15.3, cy + 15.3, z1 - 0.05, z1 + 0.1))     # the E / I joint line
+    g = [(core, (0.36, 0.34, 0.31))]
+    g.append((xbar(cx - 7.0, cx + 7.0, cy - 9.6, cy + 9.6, 0.2, 16.0, 3.0), (0.86, 0.72, 0.24)))
+    g.append((xbar(cx - 6.0, cx + 6.0, cy - 9.75, cy + 9.75, 0.05, 16.15, 3.1), (0.78, 0.46, 0.27)))
+    g.append((Part.makeCompound([xbar(cx + s * 7.25 - 0.25, cx + s * 7.25 + 0.25, cy - 10.1, cy + 10.1, 0.0, 16.6, 2.0)
+                                 for s in (-1, 1)]), (0.08, 0.08, 0.09)))
+    g.append((Part.makeCompound([box(x - 1.3, x + 1.3, -1.5, 21.5, 0.0, z0) for x in (0.0, 20.0)]), (0.08, 0.08, 0.09)))
+    g.append((Part.makeCompound([cyl(0.5, 3.5, (x, y, -3.5)) for x in (0.0, 20.0) for y in (0.0, 5.0, 10.0, 15.0, 20.0)]), SILVER))
+    return g
+
+
+def film_dipped_red_18x4p5():
+    """Red dipped film capacitor standing (SP21 Phylon modem C1) on KiCad's C_Rect_L18.0mm_W5.0mm_P15.00mm land as a
+    STAND-IN (pads at x 0 / 15): body 18 x 4.5 mm, 12.5 mm tall, rounded all round, its leads to the pads."""
+    body = rounded_box(-1.5, 16.5, -2.25, 2.25, 1.0, 12.5, 1.5, r_top=1.5, r_bottom=0.8)
+    return [(body, (0.62, 0.11, 0.08)),
+            (Part.makeCompound([cyl(0.4, 4.6, (x, 0, -3.0)) for x in (0.0, 15.0)]), SILVER)]
+
+
+def varistor_dark_green_d10():
+    """Dark green dipped disc varistor standing (SP21 Phylon modem VR1) on KiCad's RV_Disc_D12mm_W5mm_P7.5mm land (pads at
+    (0, 0) and (7.5, 2.2)): Ø10 x 3 mm with rounded rims, in the plane of its leads, its lower edge 1.5 mm up."""
+    p2 = Vector(7.5, -2.2, 0)
+    d = Vector(p2); d.normalize()
+    nrm = Vector(-d.y, d.x, 0)
+    c = Vector(3.75, -1.1, 6.5)
+    disc = Part.makeCylinder(5.0, 3.0, c - nrm * 1.5, nrm)
+    try:
+        disc = disc.makeFillet(1.0, disc.Edges)
+    except Exception:
+        pass
+    return [(disc, (0.16, 0.30, 0.17)),
+            (Part.makeCompound([cyl(0.35, 7.0, (0, 0, -3.0)), cyl(0.35, 7.0, (7.5, -2.2, -3.0))]), SILVER)]
+
+
+def bead_dipped_yellow_on_0805():
+    """Yellow dipped bead with two wire leads (SP21 Phylon modem R82, hand-fitted) on KiCad's R_0805_2012Metric land:
+    Ø3.6 x 2.3 mm, tipped back so its face is seen from above, its centre 2.6 mm off the land toward footprint -Y as the
+    photos place it, the leads from its lower rim to the two pads. What the part is (tantalum or ceramic capacitor,
+    thermistor) is not read."""
+    bead = Part.makeSphere(1.0).transformGeometry(FreeCAD.Matrix(1.8, 0, 0, 0, 0, 1.15, 0, 0, 0, 0, 1.8, 0, 0, 0, 0, 1))
+    bead.rotate(Vector(0, 0, 0), Vector(1, 0, 0), -60)
+    bead.translate(Vector(0.25, 2.6, 2.3))
+    leads = [wire_between((s * 0.9125, 0.0, 0.05), (s * 0.7, 1.9, 1.3), 0.25) for s in (-1, 1)]
+    leads += [box(s * 0.9125 - 0.4, s * 0.9125 + 0.4, -0.25, 0.25, 0.0, 0.3) for s in (-1, 1)]
+    return [(bead, (0.82, 0.62, 0.16)), (Part.makeCompound(leads), SILVER)]
+
+
+MODEM_PHYLON = {
+    'PLCC-44_16.6x16.6mm_Signetics_P80C32IBAA': signetics_p80c32ibaa,
+    'PLCC-68_24.2x24.2mm_Phylon_0202': phylon_0202,
+    'PLCC-68_24.2x24.2mm_Phylon_PHY115P-2': phylon_phy115p2,
+    'GDT_3Electrode_D8.0mm_L13.0mm_Horizontal': gdt_3electrode_d8_l13,
+    'ModularJack_6P6C_Unshielded_Grey_H13mm': modular_jack_6p6c_grey_13mm,
+    'Header_1x13_P2.00mm_SideEntry_Windowed_Beige_OnJST_PH_S13B': lambda: header_2mm_side_windowed(13, (0.86, 0.76, 0.64)),
+    'Header_1x06_P2.00mm_SideEntry_Windowed_White_OnJST_PH_S6B': lambda: header_2mm_side_windowed(6, (0.93, 0.91, 0.86)),
+    'Transformer_EI30_LyingFlat_CopperBand_OnCHK_EI30-2VA': ei30_flat_copper_band,
+    'C_Film_Dipped_Red_18x4.5x12.5mm_OnC_Rect_P15.00mm': film_dipped_red_18x4p5,
+    'Varistor_Disc_DarkGreen_D10mm_W3mm_OnRV_Disc_P7.5mm': varistor_dark_green_d10,
+    'Bead_Dipped_Yellow_D3.6mm_Leaded_OnR_0805': bead_dipped_yellow_on_0805,
+}
+
 RETROFIT = {
     'Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm': wire_loop_insulated,
     'CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm': cp_lying_blue_c1x8,
@@ -3774,6 +4017,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in DPU2902.items()],
                             *[(k, v, True) for k, v in SATURN.items()],
                             *[(k, v, True) for k, v in JA00292.items()],
+                            *[(k, v, True) for k, v in MODEM_PHYLON.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

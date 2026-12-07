@@ -929,10 +929,11 @@ vendored_footprint(os.path.join(BEST_EFFORT, 'TC170C140AF-003', 'QFP-144_28x28mm
 
 
 # --- gull-wing / J-lead small-outline footprints ---------------------------------------------------------------------
-def so_footprint(name, n, body_w, body_l, pad_x, pad_l, pad_w, pitch, descr, tags, model_name, j_lead=False, gaps=()):
+def so_footprint(name, n, body_w, body_l, pad_x, pad_l, pad_w, pitch, descr, tags, model_name, j_lead=False, gaps=(),
+                 model_path=None):
     """Dual-row small-outline package, pins 1..n/2 down the -X side (pin 1 top-left), n/2+1..n up the +X side.
     body_w x body_l (x by y), pad centres at +/-pad_x, pad_l x pad_w. gaps: list of (after_pin_index, extra_mm) for
-    SOJ bodies with missing positions."""
+    SOJ bodies with missing positions. model_path: a full model path in place of tbd's model_name."""
     rows = n // 2
     ys, y = [], 0.0
     for i in range(rows):
@@ -960,7 +961,7 @@ def so_footprint(name, n, body_w, body_l, pad_x, pad_l, pad_w, pitch, descr, tag
     cx, cy = pad_x + pad_l / 2 + 0.25, max(hl, -ys[0] + pad_w / 2) + 0.25
     items.append(fp_rect(-cx, -cy, cx, cy, 'F.CrtYd', 0.05))
     items.append(fp_text('${REFERENCE}', 0, 0, 'F.Fab', min(1.0, body_w / 5), 0.15))
-    items.append(model(MODEL + model_name + '.wrl'))
+    items.append(model(model_path or MODEL + model_name + '.wrl'))
     write_fp(name, footprint(name, descr, tags, 'smd', items, -(cy + 0.8), cy + 0.8))
 
 # Toshiba SOP14-P-300-1.27A (TC74HC00AF, IC23): body 10.3 x 5.3 mm, lead span 7.8 +/-0.3, pitch 1.27, lead 0.43 wide,
@@ -2647,6 +2648,58 @@ def pad_oval_tht(num, x, y, sx, sy, drill, shape='oval'):
             f' (layers "*.Cu" "*.Mask"){rr} (remove_unused_layers no) (uuid "{U()}"))')
 
 
+# === SP21 A build: Phylon modem board (SKC-1000, rev A2A) ==================================================================
+def gdt_3electrode_fp():
+    """Three-electrode gas discharge arrester lying flat (Phylon modem ARR1): Ø8.0 x 13.0 mm body seen on the board
+    photos; its leads are under the body, so three leads in a row at 5.0 mm under the end caps and the centre band is
+    INFERRED (pin 2 the centre electrode)."""
+    name = 'GDT_3Electrode_D8.0mm_L13.0mm_P5.00mm_Horizontal'
+    items = [pad_tht(1, 0, 0, 1.8, 1.0, 'rect'), pad_tht(2, 5.0, 0, 1.8, 1.0), pad_tht(3, 10.0, 0, 1.8, 1.0)]
+    items.append(fp_rect(-1.5, -4.0, 11.5, 4.0, 'F.Fab', 0.1))
+    for x in (1.0, 4.2, 5.8, 9.0):                                     # caps, ceramics and centre band
+        items.append(fp_line(x, -4.0, x, 4.0, 'F.Fab', 0.1))
+    items.append(fp_rect(-1.61, -4.11, 11.61, 4.11, 'F.SilkS'))
+    items.append(fp_rect(-1.85, -4.35, 11.85, 4.35, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', 5.0, 0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'GDT_3Electrode_D8.0mm_L13.0mm_Horizontal.wrl'))
+    write_fp(name, footprint(name, 'Three-electrode gas discharge arrester, Ø8.0 x 13.0 mm, lying flat, three wire leads '
+                             'in a row at 5.0 mm (pin 2 the centre electrode). As fitted at ARR1 on the Phylon modem board of '
+                             'the Sega Super Prologue 21 (SKC-1000): body MEASURED on board photos (end caps, two white '
+                             'ceramics, centre band); lead count and pitch INFERRED (the leads are under the body).',
+                             'GDT gas discharge tube arrester surge 3-electrode telephone line', 'through_hole', items,
+                             -5.2, 5.2))
+
+
+def modular_jack_6p6c_127_fp():
+    """6-position side-entry modular jack whose PCB pins stand at 1.27 mm in two rows 2.54 mm apart (Phylon modem CN1 /
+    CN2): frame and numbering as KiCad's RJ25_Wayconn_MJEA-660X1_Horizontal (pin 1 at the origin, pins toward -X, the
+    even pins in the row nearer the opening, which faces +Y), with the 1.27 mm pitch the board's legends give
+    ('6' to '2' 5.1 mm). The pins are under the body; no pegs are seen."""
+    name = 'ModularJack_6P6C_Horizontal_P1.27mm_Staggered'
+    items = [pad_tht(n, -(n - 1) * 1.27, 2.54 if n % 2 == 0 else 0.0, 1.5, 0.9, 'rect' if n == 1 else 'circle')
+             for n in range(1, 7)]
+    cx, back, front = -3.175, -1.6, 14.2
+    items.append(fp_rect(cx - 8.0, back, cx + 8.0, front, 'F.Fab', 0.1))
+    items.append(fp_line(cx - 4.83, front, cx + 4.83, front, 'F.Fab', 0.3))           # the opening
+    s = 0.11
+    items += [fp_line(cx - 8.0 - s, back - s, cx + 8.0 + s, back - s, 'F.SilkS'),
+              fp_line(cx - 8.0 - s, back - s, cx - 8.0 - s, front, 'F.SilkS'),
+              fp_line(cx + 8.0 + s, back - s, cx + 8.0 + s, front, 'F.SilkS'),
+              fp_line(0.9, -1.0, 1.5, -1.0, 'F.SilkS'), fp_line(1.5, -1.0, 1.2, -0.5, 'F.SilkS'),
+              fp_line(1.2, -0.5, 0.9, -1.0, 'F.SilkS')]
+    items.append(fp_rect(cx - 8.25, back - 0.25, cx + 8.25, front + 0.25, 'F.CrtYd', 0.05))
+    items.append(fp_text('${REFERENCE}', cx, 7.0, 'F.Fab', 1.0, 0.15))
+    items.append(model(MODEL + 'ModularJack_6P6C_Unshielded_Grey_H13mm.wrl'))
+    write_fp(name, footprint(name, '6-position side-entry modular jack (RJ11 / RJ12 class), PCB pins at 1.27 mm in two '
+                             'rows 2.54 mm apart, pin 1 at the origin, pins toward -X, the even pins in the row nearer the '
+                             'opening (+Y), as KiCad\'s Wayconn MJEA-660X1 land with 1.27 mm in place of 1.02. Body 16.0 x '
+                             '15.8 mm, 13.0 mm tall, back 1.6 mm behind the pin-1 row. As fitted at CN1 / CN2 on the '
+                             'Phylon modem board of the Sega Super Prologue 21 (SKC-1000): pitch from the board\'s pin '
+                             'legends, body MEASURED on board photos; pin positions under the body INFERRED, no pegs seen.',
+                             'RJ11 RJ12 modular jack 6P6C telephone side entry 1.27mm', 'through_hole', items,
+                             back - 1.2, front + 1.0))
+
+
 def card_edge_plug_2x70_fp():
     """B401: the plug half of CardEdge_Socket_2x70_P1.27mm_Vertical_THT_CentreKey, straddling the board edge."""
     items = []
@@ -3226,6 +3279,27 @@ so_footprint('SSOP-16_4.4x6.6mm_P0.8mm', 16, 4.4, 6.6, 2.85, 1.45, 0.5, 0.8,
              'length, span and height from the ROHM short-form package catalogue; 4.4 mm width and 0.36 mm leads as ROHM '
              'SSOP-A practice, confirmed on a photo of IC501 of the Hitachi JA00292 CD drive board). Pads chosen here.',
              'SSOP SSOP-16 SSOP-A16 ROHM 0.8mm', 'SSOP-16_4.4x6.6mm_P0.8mm')
+
+# SP21 Phylon modem board (SKC-1000, rev A2A): its controller's land, line-side parts and long SO lands
+plcc_footprint('PLCC-44_16.6x16.6mm_P1.27mm_LongPads', 11, 16.59, 8.3, 2.3, 0.65,
+               'PLCC-44 (JEDEC MO-047, 16.6 mm body) with pads 2.3 x 0.65 mm centred +/-8.3 mm: the stock IPC inner pad '
+               'ends, the outer ends at +/-9.45 mm where the bright lead fillets of IC12 stop on the Sega Super Prologue 21 '
+               'Phylon modem board (photo measurement, ~0.6 mm beyond the stock land). 3D: that board\'s Signetics P80C32.',
+               'PLCC PLCC-44 J-lead long pads signetics 80C32 sega sp21', 'PLCC-44_16.6x16.6mm_Signetics_P80C32IBAA')
+gdt_3electrode_fp()
+modular_jack_6p6c_127_fp()
+# One long-pad SO land that takes 3.9 mm (JEDEC SOIC) and 5.3 mm (EIAJ SOP) bodies alike, as the Phylon modem board uses
+# for both: pads ~3.6 mm long reaching ~12.0 mm outside to outside (mean of six chips read on the board photo, 11.2-13.0).
+# The 3D model is KiCad's 3.9 mm SOIC; a 5.3 mm body (tbd's SOP-14_5.3x10.3mm) is set per part.
+for _n, _l, _soic in ((8, 4.9, 'SOIC-8_3.9x4.9mm_P1.27mm'), (14, 8.65, 'SOIC-14_3.9x8.7mm_P1.27mm'),
+                      (16, 9.9, 'SOIC-16_3.9x9.9mm_P1.27mm')):
+    so_footprint(f'SO-{_n}_3.9-5.3mm_P1.27mm_LongPads', _n, 3.9, _l, 4.2, 3.6, 0.6, 1.27,
+                 f'SO-{_n}, 1.27 mm pitch, one land for 3.9 mm (SOIC) and 5.3 mm (EIAJ SOP) bodies: pads 3.6 x 0.6 mm '
+                 'centred +/-4.2 mm (2.4 to 6.0 mm off the centre line, 12.0 mm outside to outside). As on the Phylon modem '
+                 'board of the Sega Super Prologue 21 (SKC-1000), where one pattern carries both body widths; MEASURED on a '
+                 'board photo (pad length ~3.6, span 11.2-13.0 over six chips). 3D: KiCad\'s 3.9 mm SOIC.',
+                 f'SO SOIC SOP SO{_n} long pads 1.27mm sega sp21', None,
+                 model_path=f'${{KICAD9_3DMODEL_DIR}}/Package_SO.3dshapes/{_soic}.step')
 
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)

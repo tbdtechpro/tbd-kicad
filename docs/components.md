@@ -1421,3 +1421,68 @@ close-ups reach about 17-20 px/mm.
       other end.
 - **Q501** stays on the stock SOT-89 body. Its leads span about 3.4 mm with a tab outline in the silkscreen, which
   is closer to SOT-89 than to a DPAK-class part.
+
+### Phylon modem board (SP21 SKC-1000, rev A2A), 2026-12-07
+
+Read on two third-party photos of the board (800 px each, about 4 px/mm), which stay in the TechDocs research tools
+and are used only to read sizes, layout and markings; they are not in this repository. One photo is oblique, so the
+research tools rectify it to board millimetres with a camera model fitted on the chips' lead pitches. Tall parts lean
+in it, and their heights come from that lean (±1 mm). Markings are measured from each chip's top face as the
+rectified photo shows it, and about 0.25 mm of blur is taken off each outline.
+
+- **IC12, Signetics P80C32IBAA:** `PLCC-44_16.6x16.6mm_P1.27mm_LongPads` with the body
+  `PLCC-44_16.6x16.6mm_Signetics_P80C32IBAA`.
+  - **Land:** the stock pads' inner ends with the outer ends at ±9.45 mm. Profiles across all four lead rows put the
+    bright fillets' outer edge at 9.4-9.5 mm from the centre, about 0.6 mm beyond the stock land's 8.85.
+  - **Body:** the JEDEC MO-047 PLCC-44 as the WD33C93BJM body, with white print: the block-S emblem,
+    P80C32IBAA / 2347D149440KB / (M)(C) INTEL 1980 / (M) SIGNETICS, and a faint dimple at pin 1.
+- **IC4, Phylon 0202, and IC5, Phylon PHY115P-2:** `PLCC-68_24.2x24.2mm_Phylon_0202` and
+  `PLCC-68_24.2x24.2mm_Phylon_PHY115P-2`, for the existing `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` land.
+  - **IC4:** pale grey print, a shade under the other two chips' white. It has the four-leaf emblem, PHYLØN over a
+    rule, then Ø202 / ©1992 / 9441MTG. The last glyph reads as G at 4 px/mm, but 6 is possible.
+  - **IC5:** white print, with the emblem as a white X, PHYLØN over a rule, then PHY115P-2 / EG/AA1422-1.1 / △ 9435.
+    It also has two round ejector marks, a plain one at the lower left and a faint one at the upper right (upright,
+    pin 1 at the top), and a pin-1 dimple.
+- **ARR1, three-electrode gas discharge arrester:** `GDT_3Electrode_D8.0mm_L13.0mm_P5.00mm_Horizontal` with the body
+  `GDT_3Electrode_D8.0mm_L13.0mm_Horizontal`.
+  - **Body:** Ø8.0 x 13.0 mm, lying flat. End caps 2.5 mm, white ceramic 3.2, a centre band 1.6, ceramic 3.2, end
+    cap 2.5, as the photos show it.
+  - **Land:** the leads are under the body, so three leads in a row at 5.0 mm, under the caps and the band, is
+    INFERRED. Pin 2 is the centre electrode.
+- **CN1, CN2, 6-position modular jacks:** `ModularJack_6P6C_Horizontal_P1.27mm_Staggered` with the body
+  `ModularJack_6P6C_Unshielded_Grey_H13mm`.
+  - **Land:** the frame and numbering of KiCad's Wayconn MJEA-660X1 land, with 1.27 mm in place of 1.02. The pin
+    legends printed beside the jacks put '6' and '2' 5.1 mm apart (4 x 1.27). The pins are under the body, and no
+    pegs are seen.
+  - **Body:** grey, 16.0 mm wide over the front collar, 15.8 deep and 13.0 tall (the height from the lean). Behind
+    the collar it steps up in three tiers, as the rear view shows. The top tier carries a six-slot comb with the
+    contact wires lying in it, over its rear 2/3. The tier widths and the plug opening are ESTIMATED.
+- **Bodies for stock lands:**
+  - **CNX1, CNX2, 2.0 mm side-entry headers:** `Header_1x13_P2.00mm_SideEntry_Windowed_Beige_OnJST_PH_S13B` and
+    `Header_1x06_P2.00mm_SideEntry_Windowed_White_OnJST_PH_S6B`, for KiCad's JST PH S-type lands.
+    - **Fit:** the pins (12 x 2.0 and 5 x 2.0 mm, measured) match the JST land. The housings do not match JST PH:
+      2.2 mm beyond the end pins (28.4 and 14.4 long), 8.2 deep, with the pins 0.6 mm in front of a low rear wall in
+      an open channel.
+    - **Top:** a window over each contact except the end ones, and a short slot in each end block.
+    - **Unknowns:** the family is not identified, and the 5.0 mm height is ESTIMATED.
+  - **T1, line transformer:** `Transformer_EI30_LyingFlat_CopperBand_OnCHK_EI30-2VA`, for KiCad's
+    `Transformer_CHK_EI30-2VA_1xSec` land as a STAND-IN. The photos show the body, not its pins.
+    - **Body:** an EI-30 core (25 x 30.3 mm) lying flat, from 3 to 13 mm up, centred on the land's pad field. The
+      coil sits on the centre leg with its yellow tape 3 mm proud of the core, under a 12 mm copper foil band, with
+      black bobbin cheeks at the ends of the window.
+    - **ESTIMATED:** the terminal rails under the core.
+  - **C1:** `C_Film_Dipped_Red_18x4.5x12.5mm_OnC_Rect_P15.00mm`, a red dipped film capacitor standing 12.5 mm tall,
+    for the stock 15 mm FKS3 land.
+  - **VR1:** `Varistor_Disc_DarkGreen_D10mm_W3mm_OnRV_Disc_P7.5mm`, a dark green Ø10 x 3 mm disc varistor standing
+    in the plane of its leads, for the stock `RV_Disc_D12mm_W5mm_P7.5mm` land.
+  - **R82:** `Bead_Dipped_Yellow_D3.6mm_Leaded_OnR_0805`, a yellow dipped bead Ø3.6 x 2.3 mm on two wire leads, for
+    the stock `R_0805_2012Metric` land.
+    - **Fit:** the part is hand-fitted. It is tipped back 2.6 mm off the land, as the photos place it. What the
+      part is has not been read.
+- **The SO chips' lands:** `SO-8_3.9-5.3mm_P1.27mm_LongPads`, `SO-14_...` and `SO-16_...`.
+  - **Pattern:** the board uses one long-pad pattern for 3.9 mm and 5.3 mm bodies alike. Pads are about 3.6 mm long
+    and reach 11.2-13.0 mm outside to outside over six chips (mean 12.0), so the land has 3.6 x 0.6 mm pads from 2.4
+    to 6.0 mm off the centre line.
+  - **Model:** KiCad's 3.9 mm SOIC. Set tbd's `SOP-14_5.3x10.3mm` per part for a 5.3 mm body.
+  - **IC13:** the SO-20 wide chip keeps KiCad's SOIC-20W land, whose 11.3 mm span is within the reading (12.2 ±
+    0.5).
