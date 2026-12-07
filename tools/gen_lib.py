@@ -2985,6 +2985,64 @@ def outline_silk_nopads_fp():
         'sp21 gu-2826 ic901', 'exclude_from_pos_files exclude_from_bom', items, -5.0, 5.0))
 
 
+# --- SP21 GU-2831-1 mixing board (Denon, A build) --------------------------------------------------------------------------
+def rca_2x1_stacked_black_fp():
+    """JK001 / JK004 / JK005 / JKX1 / JKX2: stacked RCA pair, black, housing from the photo, pins hidden (RCJ-22's kept)."""
+    jack_fp('RCA_Jack_2x1_Stacked_Horizontal_Black_18.0x13.5mm',
+            'Two RCA (phono) jacks stacked, right angle, black housing 18.0 wide x 13.5 deep x 27.5 mm tall, face at the '
+            'board edge 7.0 mm ahead of pin 1, barrels on axes about 6.7 and 20.7 mm up, solder lugs down its rear face; '
+            'opening toward -Y. As fitted five times (about 20 mm apart) along the edge of the Sega Super Prologue 21 '
+            'GU-2831-1 mixing board: housing, height and rear lugs MEASURED on one angled board photo (+/-1 mm); the pins '
+            "are hidden under the housing, so Same Sky RCJ-22's pattern is kept (pin 1 common sleeve, 2 lower-jack centre, "
+            '3 upper-jack centre, two mounting slots; ASSUMED). Maker not identified.',
+            'RCA phono jack stacked 2 right angle black sega sp21 gu-2831',
+            [('1', 0, 0, 1.2), ('2', -4.0, 3.25, 1.2), ('3', 4.0, 4.5, 1.2), ('', -7.25, 0.5, 0, 1.7, 3.0), ('', 7.25, 0.5, 0, 1.7, 3.0)],
+            (-9.0, -7.0, 9.0, 6.5), [(-4.15, -15.0, 4.15, -7.0)], 'RCA_Jack_2x1_Stacked_Horizontal_Black_18.0x13.5mm')
+
+
+# --- SP21 GU-2821-2 front-plate board (Denon, A build) ---------------------------------------------------------------------
+def relay_nec_ea2_fp():
+    """RL301: NEC (NEC TOKIN) EA2 DPDT signal relay, from the EA2 data sheet (August 2002)."""
+    items = []
+    for i in range(5):
+        items.append(pad_tht(str(i + 1), 0.0, 2.54 * i, 1.6, 0.8, 'rect' if i == 0 else 'circle'))
+        items.append(pad_tht(str(10 - i), 7.62, 2.54 * i, 1.6, 0.8))
+    x0, x1, y0, y1 = 3.81 - 4.6, 3.81 + 4.6, 5.08 - 7.1, 5.08 + 7.1
+    items += [fp_rect(x0, y0, x1, y1, 'F.Fab', 0.1), fp_rect(x0 - 0.11, y0 - 0.11, x1 + 0.11, y1 + 0.11, 'F.SilkS'),
+              fp_rect(x0 + 0.4, y0 + 0.4, x1 - 0.4, y0 + 0.9, 'F.Fab', 0.1),          # the index bar by pins 1 / 10
+              fp_rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 3.81, 5.08, 'F.Fab', 1.0, 0.15), model(MODEL + 'Relay_DPDT_NEC_EA2-12_Orange.wrl')]
+    name = 'Relay_DPDT_NEC_EA2'
+    write_fp(name, footprint(
+        name, 'NEC (NEC TOKIN) EA2 series DPDT signal relay, through hole: 10 pins (1-5 and 10-6) on a 2.54 mm grid in two '
+        'rows 7.62 mm apart, Ø0.8 mm holes, body 14.2 x 9.2 x 5.4 mm max centred on the pins; non-latching coil 1 (+) / '
+        '10 (-), contacts on 2-4 and 7-9, 5 / 6 used by the latching types; index mark at the pin 1 / 10 end. From NEC '
+        "TOKIN's EA2 data sheet (0141EMDD03VOL01E, August 2002). As fitted at RL301 (EA2-12) of the Sega Super Prologue 21 "
+        'GU-2821-2 card.', 'relay DPDT signal NEC TOKIN EA2 EA2-12 sega sp21 gu-2821', 'through_hole', items, -3.0, 13.2))
+
+
+def adjustable_3x_block_fp():
+    """LF011 / LF01X: green block with three slotted dark-grey adjusters; pins hidden (two per section assumed)."""
+    items = []
+    for i, y in enumerate((-8.4, 0.0, 8.4)):
+        items.append(pad_tht(str(i + 1), -2.5, y, 1.8, 1.0, 'rect' if i == 0 else 'circle'))
+        items.append(pad_tht(str(6 - i), 2.5, y, 1.8, 1.0))
+    items += [fp_rect(-4.2, -13.1, 4.2, 13.1, 'F.Fab', 0.1), fp_rect(-4.31, -13.21, 4.31, 13.21, 'F.SilkS'),
+              fp_rect(-4.7, -13.6, 4.7, 13.6, 'F.CrtYd', 0.05), fp_text('${REFERENCE}', 0, 4.2, 'F.Fab', 0.8, 0.12, 90),
+              model(MODEL + 'Filter_Adjustable_3x_Block_Green_8.4x26.2x12mm.wrl')]
+    items += [fp_circle(0, y, 3.25, 'F.Fab', 0.1) for y in (-8.4, 0.0, 8.4)]
+    name = 'Filter_Adjustable_3x_Block_8.4x26.2mm_P8.40mm'
+    write_fp(name, footprint(
+        name, 'Green moulded block 8.4 x 26.2 mm, about 12 mm tall, with three flush Ø6.5 mm dark-grey adjusters (each '
+        'with a short slot) at 8.4 mm pitch: a 3-section adjustable-core LC filter (variable inductors) INFERRED from '
+        "Denon's 'LF' designator (pots are 'VR' on the sister boards), the matte sintered look of the adjusters and their "
+        'differently set slots; 3-gang trimmers not excluded. As fitted twice (LF011 and its twin) on the Sega Super '
+        'Prologue 21 GU-2821-2 card: body, height and adjusters MEASURED on one angled board photo (+/-0.5 mm); the pins '
+        'are hidden, two per section on rows 5.0 mm apart ASSUMED. Part not identified.',
+        'filter LC adjustable inductor coil trimmer block 3 section green sega sp21 gu-2821 lf011', 'through_hole', items,
+        -14.6, 14.6))
+
+
 card_edge_plug_2x70_fp()
 btob_2x35_fp()
 sip9_flat_fp()
@@ -3003,6 +3061,9 @@ rca_single_sidelug_fp()
 mdin4_reartab_fp()
 filter_4pin_block_fp()
 outline_silk_nopads_fp()
+rca_2x1_stacked_black_fp()
+relay_nec_ea2_fp()
+adjustable_3x_block_fp()
 
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)

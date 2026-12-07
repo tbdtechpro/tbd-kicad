@@ -1127,3 +1127,70 @@ point by (P - (-12.7, 91.5)) * h / (162 - h); the positions below have that take
   `C_Dipped_RedBrown_BentFlat_OnC_Disc_P2.50mm`. The wire links take `Jumper_Wire_Bare_OnR_Axial_P5.08mm`, `P7.62mm`,
   `P10.16mm`, `P12.70mm`, `P15.24mm` and `P20.32mm` on the stock axial land of that pitch: a bare tinned wire 0.6 mm
   above the board.
+
+### GU-2831-1 mixing board (Denon, A build), 2026-12-06
+
+Measured on two third-party photos of the board (the ConsoleMods wiki's: the whole component side, angled, ~14-15 px/mm,
+and a close-up in the unit), which stay in the TechDocs research tools and are used only to read markings, layouts and
+lands; they are not in this repository. The board's survey frame: 53.03 x 246.91 mm, origin at the top-left corner, the
+jacks along the right edge. The camera sat about 204 mm above board point (-29.2, 128.6); raised features read
+displaced away from it, and the figures below have that taken out.
+
+- **IC1X, Toshiba TC9273F-004**: stock `SOP-28_8.4x18.16mm_P1.27mm` holds. Its pads, 11.1 mm apart and 2.3 mm long,
+  span 13.4 mm, as the soldered pads read in the photo (13.5), and take the SOP28-P-450-1.27's 11.8 mm over the leads
+  and 1.0 mm feet (Toshiba data sheet, 1998-05-15). Body `SOP-28_8.4x18.16mm_TC9273F-004_LotUnread`: 18.5 x 8.8 x 2.4 mm
+  on 0.1 as the data sheet, marked 'TOSHIBA' / 'TC9273F-004' / 'JAPAN' where the photo shows the three lines (the T and
+  the 7 of the type are faint; the identification fills them), the lot after 'JAPAN' left off.
+- **IC1, IC2, IC7, IC10, ICX1, ICX2**: their lead rows read 7.3-7.7 mm apart, the 5.3 mm (208 mil) EIAJ SOP-8: stock
+  `SOIC-8_5.3x5.3mm_P1.27mm` with its stock model; no marking legible.
+- **JK001 / JK004 / JK005 / JKX1 / JKX2**: `RCA_Jack_2x1_Stacked_Horizontal_Black_18.0x13.5mm` with a body of the same name.
+  Black housings 18.0 mm wide and 13.5 deep from the board edge (the rear base at x ~39.5, the silkscreen at 38.8),
+  about 27.5 mm tall (the rear face projects 11 mm in the photo), with tinned lugs bent down the rear face in two
+  columns about 6 mm apart. Their board pins are hidden; Same Sky RCJ-22's pattern is kept (ASSUMED), so the land
+  replaces only the outline and the body. At rotation 270 with the face at the board edge: pin 1 at (46.03, housing
+  centre y).
+- **JK00X**, the green key-control jack: the photo shows a black body on the board and a green front housing and
+  bezel at the edge; its pins are hidden. Body `Jack_3.5mm_Green_OnSTX-3120-3B` on the Kycon land, sizes ESTIMATED.
+- **VR3 / VRX1 / VRX2**: blue-grey cases about 14.5 mm wide, 12.5 mm tall and 6-7 mm deep with a Ø6 slotted shaft
+  reaching about 8 mm past the edge; pins hidden. Body `Potentiometer_BlueGrey_SlottedShaft_OnRK09K` on the stock RK09K
+  land (front face at the land's x -3.4); at rotation 180 the land's origin at x 41.8 puts that face at 45.2, as in the
+  photo.
+- **SWX1**: a blue piano DIP switch, eight cream levers at 2.54 mm on the face toward the board edge, body about 8.4 mm
+  tall. The stock piano land draws its levers at -X, so it goes at rotation 180 for them to face the edge. Body
+  `SW_DIP_SPSTx08_Piano_Blue`.
+- **CN105B**: JST PH class. Its three openings read 2.0 mm apart after parallax, and the housing's top face is 7.9 mm long
+  (8.0 for a B3B-PH-K); the extra 1.75 mm that made it look XH-length is its end wall, which the camera sees.
+- **LF001 / LF002, D1 / D2, TR5**: not resolvable in these photos (LF001 / LF002 are under C182's can, D1 / D2 are
+  standing parts with bent leads, dark bodies, type unread, TR5 is in a jack's shadow); the stand-ins stay.
+- **The GU-2825-3's IC64**: Hitachi HD74HC14FP, '(Hitachi emblem) 4F2T / HC14', readable on this board's in-situ photo
+  where the GU-2825-3 lies over it with 'C64' beside the chip. Body `SOP-14_5.3x10.3mm_HD74HC14FP_4F2T`, laid out as the
+  HC08 of the same family.
+
+### GU-2821-2 front-plate board (Denon, A build), 2026-12-06
+
+Measured on one third-party photo of the board (the ConsoleMods wiki's, the component side, angled, ~15 px/mm), which
+stays in the TechDocs research tools and is used only to read markings, layouts and lands; it is not in this repository.
+The board's survey frame: 49.63 x 190.09 mm, origin at the top-left corner. The camera sat about 184 mm above board
+point (-19.9, 96.0); the figures below have its parallax taken out.
+
+- **RL301, NEC EA2-12**: `Relay_DPDT_NEC_EA2` from NEC TOKIN's EA2 data sheet (0141EMDD03VOL01E, August 2002): 10 pins,
+  1-5 and 10-6, on a 2.54 mm grid in two rows 7.62 mm apart, Ø0.8 mm holes; body 14.2 x 9.2 x 5.4 mm max; non-latching
+  coil on 1 (+) / 10 (-), contacts on 2-4 / 7-9, 5 / 6 for the latching types; the index bar at the pin 1 / 10 end.
+  KiCad's Kemet EC2 land (the successor, rows 5.08 mm apart) does not fit. Body `Relay_DPDT_NEC_EA2-12_Orange`: orange
+  as in the photo, the bar and 'EA2-12' / 'NEC' / 'JAPAN' laid out as the data sheet's marking drawing, the date code
+  unread and left off. On the board the marking reads upside down with the bar at the right (+x) end, so pin 1 is at the
+  right: rotation 270, pin 1 at (23.03, 167.24), the pin field centred on the measured body (17.95, 171.05).
+- **LF011 and its twin (LF01X)**: `Filter_Adjustable_3x_Block_8.4x26.2mm_P8.40mm` with
+  `Filter_Adjustable_3x_Block_Green_8.4x26.2x12mm`. One green moulded body each, 8.4 x 26.2 mm at board level and about
+  12 mm tall, with three Ø6.5 mm matte dark-grey adjusters flush in round wells at 8.4 mm pitch, each with a short slot,
+  the slots set at different angles. Read as 3-section adjustable-core LC filters (variable inductors), INFERRED:
+  Denon labels it 'LF' while its pots are 'VR' (VR3 on the GU-2831-1), the adjusters look like sintered ferrite rather
+  than moulded plastic, the differing slot angles mark individually set adjusters, and no wire entries show on the
+  visible faces (not terminal blocks). 3-gang trimmers are not excluded. Pins are hidden: two per section on rows 5.0 mm
+  apart are ASSUMED. At rotation 0: LF011 centred at (23.95, 146.6), the twin at (36.4, 146.6).
+- **The seven SOP-8s**: the 5.3 mm EIAJ body, on stock `SOIC-8_5.3x5.3mm_P1.27mm` with its stock model; markings not
+  legible.
+- **Headers**: the families hold against the photo once its parallax and the visible end walls are taken out. The orange
+  7-pin's top is 15.5 mm long (PH 7 is 16.0, XH 19.9). The black 3-pin above it has 2.5 mm pitch (XH), the next black
+  3-pin 2.0 mm (PH), the black 5-pin 2.5 mm (XH). CN107A is XH 5 (2.61 apparent for 2.5). CN105A is PH 3 (2.0 mm, a 7.7
+  mm top; the GU-2831-1's CN105B it mates with is PH too). CN419 is a 2.0 mm 3-pin (PH).

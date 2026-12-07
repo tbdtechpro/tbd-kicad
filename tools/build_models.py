@@ -2130,6 +2130,10 @@ GU2825_3 = {
     'D_SMA_B72': lambda: diode_sma_marked('B72'),
     'Fuse_SMD_White_6.3x2.5mm_OnFuse_2920': fuse_white_6x25,
     'R_Array_SIP11_Standing_Black': sip11_standing_black,
+    # IC64: Hitachi HD74HC14FP, '(Hitachi) 4F2T / HC14', read on the GU-2831-1's in-situ photo where this card lies over
+    # it (its own photo shows the top blank); laid out as the HC08 of the same family
+    'SOP-14_5.3x10.3mm_HD74HC14FP_4F2T': lambda: hitachi_sop14('4F2T', 'HC14', 0.95, -0.93, (-2.33, 1.0), (-1.03, -2.03),
+                                                               ((3.38, 1.7, 0.42), (-3.62, -1.47, 0.35))),
 }
 
 
@@ -2232,6 +2236,121 @@ GU2826 = {
     'C_Film_Dipped_RedBrown_BentFlat_Lean_OnC_Rect_P5.00mm': lambda: film_bentflat(1.8),
     'C_Dipped_RedBrown_BentFlat_OnC_Disc_P2.50mm': dipped_bentflat_disc,
     **{f'Jumper_Wire_Bare_OnR_Axial_P{p:.2f}mm': (lambda p=p: wire_link(p)) for p in (5.08, 7.62, 10.16, 12.70, 15.24, 20.32)},
+}
+
+
+# --- SP21 GU-2831-1 mixing board (Denon, A build) ------------------------------------------------------------------------
+def rca_2x1_stacked_black():
+    """JK001 / JK004 / JK005 / JKX1 / JKX2 in the frame of tbd's RCA_Jack_2x1_Stacked_Horizontal_Black_18.0x13.5mm (pin 1
+    at the origin, opening toward 3D +Y, face 7.0 mm ahead): black housing 18.0 x 13.5 x 27.5 mm with a groove between
+    the jacks, Ø8.3 barrels 8 mm ahead with Ø10.2 collars on axes 6.7 / 20.7 mm, and tinned solder lugs bent down the
+    rear face (two per jack, as the photo shows them; the board pins are the RCJ-22's, under the housing)."""
+    face, rear = 7.0, 7.0 - 13.5
+    body = box(-9.0, 9.0, rear, face, 0.0, 27.5).cut(box(-9.1, 9.1, face - 0.6, face + 0.1, 13.4, 14.0))
+    g = [(body, BLACK)]
+    for z in (6.7, 20.7):
+        rca_barrel(g, 0.0, face, z, 8.0, 10.2, 1.4)
+    lugs = []
+    for x, z in ((-3.2, 24.0), (2.8, 24.0), (-3.2, 14.5), (2.8, 14.5)):
+        lugs += [box(x - 0.9, x + 0.9, rear - 1.6, rear, z - 0.15, z + 0.15), box(x - 0.9, x + 0.9, rear - 1.6, rear - 1.3, z - 4.0, z)]
+    g.append((Part.makeCompound(lugs), SILVER))
+    pins = [cyl(0.5, 4.5, (0, 0, -4.0)), cyl(0.5, 4.5, (-4.0, -3.25, -4.0)), cyl(0.5, 4.5, (4.0, -4.5, -4.0))]
+    pins += [box(x - 0.2, x + 0.2, -1.75, 0.75, -3.3, 0.5) for x in (-7.25, 7.25)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+JACK_GREEN = (0.30, 0.62, 0.42)
+
+
+def jack35_green_onstx():
+    """JK00X (key-control jack) on tbd's Jack_3.5mm_Kycon_STX-3120-3B_Horizontal land (pin 1 at the origin, opening toward
+    3D +Y, body front 3.0 mm ahead): black body 12 x 10.6 mm, 10 mm tall, behind a green front housing 13 x 2 x 13 mm
+    and a green round bezel Ø8 x 3.5 mm on an axis 6 mm up, as the photo's colours; sizes ESTIMATED, pins the Kycon's."""
+    bez = cyl(4.0, 3.5, (0, 3.0, 6.0), (0, 1, 0)).cut(cyl(1.8, 4.0, (0, 2.9, 6.0), (0, 1, 0)))
+    g = [(box(-6.0, 6.0, -7.6, 1.0, 0.0, 10.0), BLACK), (box(-6.5, 6.5, 1.0, 3.0, 0.0, 13.0).cut(cyl(1.8, 3.0, (0, 0.5, 6.0), (0, 1, 0))), JACK_GREEN),
+         (bez, JACK_GREEN)]
+    g.append((Part.makeCompound([box(x - 0.5, x + 0.5, -y - 0.25, -y + 0.25, -3.5, 0.5) for x, y in ((0, 0), (-5, 5), (5, 5))]), SILVER))
+    return g
+
+
+def pot_slotted_onrk09k():
+    """VR3 / VRX1 / VRX2 on the stock Potentiometer_Alps_RK09K_Single_Horizontal land (pins 1-3 at x 0, the shaft toward
+    -X): a blue-grey case 6.5 deep x 14.5 wide x 12.5 mm tall from the land's body front (x -3.4), a bushing and a Ø6
+    slotted shaft reaching 15.8 mm past that face (about 8 mm past the board edge as the card is placed), from the
+    photo with the parallax taken out; pins the RK09K's."""
+    yc, ax = -2.5, 6.5
+    g = [(rounded_box(-3.4, 3.1, yc - 7.25, yc + 7.25, 0.0, 12.5, 0.4, r_top=0.4), (0.36, 0.40, 0.50)),
+         (cyl(3.6, 2.5, (-3.4, yc, ax), (-1, 0, 0)), NICKEL)]
+    shaft = cyl(3.0, 13.3, (-5.9, yc, ax), (-1, 0, 0)).cut(box(-19.4, -18.2, yc - 3.1, yc + 3.1, ax - 0.4, ax + 0.4))
+    g.append((shaft, (0.25, 0.25, 0.27)))
+    legs = [box(-0.4, 0.4, -y - 0.25, -y + 0.25, -3.5, 0.5) for y in (0, 2.5, 5.0)]
+    legs += [box(3.1, 3.5, -y - 0.6, -y + 0.6, -3.5, 6.0) for y in (-2.5, 7.5)]
+    g.append((Part.makeCompound(legs), SILVER))
+    return g
+
+
+def dip8_piano_blue():
+    """SWX1 on the stock SW_DIP_SPSTx08_Piano_10.8x21.88mm_W7.62mm_P2.54mm land (pins 1-8 at x 0, 9-16 at x 7.62, the
+    levers out of the -X face as the land's outline): blue body 10.8 x 21.88 x 8.4 mm (height from the photo's parallax),
+    eight cream levers at the top of that face."""
+    g = [(rounded_box(-1.59, 9.21, -19.83, 2.05, 0.4, 8.4, 0.3, r_top=0.3), (0.22, 0.36, 0.74))]
+    g.append((Part.makeCompound([box(-3.39, -1.59, -2.54 * i - 0.6, -2.54 * i + 0.6, 6.2, 7.8) for i in range(8)]), (0.92, 0.86, 0.66)))
+    g.append((Part.makeCompound([box(x - 0.25, x + 0.25, -2.54 * i - 0.15, -2.54 * i + 0.15, -3.0, 0.4)
+                                 for x in (0, 7.62) for i in range(8)]), SILVER))
+    return g
+
+
+def relay_nec_ea2_marked():
+    """RL301: NEC EA2-12 in the frame of tbd's Relay_DPDT_NEC_EA2 (pins 1-5 at x 0, 10-6 at x 7.62, 2.54 mm apart toward
+    footprint +Y): orange cover 14.0 x 9.0 mm, 5.0 mm tall on 0.4 (data sheet 14.2 x 9.2 x 5.4 max), the black index bar
+    at the pin 1 / 10 end and 'EA2-12' / 'NEC' / 'JAPAN' laid out as the data sheet's marking drawing (date code unread,
+    left off); 0.5 x 0.25 mm leads 3.5 mm long. Built upright (bar at the left, pin 1 lower left) and turned into the
+    footprint frame."""
+    top, ink = 5.4, (0.28, 0.10, 0.05)
+    up = [(rounded_box(-7.0, 7.0, -4.5, 4.5, 0.4, top, 0.3, r_top=0.3), (0.90, 0.42, 0.12)),
+          (box(-6.3, -5.7, -3.6, 3.6, top, top + 0.03), (0.10, 0.08, 0.07))]
+    for text, x, y, w, h, font in (('EA2-12', -4.6, 2.3, 4.6, 1.3, FONT), ('NEC', -4.6, 0.45, 3.0, 1.1, FONT_BOLD),
+                                   ('JAPAN', -4.6, -1.55, 3.6, 1.1, FONT)):
+        silk(up, text, x, y, top, colour=ink, align='l', font=font, fit=(w, h))
+    g = [(moved(rotz(s, -90), 3.81, -5.08, 0), c) for s, c in up]
+    g.append((Part.makeCompound([box(x - 0.125, x + 0.125, -2.54 * i - 0.25, -2.54 * i + 0.25, -3.1, 0.4)
+                                 for x in (0.0, 7.62) for i in range(5)]), SILVER))
+    return g
+
+
+def adjustable_3x_block_green():
+    """LF011 / LF01X in the frame of tbd's Filter_Adjustable_3x_Block_8.4x26.2mm_P8.40mm (centre at the origin): green
+    moulded block 8.4 x 26.2 x 12 mm with three Ø6.5 mm matte dark-grey adjusters flush in shallow round wells at 8.4 mm
+    pitch, each with a 3.5 mm slot (set as LF011's: across, along, across), and six leads at the assumed pads."""
+    top = 12.0
+    body = rounded_box(-4.2, 4.2, -13.1, 13.1, 0.3, top, 0.5, r_top=0.4)
+    discs, ang = [], (0.0, 90.0, 0.0)
+    for (y, a) in zip((8.4, 0.0, -8.4), ang):
+        body = body.cut(cyl(3.5, 1.0, (0, y, top - 0.6)))
+        d = cyl(3.25, 0.5, (0, y, top - 0.6)).cut(moved(rotz(box(-1.75, 1.75, -0.3, 0.3, 0, 0.5), a), 0, y, top - 0.4))
+        discs.append(d)
+    g = [(body, (0.20, 0.62, 0.30)), (Part.makeCompound(discs), (0.30, 0.30, 0.31))]
+    g.append((Part.makeCompound([cyl(0.4, 3.6, (x, -y, -3.3)) for x in (-2.5, 2.5) for y in (-8.4, 0.0, 8.4)]), SILVER))
+    return g
+
+
+GU2821 = {
+    'Relay_DPDT_NEC_EA2-12_Orange': relay_nec_ea2_marked,
+    'Filter_Adjustable_3x_Block_Green_8.4x26.2x12mm': adjustable_3x_block_green,
+}
+
+
+GU2831 = {
+    # IC1X: Toshiba TC9273F-004, SOP28-P-450-1.27 (data sheet: 18.5 x 8.8 x 2.4 mm on 0.1, 11.8 over the leads, 0.43 leads,
+    # 1.0 feet) on the stock SOP-28_8.4x18.16mm land; marking measured on the GU-2831-1 photo, lot line unread
+    'SOP-28_8.4x18.16mm_TC9273F-004_LotUnread': lambda: qfp_marked(18.5, 8.8, 2.4, 14, 0, 1.27, 0, 11.8, 0.43,
+        [('TOSHIBA', -4.4, 2.55, 6.6, 1.3, FONT_BOLD), ('TC9273F-004', -4.4, 0.75, 10.2, 1.3, FONT), ('JAPAN', -4.4, -0.95, 3.2, 1.1, FONT)],
+        standoff=0.1, zs=1.3, foot=1.0),
+    'RCA_Jack_2x1_Stacked_Horizontal_Black_18.0x13.5mm': rca_2x1_stacked_black,
+    'Jack_3.5mm_Green_OnSTX-3120-3B': jack35_green_onstx,
+    'Potentiometer_BlueGrey_SlottedShaft_OnRK09K': pot_slotted_onrk09k,
+    'SW_DIP_SPSTx08_Piano_Blue': dip8_piano_blue,
 }
 
 
@@ -3031,6 +3150,8 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in GU2825_2.items()],
                             *[(k, v, True) for k, v in GU2825_3.items()],
                             *[(k, v, True) for k, v in GU2826.items()],
+                            *[(k, v, True) for k, v in GU2831.items()],
+                            *[(k, v, True) for k, v in GU2821.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),
