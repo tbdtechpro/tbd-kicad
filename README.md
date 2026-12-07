@@ -220,6 +220,7 @@ Requires KiCad 9.0 (the files use the 9.0 formats).
 2. In KiCad, open *Preferences > Configure Paths* and add a variable `TBD_KICAD_DIR` whose value is that directory.
    The footprints reference their 3D models as `${TBD_KICAD_DIR}/lib/3d/...`, so without it the models do not show.
    The best-effort datasheets in `docs/datasheets/` are linked from their symbols through the same variable.
+   Japanese (`_ja`) and French (`_fr`) machine translations sit beside them; the English edition prevails.
 3. *Preferences > Manage Symbol Libraries*, Global tab: add `${TBD_KICAD_DIR}/lib/tbd.kicad_sym` with nickname `tbd`.
 4. *Preferences > Manage Footprint Libraries*, Global tab: add `${TBD_KICAD_DIR}/lib/tbd.pretty` with nickname `tbd`.
 
