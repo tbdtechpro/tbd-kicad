@@ -1253,3 +1253,16 @@ displaced.
 - **MiniMELF parts**, colours as the photo: D1 / D3 / DX1 `D_MiniMELF_Black` (grey cathode band at pad 1), D4
   `D_MiniMELF_Glass` (clear glass, copper-coloured element, black band), R1 / R2 `R_MiniMELF_Tan` on the
   `R_MiniMELF_MMA-0204` land. The bands were not read; the models put them at pad 1.
+
+### Retrofit bodies (GU-2831-1, GU-2825-1), 2026-12-06
+
+- **GU-2831-1 JWX1**: `Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm` on the stock P5.08 axial land (the pads read
+  4.5 mm apart): a Ø1.0 black insulated wire arched about 3.4 mm high, tinned ends down the holes. The photo is soft
+  there: the dark loop is the clearest reading, but a light arc beside it could also be the wire.
+- **GU-2831-1 W1 / W2 / W3**: no body. The pads are bare, solder-filled, in the whole-board photo (the harness was cut
+  off). The close-up in the unit shows the orange / black / red harness soldered there, but not which wire goes on
+  which pad, and the wires belong to the cable, not the board.
+- **GU-2825-1 C1X8**: `CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm` on the stock D5 P2.50 land: a blue D5 x
+  11 can bent over flat toward the board's left edge (model +Y at the survey's rotation 90), its axis 0.9 mm to the -X
+  side of pad 1 (2.2 mm off the pads' centre, as the photo shows), a grey vent end and minus stripe, the leads bent
+  from its bottom into the pads.

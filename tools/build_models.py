@@ -2468,6 +2468,37 @@ def melf_coloured(kind):
     return g
 
 
+def wire_loop_insulated(p=5.08, colour=(0.09, 0.09, 0.10)):
+    """GU-2831-1 JWX1: an insulated wire loop on a stock R_Axial land of pitch p (pad 1 at the origin, pad 2 at +p X): Ø1.0
+    insulation arched over the pads (2.5 mm above them at the top), tinned Ø0.6 ends down the holes."""
+    R, z0, zt, n = p / 2, 0.9, 3.4, 12                          # wire axis 0.9 up at the pads, 3.4 at the top
+    pts = [(R - R * math.cos(math.pi * i / n), 0.0, z0 + (zt - z0) * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    segs = [wire_between(pts[i], pts[i + 1], 0.5) for i in range(n)] + [Part.makeSphere(0.5, Vector(*q)) for q in pts[1:-1]]
+    ends = [cyl(0.3, 3.0 + z0, (x, 0, -3.0)) for x in (0, p)]
+    return [(Part.makeCompound(segs), colour), (Part.makeCompound(ends), (0.82, 0.82, 0.80))]
+
+
+def cp_lying_blue_c1x8():
+    """GU-2825-1 C1X8 on the stock CP_Radial_D5.0mm_P2.50mm land (pad 1 + at the origin, pad 2 at +2.5 X): a blue
+    D5 x 11 mm can bent over to lie on the board, its axis along model +Y (the board's -x at the survey's rotation 90)
+    from 0.8 to 11.8 mm and 0.9 mm to the -X side of pad 1 (2.2 mm off the pads' centre, as the photo shows it), a grey
+    vent end and minus stripe, the leads bent from its bottom into the pads."""
+    ax, r = -0.9, 2.5
+    can = cyl(r, 11.0, (ax, 0.8, r), (0, 1, 0))
+    g = [(can, (0.14, 0.24, 0.58)), (cyl(r - 0.4, 0.05, (ax, 11.8, r), (0, 1, 0)), (0.62, 0.62, 0.64)),
+         (box(ax + 1.2, ax + 2.2, 1.0, 11.6, r + 1.9, r + 2.45).common(cyl(r + 0.02, 11.0, (ax, 0.8, r), (0, 1, 0))), (0.60, 0.62, 0.66))]
+    leads = [cyl(0.25, 3.0 + r, (x, 0, -3.0)) for x in (0.0, 2.5)]
+    leads += [wire_between((0.0, 0, r), (ax - 1.25, 0.8, r), 0.25), wire_between((2.5, 0, r), (ax + 1.25, 0.8, r), 0.25)]
+    g.append((Part.makeCompound(leads), SILVER))
+    return g
+
+
+RETROFIT = {
+    'Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm': wire_loop_insulated,
+    'CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm': cp_lying_blue_c1x8,
+}
+
+
 XR650 = {
     'Converter_DCDC_Yamaha_PCD-2012_OnTHN30': pcd2012_onthn30,
     'L_Drum_Black_D5.6mm_151_OnSDR0604': drum_151_onsdr0604,
@@ -3305,6 +3336,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in GU2821.items()],
                             *[(k, v, True) for k, v in GU2831_3.items()],
                             *[(k, v, True) for k, v in XR650.items()],
+                            *[(k, v, True) for k, v in RETROFIT.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),
