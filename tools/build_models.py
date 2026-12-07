@@ -2802,6 +2802,130 @@ SATURN = {
     'Sega_Saturn_Controller_Socket_Pair_P45.2mm': lambda: saturn_socket(2),
 }
 
+# --- Hitachi JA00292 'MECHA PWB' (the SP21 CD drive's control board; two phone photos and close-ups) ---------------------
+FIN_GREY = (0.60, 0.61, 0.62)
+INK_DARK = (0.13, 0.13, 0.14)
+TRIM_WHITE = (0.93, 0.92, 0.87)
+CP_BROWN = (0.50, 0.33, 0.20)
+FFC_GREY = (0.80, 0.80, 0.78)
+FFC_BEIGE = (0.86, 0.79, 0.63)
+
+
+def sdip_m24_ba6798s():
+    """ROHM BA6798S in SDIP-M24 for tbd's SDIP-24_W15.24mm_P1.778mm_ROHM_SDIP-M24 (KiCad DIP frame: pin 1 at the origin):
+    body 23.8 x 12.0 mm, 5.3 mm tall on 0.5, the U-notches (R1.8, 18.8 apart) through it at both ends, the grey fin as
+    the top face inset 0.75 mm along the long sides, and 24 leads stepping out to the 15.24 mm rows (ROHM data sheet).
+    Built upright (pin 1 lower left) and turned -90. Marking 'BA6798S / 436 101' in dark ink on the grey top, as the
+    side photo shows it; sizes and places from the top-down photo."""
+    def notched(shape, z0, z1):
+        for s in (-1, 1):
+            shape = shape.cut(box(min(s * 9.4, s * 12.5), max(s * 9.4, s * 12.5), -1.8, 1.8, z0 - 0.1, z1 + 0.1))
+            shape = shape.cut(cyl(1.8, z1 - z0 + 0.2, (s * 9.4, 0, z0 - 0.1)))
+        return shape
+    top = 5.3
+    parts = [(notched(box(-11.9, 11.9, -6.0, 6.0, 0.5, top), 0.5, top), DARK),
+             (notched(box(-11.9, 11.9, -5.25, 5.25, top, top + 0.05), top, top + 0.05), FIN_GREY)]
+    silk(parts, 'BA6798S', -1.5, 0.8, top + 0.05, colour=INK_DARK, fit=(10.4, 2.3))
+    silk(parts, '436 101', -1.3, -1.95, top + 0.05, colour=INK_DARK, fit=(9.9, 1.9))
+    leads = []
+    for i in range(12):
+        x = (i - 5.5) * 1.778
+        for s in (-1, 1):
+            leads.append(box(x - 0.45, x + 0.45, min(s * 5.9, s * 7.745), max(s * 5.9, s * 7.745), 1.55, 1.8))
+            leads.append(box(x - 0.275, x + 0.275, min(s * 7.495, s * 7.745), max(s * 7.495, s * 7.745), -3.0, 1.8))
+    parts.append((Part.makeCompound(leads), SILVER))
+    return [(moved(rotz(s, -90), 7.62, -9.779, 0), c) for s, c in parts]
+
+
+def trimmer_6mm_upright(mark):
+    """A white upright side-adjust trimmer on the stock Potentiometer_Runtron_RM-063_Horizontal land (pins 1 / 3 at
+    model (0, 0) / (5, 0), the wiper at (2.5, -2.5)), its knob toward model +Y (footprint -Y, out over the board edge
+    3.9 mm ahead of the outer pins on the JA00292): a Ø6.6 mm white knob with a cross slot, its face 3.7 mm ahead, top
+    7.9 mm up; a nickel frame plate 6.4 mm wide behind it; the white housing; and a small white strip under the knob
+    printed with the body mark ('23L' / '24T'). From the edge-on photo (knob, frame, strip, heights) and the top view."""
+    g = []
+    knob = cyl(3.3, 2.0, (0, -3.7, 4.6), (0, 1, 0))
+    for w, l in ((0.7, 3.8), (3.8, 0.7)):
+        knob = knob.cut(box(-w / 2, w / 2, -3.8, -3.2, 4.6 - l / 2, 4.6 + l / 2))
+    g += [(knob, TRIM_WHITE), (box(-3.2, 3.2, -1.7, -1.4, 0.6, 6.2), NICKEL),
+          (box(-3.2, 3.2, -1.4, 0.6, 0.5, 6.4), TRIM_WHITE), (box(-1.3, 1.3, -1.8, -1.7, 0.65, 1.3), TRIM_WHITE)]
+    silk(g, mark, 0, -1.8, 0.975, plane='xz', colour=(0.35, 0.35, 0.37), fit=(1.9, 0.5))
+    legs = [box(x - 0.4, x + 0.4, -0.15, 0.15, -3.0, 0.6) for x in (-2.5, 2.5)]
+    legs += [box(-0.4, 0.4, 0.6, 2.65, 0.3, 0.6), box(-0.4, 0.4, 2.35, 2.65, -3.0, 0.6)]
+    g.append((Part.makeCompound(legs), NICKEL))
+    return [(moved(rotz(s, 180), 2.5, 0, 0), c) for s, c in g]
+
+
+def coil_7mm_adjustable():
+    """tbd's L_Shielded_Adjustable_7.4x7.4mm_P2.20x4.65mm (origin at the can's centre; pins 1-3 at footprint -Y =
+    model +Y): a silver can 7.4 mm square and 8.0 mm tall (height assumed) on a black base, a round opening in its
+    top with the dark slotted core 0.6 mm down (the slot as the photo shows it), five pins and the two can lugs."""
+    can = box(-3.7, 3.7, -3.7, 3.7, 0.4, 8.0).cut(cyl(2.4, 1.0, (0, 0, 7.4)))
+    slot = rotz(box(-2.3, 2.3, -0.3, 0.3, 7.0, 7.5), -55)
+    core = cyl(2.3, 0.4, (0, 0, 7.0)).cut(slot)
+    pins = [cyl(0.3, 3.4, (x, 2.325, -3.0)) for x in (-2.2, 0, 2.2)] + [cyl(0.3, 3.4, (x, -2.325, -3.0)) for x in (-2.2, 2.2)]
+    lugs = [box(s * 3.55 - 0.15, s * 3.55 + 0.15, -0.5, 0.5, -2.5, 1.0) for s in (-1, 1)]
+    return [(box(-3.5, 3.5, -3.5, 3.5, 0.0, 0.4), BLACK), (can, SILVER), (core, (0.20, 0.20, 0.22)),
+            (Part.makeCompound(pins + lugs), SILVER)]
+
+
+def ffc_1x20_tht_staggered():
+    """tbd's FFC_1x20_P1.00mm_THT_Staggered_Horizontal (origin between the rows at the middle contact; the mouth
+    toward footprint +Y = model -Y): a pale grey housing 24.0 x 5.9 x 3.0 mm (height assumed), comb slots in its back
+    over the ten rear-row pins as the top view shows them, the cable mouth at the front, and the 20 pins."""
+    body = box(-12.0, 12.0, -4.6, 1.3, 0.0, 3.0)
+    tails, pins = [], []
+    for n in range(1, 21):
+        x, y = n - 10.5, (-0.9 if n % 2 else 0.9)
+        pins.append(box(x - 0.25, x + 0.25, y - 0.15, y + 0.15, -3.0, 1.0))
+        if n % 2 == 0:
+            body = body.cut(box(x - 0.45, x + 0.45, 0.35, 1.4, -0.1, 3.1))
+            tails.append(box(x - 0.25, x + 0.25, y - 0.15, y + 0.15, 1.0, 2.4))
+    body = body.cut(box(-10.6, 10.6, -4.7, -1.6, 1.3, 1.8))
+    return [(body, FFC_GREY), (Part.makeCompound(pins + tails), SILVER)]
+
+
+def ffc_1x16_beige_on_te():
+    """A beige 16-way 1.0 mm FFC connector for the stock TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal land (pads at
+    footprint y -1.8, the cable entry toward +Y = model -Y): housing 23.8 x 5.0 x 2.6 mm (depth and height assumed),
+    the mouth at the front, the 16 contact tails out of its back over the pads and the hold-down tabs at its ends."""
+    body = box(-11.9, 11.9, -4.2, 0.8, 0.0, 2.6).cut(box(-8.6, 8.6, -4.3, -1.2, 1.0, 1.4))
+    tails = [box(x - 0.15, x + 0.15, 0.8, 2.6, 0.0, 0.15) for x in [i - 7.5 for i in range(16)]]
+    tabs = [box(min(s * 11.9, s * 12.1), max(s * 11.9, s * 12.1), -1.8, -0.2, 0.0, 1.6) for s in (-1, 1)]
+    tabs += [box(min(s * 10.0, s * 12.1), max(s * 10.0, s * 12.1), -2.4, 0.4, 0.0, 0.2) for s in (-1, 1)]   # on the MP pads
+    return [(body, FFC_BEIGE), (Part.makeCompound(tails), GOLD), (Part.makeCompound(tabs), SILVER)]
+
+
+def cp_dipped_brown_flat():
+    """JA00292 CP701 / CP703 on the stock C_Disc_D7.5mm_W2.5mm_P5.00mm land: a glossy brown dipped body lying flat
+    along the land, 8.5 x 3.2 mm and 2.6 mm high, two lumps over the leads and a narrower waist (as the close-up of
+    CP703 shows it), the leads going down from its underside into the pads."""
+    lumps = [rounded_box(x - 1.75, x + 1.75, -1.6, 1.6, 0.3, 2.6, 1.2, r_top=0.7) for x in (0.0, 5.0)]
+    waist = rounded_box(1.0, 4.0, -1.2, 1.2, 0.3, 2.3, 0.5, r_top=0.5)
+    body = lumps[0].fuse(lumps[1]).fuse(waist)
+    return [(body, CP_BROWN), (Part.makeCompound([cyl(0.3, 3.5, (x, 0, -3.0)) for x in (0, 5.0)]), SILVER)]
+
+
+JA00292 = {
+    'SDIP-M24_ROHM_BA6798S': sdip_m24_ba6798s,
+    # IC601: plain body, the round dimple at pin 1 (H22 close-up: 3.35 / 3.2 mm from the centre toward the pin-1 corner)
+    'QFP-56_10x10mm_P0.65mm': lambda: qfp_marked(10.0, 10.0, 2.0, 14, 14, 0.65, 13.2, 13.2, 0.3, [], dot=(-3.35, -3.2, 0.6),
+                                                 standoff=0.15, zs=0.95),
+    'SSOP-16_4.4x6.6mm_P0.8mm': lambda: qfp_marked(6.6, 4.4, 1.25, 8, 0, 0.8, 6.6, 6.2, 0.36, [], standoff=0.1, zs=0.55,
+                                                   foot=0.5),
+    # IC703 on the stock PQFP-64_14x14mm_P0.8mm land: Hitachi FP-64A (14 x 14, 16 a side at 0.8, 17.2 over the leads),
+    # heights as FP-80A; only the round emblem is legible, at (-1.33, 4.2) upright from the centre, Ø2.6
+    'QFP-64_14x14mm_Hitachi_FP-64A_RoundLogo': lambda: qfp_marked(
+        14.0, 14.0, 2.7, 16, 16, 0.8, 17.2, 17.2, 0.35, [],
+        extra=[(ring(-1.33, 4.2, 2.8, 2.84, 1.3, 1.1), EPOXY_MARK), (ring(-1.33, 4.2, 2.8, 2.84, 0.55, 0.37), EPOXY_MARK)]),
+    'Trimmer_6mm_Upright_White_23L_OnRM-063': lambda: trimmer_6mm_upright('23L'),
+    'Trimmer_6mm_Upright_White_24T_OnRM-063': lambda: trimmer_6mm_upright('24T'),
+    'L_Shielded_Adjustable_7.4x7.4mm_P2.20x4.65mm': coil_7mm_adjustable,
+    'FFC_1x20_P1.00mm_THT_Staggered_Horizontal': ffc_1x20_tht_staggered,
+    'FFC_1x16_P1.00mm_Beige_OnTE_1-84952-6': ffc_1x16_beige_on_te,
+    'CP_Dipped_Brown_8.5x3.2mm_Flat_OnC_Disc_P5.00mm': cp_dipped_brown_flat,
+}
+
 RETROFIT = {
     'Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm': wire_loop_insulated,
     'CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm': cp_lying_blue_c1x8,
@@ -3649,6 +3773,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in GOREFESTOR3.items()],
                             *[(k, v, True) for k, v in DPU2902.items()],
                             *[(k, v, True) for k, v in SATURN.items()],
+                            *[(k, v, True) for k, v in JA00292.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

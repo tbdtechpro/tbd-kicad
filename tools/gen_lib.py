@@ -3093,6 +3093,98 @@ def saturn_socket_fp():
         'sega saturn controller pad port socket 9 pin right angle 2.0mm shield sp21', 'through_hole', items,
         yb - 1.8, yf + 1.2))
 
+# --- Hitachi JA00292 'MECHA PWB' (the Sega Super Prologue 21 CD drive's control board) --------------------------------
+def sdip_m24_fp():
+    """ROHM SDIP-M24 (BA6798S): KiCad DIP frame, pin 1 at the origin, pins 1-12 down +Y, 13-24 up the row at +X, and the
+    two fin holes under the body's end notches."""
+    p, row, n, cx = 1.778, 15.24, 12, 7.62
+    cy = (n - 1) * p / 2
+    items = []
+    for i in range(n):
+        items.append(pad_oval_tht(str(i + 1), 0, i * p, 1.8, 1.2, 0.8, 'roundrect' if i == 0 else 'oval'))
+        items.append(pad_oval_tht(str(2 * n - i), row, i * p, 1.8, 1.2, 0.8))
+    items += [pad_tht('', cx, cy + s * 9.4, 5.6, 4.2) for s in (-1, 1)]
+    hx, hy = 6.0, 11.9
+    for s in (-1, 1):                                           # F.Fab body outline with the U-notches at both ends
+        ye, yc = cy + s * hy, cy + s * 9.4
+        items += [fp_line(cx - hx, ye, cx - 1.8, ye, 'F.Fab', 0.1), fp_line(cx + 1.8, ye, cx + hx, ye, 'F.Fab', 0.1),
+                  fp_line(cx - 1.8, ye, cx - 1.8, yc, 'F.Fab', 0.1), fp_line(cx + 1.8, ye, cx + 1.8, yc, 'F.Fab', 0.1),
+                  fp_arc((cx - 1.8, yc), (cx, yc - s * 1.8), (cx + 1.8, yc), 'F.Fab')]
+    items += [fp_line(cx - hx, cy - hy, cx - hx, cy + hy, 'F.Fab', 0.1), fp_line(cx + hx, cy - hy, cx + hx, cy + hy, 'F.Fab', 0.1),
+              fp_line(cx - hx, cy - hy + 1.0, cx - hx + 1.0, cy - hy, 'F.Fab', 0.1)]
+    sx, sy = hx + 0.11, hy + 0.11
+    items += [fp_line(cx - sx, cy - sy, cx - sx, cy + sy, 'F.SilkS'), fp_line(cx + sx, cy - sy, cx + sx, cy + sy, 'F.SilkS')]
+    for s in (-1, 1):                                           # end lines broken round the fin holes' rings
+        items += [fp_line(cx - sx, cy + s * sy, cx - 3.0, cy + s * sy, 'F.SilkS'),
+                  fp_line(cx + 3.0, cy + s * sy, cx + sx, cy + s * sy, 'F.SilkS')]
+    items += [fp_line(-1.4, -0.6, -1.4, 0.6, 'F.SilkS', 0.3),
+              fp_rect(-1.15, cy - 9.4 - 3.05, row + 1.15, cy + 9.4 + 3.05, 'F.CrtYd', 0.05),   # rings reach 2.8 past the slots
+              fp_text('${REFERENCE}', cx, cy, 'F.Fab', 1.0, 0.15),
+              model(MODEL + 'SDIP-M24_ROHM_BA6798S.wrl')]
+    name = 'SDIP-24_W15.24mm_P1.778mm_ROHM_SDIP-M24'
+    write_fp(name, footprint(
+        name, 'ROHM SDIP-M24 (shrink DIP with heat-sink fin, as the BA6798S 4-channel BTL CD driver): 2 x 12 leads at '
+        '1.778 mm, rows 15.24 mm apart at the board (13.8 mm at the lead shoulders, leads splayed 0-15 degrees), body '
+        '23.8 x 12.0 mm, 5.3 mm tall, fin notches R1.8 18.8 mm apart (ROHM BA6798S data sheet, external dimensions). '
+        'Two 4.2 mm holes with 5.6 mm rings (unnumbered pads) under the notches, as on the Hitachi JA00292 CD drive board '
+        'of the Sega Super Prologue 21, MEASURED on photos (that board reads its rows 14.9 +/-0.4 apart); drills and '
+        'pads chosen here. Pin 1 at the origin, KiCad DIP numbering.',
+        'SDIP SDIP-M24 ROHM BA6798S shrink DIP 1.778mm finned CD driver', 'through_hole', items,
+        cy - 9.4 - 3.9, cy + 9.4 + 3.9))
+
+
+def ffc_1x20_tht_staggered_fp():
+    """Through-hole flat-cable socket, 20 contacts at 1.0 mm in two staggered rows: odd pins on the mouth side."""
+    items = []
+    for n in range(1, 21):
+        x, y = n - 10.5, (0.9 if n % 2 else -0.9)
+        items.append(pad_tht(str(n), x, y, 1.2, 0.7, 'rect' if n == 1 else 'circle'))
+    x0, x1, yb, yf = -12.0, 12.0, -1.3, 4.6
+    items += [fp_rect(x0, yb, x1, yf, 'F.Fab', 0.1), fp_line(x0, yf - 0.6, x1, yf - 0.6, 'F.Fab', 0.1),
+              fp_text('cable', 0, yf - 1.3, 'F.Fab', 0.6, 0.09),
+              fp_line(x0 - 0.11, -1.75, x1 + 0.11, -1.75, 'F.SilkS'),           # behind the even pins' pads
+              fp_line(x0 - 0.11, -1.75, x0 - 0.11, yf + 0.11, 'F.SilkS'), fp_line(x1 + 0.11, -1.75, x1 + 0.11, yf + 0.11, 'F.SilkS'),
+              fp_line(-10.0, -2.6, -9.0, -2.6, 'F.SilkS'), fp_line(-10.0, -2.6, -9.5, -2.1, 'F.SilkS'),
+              fp_line(-9.0, -2.6, -9.5, -2.1, 'F.SilkS'),                        # pin 1 (x -9.5)
+              fp_rect(x0 - 0.25, -2.0, x1 + 0.25, yf + 0.25, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 0, 2.2, 'F.Fab', 1.0, 0.15),
+              model(MODEL + 'FFC_1x20_P1.00mm_THT_Staggered_Horizontal.wrl')]
+    name = 'FFC_1x20_P1.00mm_THT_Staggered_Horizontal'
+    write_fp(name, footprint(
+        name, 'Flat-cable socket, 20 contacts at 1.0 mm, through hole: two staggered rows of ten at 2.0 mm, 1.8 mm apart, '
+        'odd pins in the row on the mouth side (+Y), pin 1 at -X; pale grey housing 24 mm long reaching 4.6 mm ahead of '
+        'the row centre line, the cable entering at +Y. As fitted at the board edge of the Hitachi JA00292 CD drive board '
+        '(Sega Super Prologue 21), the drive end of its 20-way flat cable: pitch, rows and housing MEASURED on photos '
+        '(+/-0.4), height 3.0 mm assumed, pin 1 end from a weak legend reading; drills and pads chosen here.',
+        'FFC FPC flat cable socket 20 pin 1.0mm through hole staggered horizontal CD drive', 'through_hole', items,
+        -3.6, yf + 1.4))
+
+
+def coil_7mm_adjustable_fp():
+    """7 mm shielded adjustable coil: pins 1-3 in the row at -Y, 4-5 at +Y, the can's two lugs SH at +/-X."""
+    p, r = 2.2, 4.65
+    items = [pad_tht(str(i + 1), (i - 1) * p, -r / 2, 1.4, 0.8, 'rect' if i == 0 else 'circle') for i in range(3)]
+    items += [pad_tht('4', p, r / 2, 1.4, 0.8), pad_tht('5', -p, r / 2, 1.4, 0.8)]
+    items += [pad_tht('SH', s * 3.55, 0, 2.0, 1.2) for s in (-1, 1)]
+    h = 3.7
+    items += [fp_rect(-h, -h, h, h, 'F.Fab', 0.1), fp_circle(0, 0, 2.4, 'F.Fab', 0.1),
+              fp_line(-h - 0.11, -h - 0.11, h + 0.11, -h - 0.11, 'F.SilkS'), fp_line(-h - 0.11, h + 0.11, h + 0.11, h + 0.11, 'F.SilkS'),
+              fp_line(-h - 0.11, -h - 0.11, -h - 0.11, -1.25, 'F.SilkS'), fp_line(-h - 0.11, 1.25, -h - 0.11, h + 0.11, 'F.SilkS'),
+              fp_line(h + 0.11, -h - 0.11, h + 0.11, -1.25, 'F.SilkS'), fp_line(h + 0.11, 1.25, h + 0.11, h + 0.11, 'F.SilkS'),
+              fp_line(-p - 0.7, -h - 0.5, -p + 0.7, -h - 0.5, 'F.SilkS', 0.3),
+              fp_rect(-4.8, -h - 0.25, 4.8, h + 0.25, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 0, 0, 'F.Fab', 1.0, 0.15),
+              model(MODEL + 'L_Shielded_Adjustable_7.4x7.4mm_P2.20x4.65mm.wrl')]
+    name = 'L_Shielded_Adjustable_7.4x7.4mm_P2.20x4.65mm'
+    write_fp(name, footprint(
+        name, '7 mm class shielded adjustable coil (IFT style): pins 1-3 at 2.2 mm in one row, 4 and 5 opposite the outer '
+        'ones 4.65 mm away, the can\'s two lugs SH 7.1 mm apart on the centre line; silver can 7.4 mm square with a '
+        'slotted core, 8.0 mm tall (height assumed). As fitted on the Hitachi JA00292 CD drive board (Sega Super Prologue '
+        '21): the joints MEASURED on one solder-side photo (+/-0.4) and rounded, can size from the chip-side photo; no data '
+        'sheet seen, so pitch and rows may be a nominal 2.0 / 2.5 grid. Drills and pads chosen here.',
+        'coil inductor IFT shielded adjustable 7mm can slotted core 5 pin', 'through_hole', items, -h - 1.4, h + 1.4))
+
+
 card_edge_plug_2x70_fp()
 btob_2x35_fp()
 sip9_flat_fp()
@@ -3116,6 +3208,24 @@ relay_nec_ea2_fp()
 adjustable_3x_block_fp()
 meter_holder_3x11_fp()
 saturn_socket_fp()
+sdip_m24_fp()
+ffc_1x20_tht_staggered_fp()
+coil_7mm_adjustable_fp()
+# JA00292 IC601: 14 leads a side at 0.65 mm on a 10 x 10 mm body; the lead span reads as the 52-lead MO-112 PQFP's
+# (13.2 mm) on the close-up photo, so KiCad's MO112AC1_PQFP-52 land (pads 1.75 x 0.4 at +/-6.475) carries the 56 leads
+qfp_footprint('QFP-56_10x10mm_P0.65mm', 14, 14, 0.65, 10.0, 10.0, 6.475, 6.475, 1.75, 0.4,
+              'QFP-56, 10 x 10 mm body, 0.65 mm pitch, 14 leads a side, about 13.2 mm over the leads. Land as KiCad '
+              'MO112AC1_PQFP-52_10x10mm_P0.65mm (pads 1.75 x 0.4 at +/-6.475) with one more lead a side. As fitted on the '
+              'Hitachi JA00292 CD drive board of the Sega Super Prologue 21 (IC601, unmarked): lead count and span MEASURED '
+              'on a close-up photo; body 2.0 mm on 0.15 assumed (MO-112 class).',
+              'QFP QFP-56 10x10 0.65mm', 'QFP-56_10x10mm_P0.65mm')
+# JA00292 IC501: ROHM SSOP-A16 class, 0.8 mm (ROHM short-form catalogue: SSOP-A16, 0.8 mm pitch, 6.6 mm long, 6.2 mm over
+# the leads, 1.61 mm max); the photo reads 8 leads a side at 0.8, a body 6.4 x 4.4 mm and 6.6 mm toe to toe
+so_footprint('SSOP-16_4.4x6.6mm_P0.8mm', 16, 4.4, 6.6, 2.85, 1.45, 0.5, 0.8,
+             'SSOP-16, 4.4 x 6.6 mm body, 0.8 mm pitch, 6.2 mm over the leads, 1.61 mm max (ROHM SSOP-A16 class: pitch, '
+             'length, span and height from the ROHM short-form package catalogue; 4.4 mm width and 0.36 mm leads as ROHM '
+             'SSOP-A practice, confirmed on a photo of IC501 of the Hitachi JA00292 CD drive board). Pads chosen here.',
+             'SSOP SSOP-16 SSOP-A16 ROHM 0.8mm', 'SSOP-16_4.4x6.6mm_P0.8mm')
 
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)

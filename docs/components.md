@@ -1368,3 +1368,56 @@ so the land is built from rounded readings and design choices, as below.
 - **Tact switches SWX1-SWX3:** the stock `SW_Tactile_SPST_Angled_PTS645Vx83-2LFS` body is close enough. It has the
   same 6 x 6 tin frame, a 3.5 mm stem (the photos show about 3.3) and a stem tip 8.35 mm ahead of the pins. The photos'
   ~7 mm stem length is only good to about ±1.5 mm, so a new body could not be told apart from it.
+
+### Hitachi JA00292 CD drive board (SP21 CD drive), 2026-12-07
+
+Read on third-party photos of the drive's control board, which stay in the TechDocs research tools and are used only to
+read sizes and layout; they are not in this repository. Two photos cover the whole board at about 6 px/mm and a few
+close-ups reach about 17-20 px/mm.
+
+- **IC502, ROHM BA6798S:** `SDIP-24_W15.24mm_P1.778mm_ROHM_SDIP-M24` with the body `SDIP-M24_ROHM_BA6798S`.
+  - **Package:** from the ROHM data sheet. There are 2 x 12 leads at 1.778 mm, 13.8 mm apart at the shoulders and
+    splayed 0-15 degrees. The body is 23.8 x 12.0 mm and 5.3 mm tall, with the fin's R1.8 notches 18.8 mm apart.
+  - **Land:** rows 15.24 mm apart; the board's joints read 14.9 ± 0.4. Two 4.2 mm holes with 5.6 mm rings sit under
+    the notches, as on the board. They are unnumbered pads, so a board that already has them as holes should drop
+    its own.
+  - **Body:** the top is the grey fin with its notches, inset 0.75 mm from the black body's long sides. The marking
+    'BA6798S / 436 101' is printed in dark ink. Its size and place come from the top-down photo, and the side photo
+    confirms them.
+- **IC601:** `QFP-56_10x10mm_P0.65mm`, 14 leads a side.
+  - **Land:** the close-up reads the lead span as the 52-lead MO-112 PQFP's (13.2 mm), so the footprint is KiCad's
+    `MO112AC1_PQFP-52_10x10mm_P0.65mm` land (pads 1.75 x 0.4 at ±6.475) with one more lead a side.
+  - **Body:** plain, with the round pin-1 dimple where the close-up shows it. The 2.0 mm thickness is assumed.
+- **IC501:** `SSOP-16_4.4x6.6mm_P0.8mm`, ROHM SSOP-A16 class.
+  - **Package:** pitch, length, span (6.2 mm) and 1.61 mm maximum height are from ROHM's short-form package catalogue.
+    The 4.4 mm width agrees with the photo, which also counts 8 leads a side at 0.8 mm. Pads are chosen here.
+- **CNX1, the 20-way flat-cable socket:** `FFC_1x20_P1.00mm_THT_Staggered_Horizontal`.
+  - **Land:** two staggered rows of ten at 2.0 mm, 1.8 mm apart. Odd pins are on the mouth side and pin 1 is at -X.
+    The solder-side joints give the stagger. The rear-row pins show through comb slots in the housing in the top view.
+    Pin 1's end rests on a weak '20' legend at the other end.
+  - **Body:** pale grey, 24 mm long, reaching 4.6 mm ahead of the rows. The 3.0 mm height is assumed.
+- **LX1, the 7 mm shielded adjustable coil:** `L_Shielded_Adjustable_7.4x7.4mm_P2.20x4.65mm`.
+  - **Land:** pins 1-3 at 2.2 mm in one row, with 4 and 5 opposite the outer two 4.65 mm away, and the can's lugs `SH`
+    7.1 mm apart. These are two readings of the solder-side joints, rounded. No data sheet was found, so the true
+    grid may be a nominal 2.0 or 2.5 mm.
+  - **Body:** a silver can 7.4 mm square with the slotted core in a round opening. The 8.0 mm height is assumed;
+    parallax on the top-down photo suggests 6-13 mm.
+- **Bodies for stock lands:**
+  - **Trimmers R603, R609, R6X8, R508:** `Trimmer_6mm_Upright_White_23L_OnRM-063` and `..._24T_...` for the stock
+    `Potentiometer_Runtron_RM-063_Horizontal` land. Each is a Ø6.6 mm white knob with a cross slot, facing out over
+    the board edge, its top 7.9 mm up, on a nickel frame 6.4 mm wide. A white strip under the knob carries the body
+    print. Knob size, heights and the strip come from the edge-on photo, scaled by the 7.5 mm trimmer pitch.
+  - **IC703:** `QFP-64_14x14mm_Hitachi_FP-64A_RoundLogo` for the stock `PQFP-64_14x14mm_P0.8mm` land. This is Hitachi's
+    FP-64A body, with heights as the FP-80A's. Only the round emblem is legible, so it is the only marking drawn,
+    where the photo puts it.
+  - **CP701, CP703:** `CP_Dipped_Brown_8.5x3.2mm_Flat_OnC_Disc_P5.00mm` for the stock `C_Disc_D7.5mm_W2.5mm_P5.00mm`
+    land. It is a glossy brown dipped body lying along the land, with two lumps over the leads and a narrower waist,
+    as the CP703 close-up shows. The solder side shows CP701's leads about 5.1 mm apart along its length.
+  - **P501:** `FFC_1x16_P1.00mm_Beige_OnTE_1-84952-6`, a beige housing 23.8 x 5.0 x 2.6 mm for the stock
+    `TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal` land. Its depth and height are assumed.
+    - **Pitch:** the pickup flex has 16 conductors between its stiffener's holes. In the close-up their pitch matches
+      IC701's 0.8 mm leads at 1.0 mm (21 px against 16-18 px), not 1.25 mm, so the stock 16-way 1.0 mm land is kept.
+    - **Pin order:** the board's legend at the connector's -X end reads '16' (or '18'), so the board may count from the
+      other end.
+- **Q501** stays on the stock SOT-89 body. Its leads span about 3.4 mm with a tab outline in the silkscreen, which
+  is closer to SOT-89 than to a DPAK-class part.
