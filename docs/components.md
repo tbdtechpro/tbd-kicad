@@ -1194,3 +1194,62 @@ point (-19.9, 96.0); the figures below have its parallax taken out.
   7-pin's top is 15.5 mm long (PH 7 is 16.0, XH 19.9). The black 3-pin above it has 2.5 mm pitch (XH), the next black
   3-pin 2.0 mm (PH), the black 5-pin 2.5 mm (XH). CN107A is XH 5 (2.61 apparent for 2.5). CN105A is PH 3 (2.0 mm, a 7.7
   mm top; the GU-2831-1's CN105B it mates with is PH too). CN419 is a 2.0 mm 3-pin (PH).
+
+### GU-2831-3 front volume board (Denon, A build), 2026-12-06
+
+Measured on one third-party photo of the board (the ConsoleMods wiki's, the component side, nearly square-on, ~15.5
+px/mm), which stays in the TechDocs research tools and is used only to read markings, layouts and lands; it is not in
+this repository. The board's survey frame: 248.60 x 70.15 mm (stepped), origin at the top-left corner, the front
+controls along the bottom edge. The camera sat about 186 mm above board point (123.0, 46.7); raised parts read
+displaced away from it, and the figures below have that taken out. The pins of the front parts are hidden under them,
+so these are bodies on the stand-in lands.
+
+- **VRX1-VRX4 ('103B' front pots)**: `Potentiometer_Teal_103B_DShaft_OnRK09K` on the stock RK09K land (rotation 90, the
+  shaft toward the front edge). Teal case 10 mm wide, about 9 mm tall (its +x face projects 4.6 mm in the photo), '103B'
+  on top reading as on the board, a bushing and a flatted metal shaft through the cream bracket.
+- **VR7-VR12 (knurled trimmers)**: `Potentiometer_Blue_103B_KnurledShaft_Framed_OnRK09K`: blue case about 12 mm wide
+  in a tinned bent-metal frame, '103B' on top (the second line, '44?', not read), a black knurled shaft through the
+  metal bracket. Same land and rotation.
+- **SWX1 (マイク3 エコー)**: `SW_Push_Latching_CreamBlue_Spring_OnPVA1`, built for the stock C&K PVA1 land as the survey
+  places it (pad-bbox centre (5.0, 45.0), rotation 90): the cream housing (board x -3..10, y 31-50) overhanging the left
+  edge, the blue front part (y 49.5-56), a black coil spring (y 56-66) round the plunger reaching y 75. Heights
+  ESTIMATED.
+- **S005 (演奏モード)**: the stock EG1224 land holds. Its 13.8 x 6.5 mm body against the photo's 14.2 x 7.7 metal case
+  and its 4 mm pin pitch fit the case's end tabs. Body `SW_Slide_Metal_TwoHoles_OnEG1224`: the tinned case with the two
+  round holes in its top and a black lever 2.7 mm wide, where the stock model has a 5 mm one.
+- **LF008 and its twin**: orange-brown dipped parts lying along y, 7.0 mm long with a waist, each filling a 3 x 8.5 mm
+  silkscreen box: dipped ferrite beads / EMI inductors INFERRED. The stock 7.62 mm axial land holds; body
+  `Bead_Dipped_OrangeBrown_L7.0mm_OnR_Axial_P7.62mm`.
+- **TRX1**: SOT-23 holds (two pads on one side, one on the other, body about 1.6 x 2.7 mm); type not read.
+- **The seven SOP-8s**: lead rows 7.1 mm apart, the 5.3 mm EIAJ body: stock `SOIC-8_5.3x5.3mm_P1.27mm` with its model.
+- **Headers**: the families hold once parallax and the visible end walls are taken out. CN107B is XH 5 (2.45 after
+  parallax, top 14.6 mm; XH 14.9) and CN104A XH 5 (2.5). CN402 is PH 4 (2.03, top 9.6 mm; PH 10.0), CNX2 PH 3 (2.0, top
+  8.1 mm) and CNX1 PH 4 (its top is 9.9 mm; the pitch reads loosely at 2.15). CNX3 is PH 3: its 9.4 mm apparent length
+  includes 1.7 mm of the +x end wall the camera sees, leaving a 7.5-7.7 mm top (PH 8.0, XH 9.9). CNX4 is XH 8 (2.48).
+
+### Yamaha XR650 DC-DC module (A build), 2026-12-06
+
+Measured on one third-party photo of the module (the ConsoleMods wiki's, hand-held, soft, the loom plugged in), which
+stays in the TechDocs research tools and is used only to read markings, layouts and lands; it is not in this
+repository. The module's survey frame: 23.31 x 53.41 mm (scale +/-5 %), origin at the top-left corner, the headers at
+the top. The camera sat only about 70 mm above board point (12, 19.5), so raised parts read noticeably larger and
+displaced.
+
+- **U1, Yamaha PCD-2012 'DC-DC CONVERTER'**: no data sheet found; its pins are hidden. Body
+  `Converter_DCDC_Yamaha_PCD-2012_OnTHN30` for the stock TRACO THN30 land the survey uses (rotation 270, centred on its
+  pad field): a black can 21.9 x 22.1 mm with a grey top panel inset 1.1 mm, its corner by 'YAMAHA' chamfered (the
+  top-right corner on the board), the orange label 'PCD-2012' and the printed 'YAMAHA' / 'DC-DC CONVERTER' / 'MADE IN
+  JAPAN' laid out as the photo shows them. Its height is ESTIMATED at 8.5 mm: no side face is visible, and the 70 mm
+  camera distance couples height and size too closely to measure it. The six pins are the land's, ASSUMED.
+- **L1, '•151' (150 uH)**: a round black drum (Sumida CD54 class), not the SRN6045TA's square body. KiCad's
+  `L_Bourns_SDR0604` is a round 5.8 mm drum land (pads at +/-1.95) and fits better; it ships no model, so
+  `L_Drum_Black_D5.6mm_151_OnSDR0604` goes with it ('•151' on top, reading as in the photo at rotation 0). The
+  terminals are hidden.
+- **CN1 / CN2**: JST XH holds. The plug top reads about 5.0 pitches long, which fits an XH plug (XHP-n is about
+  2.5n - 0.1 mm, 12.4 for 5). The header base's 2.4 mm from the outer pin to the end is XH's 2.45. Molex KK and JST EH
+  headers end about 1.27 mm past the outer pin.
+- **Q1**: a flat body filling a 5.27 x 2.39 mm silk box, no leads visible (they would sit under the brick's edge): the
+  stock SOT-89-3 land and model hold as the stand-in.
+- **MiniMELF parts**, colours as the photo: D1 / D3 / DX1 `D_MiniMELF_Black` (grey cathode band at pad 1), D4
+  `D_MiniMELF_Glass` (clear glass, copper-coloured element, black band), R1 / R2 `R_MiniMELF_Tan` on the
+  `R_MiniMELF_MMA-0204` land. The bands were not read; the models put them at pad 1.

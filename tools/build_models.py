@@ -2335,6 +2335,157 @@ def adjustable_3x_block_green():
     return g
 
 
+def pot_103b_rk09k(colour, w, h, shaft, frame=False, label=('103B',)):
+    """The GU-2831-3's front pots on the stock Potentiometer_Alps_RK09K_Single_Horizontal land (pins 1-3 at x 0, the
+    shaft toward -X, the land's body x -3.4..3.4): a w-wide, h-tall case from the land's body front back to x 3.1 (3.4
+    for the frameless ones), '103B' on top reading as on the board at rotation 90, a bushing and a Ø6 shaft ('d': metal,
+    flatted; 'knurl': black knurled plastic) ending 15.8 mm before the case; frame=True adds the tinned bent-metal frame
+    of the trimmers."""
+    yc = -2.5                                                  # model Y of the pin field centre (footprint y 2.5)
+    x1 = 3.1 if frame else 3.4
+    body = rounded_box(-3.4, x1, yc - w / 2, yc + w / 2, 0.0, h, 0.4, r_top=0.4)
+    g = [(body, colour)]
+    up = []                                                    # built upright, then turned into the land frame
+    for i, t in enumerate(label):
+        silk(up, t, -0.2, 0.6 - 1.5 * i, h, colour=(0.10, 0.12, 0.14), align='c', font=FONT, fit=(5.0, 1.4))
+    g += [(moved(rotz(s, -90), 0, yc, 0), c) for s, c in up]
+    if frame:
+        fr = box(-3.6, x1, yc - w / 2 - 0.2, yc - w / 2, 0.0, h - 0.5).fuse(box(-3.6, x1, yc + w / 2, yc + w / 2 + 0.2, 0.0, h - 0.5))
+        fr = fr.fuse(box(-3.6, -3.4, yc - w / 2, yc + w / 2, 0.8, h - 0.5).cut(cyl(3.6, 1.0, (-3.0, yc, 5.0), (-1, 0, 0))))
+        fr = fr.fuse(box(3.1, 3.5, 2.0, 3.0, -3.0, 0.5)).fuse(box(3.1, 3.5, -8.0, -7.0, -3.0, 0.5))
+        g.append((fr, (0.82, 0.82, 0.78)))
+    bush_x0 = -3.6 if frame else -3.4
+    g.append((cyl(3.5, 3.0, (bush_x0, yc, 5.0), (-1, 0, 0)), NICKEL))
+    x_end, x0 = bush_x0 - 15.8 + 3.0, bush_x0 - 3.0
+    if shaft == 'd':
+        s = cyl(3.0, x0 - x_end, (x0, yc, 5.0), (-1, 0, 0)).cut(box(x_end - 0.1, x_end + 8.0, yc - 3.1, yc + 3.1, 6.5, 8.2))
+        g.append((s, SILVER))
+    else:
+        teeth = [Vector(x0, yc + (3.0 if k % 2 == 0 else 2.7) * math.cos(math.pi * k / 18), 5.0 + (3.0 if k % 2 == 0 else 2.7)
+                        * math.sin(math.pi * k / 18)) for k in range(36)]
+        prism = Part.Face(Part.makePolygon(teeth + teeth[:1])).extrude(Vector(-(x0 - x_end), 0, 0))
+        g.append((prism, (0.12, 0.12, 0.13)))
+    legs = [box(-0.4, 0.4, -y - 0.25, -y + 0.25, -3.5, 0.5) for y in (0, 2.5, 5.0)]
+    if not frame:
+        legs += [box(3.0, 3.6, -y - 0.6, -y + 0.6, -3.5, 0.5) for y in (-2.5, 7.5)]
+    g.append((Part.makeCompound(legs), SILVER))
+    return g
+
+
+def push_latching_onpva1():
+    """SWX1 (マイク3 エコー) in the frame of the stock SW_Push_2P1T_Toggle_CK_PVA1xxH1xxxxxxV2 land as the GU-2831-3 survey
+    places it (pad-bbox centre at board (5.0, 45.0), rotation 90, so board (bx, by) = model (47.5 - by, 2.0 - bx)): the
+    cream housing (board x -3..10, y 31-50), the blue front part (y 49.5-56), a black coil spring (y 56-66) round the
+    black plunger reaching y 75, as the photo shows them; heights ESTIMATED, pins the PVA1's."""
+    X = lambda by: 47.5 - by
+    Y = lambda bx: 2.0 - bx
+    g = [(rounded_box(X(50.0), X(31.0), Y(10.0), Y(-3.0), 0.0, 10.0, 0.5, r_top=0.5), (0.93, 0.86, 0.62)),
+         (rounded_box(X(56.0), X(49.5), Y(9.5), Y(0.0), 0.0, 10.5, 0.4, r_top=0.4), (0.30, 0.55, 0.72))]
+    turns = [moved(Part.makeTorus(2.4, 0.3, Vector(0, 0, 0), Vector(1, 0, 0)), X(56.6) - i * 1.2, Y(4.5), 5.0) for i in range(8)]
+    g.append((Part.makeCompound(turns), (0.10, 0.10, 0.10)))
+    g.append((cyl(2.0, X(56.0) - X(75.0), (X(56.0), Y(4.5), 5.0), (-1, 0, 0)), (0.07, 0.07, 0.08)))
+    g.append((Part.makeCompound([box(x - 0.3, x + 0.3, -y - 0.3, -y + 0.3, -3.5, 0.5) for x, y in ((0, 0), (5, 0), (0, 6), (5, 6))]), SILVER))
+    return g
+
+
+def slide_metal_oneg1224():
+    """S005 (演奏モード) on the stock SW_E-Switch_EG1224_SPDT_Angled land (pins 1-3 at x 0 / 4 / 8, the lever toward +Y in
+    the footprint): a tinned metal case 14.2 x 7.7 x 5.5 mm (board x 123.7-137.9, y 49.4-57.1 as the survey places the
+    land) with the two round holes in its top and end tabs, a black lever 2.7 mm wide reaching 11.9 mm past the case,
+    as the photo shows; height ESTIMATED, pins the EG1224's."""
+    case = box(-3.1, 11.1, -4.85, 2.85, 0.0, 5.5)
+    for x in (0.2, 7.5):
+        case = case.cut(cyl(0.8, 2.0, (x, -1.35, 4.5)))
+    g = [(case, (0.80, 0.80, 0.76)), (box(3.5, 6.2, -16.75, -4.85, 1.5, 4.0), (0.08, 0.08, 0.09))]
+    pins = [box(x - 0.4, x + 0.4, -0.15, 0.15, -3.5, 0.5) for x in (0, 4, 8)]
+    pins += [box(x - 0.5, x + 0.5, -y - 0.15, -y + 0.15, -3.5, 0.5) for x in (-2, 10) for y in (-1.75, 4.25)]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def bead_dipped_orange():
+    """LF008 and its twin on a stock R_Axial ..._P7.62mm land (pad 1 at the origin, pad 2 at +7.62 X): an orange-brown
+    dipped part lying along X, 7.0 mm long with Ø2.6 ends and a Ø2.1 waist (a dipped ferrite bead / EMI inductor INF),
+    filling its 3 x 8.5 mm silkscreen box as in the photo, leads bent down at its ends."""
+    ax = 1.6
+    body = cyl(1.05, 7.0, (0.31, 0, ax), (1, 0, 0))                     # the waist, end to end
+    for x0, xs in ((0.31, 1.61), (6.01, 6.01)):                           # Ø2.6 end lobes, rounded inward
+        body = body.fuse(cyl(1.3, 1.3, (x0, 0, ax), (1, 0, 0))).fuse(Part.makeSphere(1.3, Vector(xs, 0, ax)))
+    g = [(body, (0.72, 0.38, 0.12))]
+    g.append((Part.makeCompound([cyl(0.25, 3.0 + ax, (x, 0, -3.0)) for x in (0, 7.62)]), SILVER))
+    return g
+
+
+def pcd2012_onthn30():
+    """XR650 U1, Yamaha PCD-2012 'DC-DC CONVERTER', on the stock Converter_DCDC_TRACO_THN30-xxxx_THT land as the survey
+    turns it (rotation 270), centred on the land's pad field (2.54, -10.16): black can 21.9 x 22.1 mm, 8.5 mm tall
+    (ESTIMATED: no data sheet, no side face seen), a grey top panel 19.8 x 20.0 inset 1.1 mm with its corner by
+    'YAMAHA' chamfered, the orange label 'PCD-2012' and the printed 'YAMAHA' / 'DC-DC CONVERTER' / 'MADE IN JAPAN' where
+    the photo shows them. Built upright (the label reading along X, 'YAMAHA' up), which this land frame already is.
+    Pins at the THN30's six pads (ASSUMED: they are hidden)."""
+    cx, cy, top = 2.54, -10.16, 8.5
+    g = [(rounded_box(cx - 10.95, cx + 10.95, cy - 11.05, cy + 11.05, 0.2, top, 0.6, r_top=0.4), (0.09, 0.09, 0.10))]
+    pts = [(-9.85, -9.95), (9.95, -9.95), (9.95, 10.05), (-8.25, 10.05), (-9.85, 8.45)]
+    panel = Part.Face(Part.makePolygon([Vector(cx + u, cy + v, top) for u, v in pts + pts[:1]])).extrude(Vector(0, 0, 0.03))
+    g.append((panel, (0.36, 0.36, 0.38)))
+    g.append((box(cx - 7.65, cx + 7.95, cy - 4.15, cy + 2.15, top + 0.03, top + 0.06), (0.95, 0.55, 0.15)))
+    for text, u, v, w, h, font, col, z in (('PCD-2012', -7.05, -0.35, 14.3, 3.0, FONT, (0.06, 0.06, 0.06), top + 0.06),
+                                           ('YAMAHA', -6.55, 8.3, 10.7, 3.3, FONT_BOLD, (0.95, 0.55, 0.15), top + 0.03),
+                                           ('DC-DC CONVERTER', -6.3, 6.25, 10.4, 0.6, FONT, (0.95, 0.55, 0.15), top + 0.03),
+                                           ('MADE IN JAPAN', -4.85, -5.45, 9.0, 1.0, FONT, (0.90, 0.90, 0.88), top + 0.03)):
+        silk(g, text, cx + u, cy + v, z, colour=col, align='l', font=font, fit=(w, h))
+    pins = [cyl(0.5, 3.7, (x, y, -3.5)) for x, y in ((0, 0), (5.08, 0), (12.7, 0), (-7.62, -20.32), (2.54, -20.32), (12.7, -20.32))]
+    g.append((Part.makeCompound(pins), SILVER))
+    return g
+
+
+def drum_151_onsdr0604():
+    """XR650 L1 on the stock L_Bourns_SDR0604 land (a round unshielded drum, pads at y +/-1.95): black drum Ø5.6 x 4.5 mm
+    (Sumida CD54 class) with '•151' (150 uH) on top reading as the photo shows it at rotation 0, tinned terminals under
+    it at the pads."""
+    g = [(cyl(2.9, 0.8, (0, 0, 0.1)).fuse(cyl(2.45, 3.0, (0, 0, 0.9))).fuse(cyl(2.8, 0.6, (0, 0, 3.9))), (0.09, 0.09, 0.10))]
+    silk(g, '•151', 0.0, 0.0, 4.5, colour=(0.85, 0.85, 0.82), align='c', font=FONT, fit=(3.4, 1.3))
+    g.append((Part.makeCompound([box(-1.4, 1.4, 1.5, 2.6, 0.0, 0.15), box(-1.4, 1.4, -2.6, -1.5, 0.0, 0.15)]), SILVER))
+    return g
+
+
+def melf_coloured(kind):
+    """XR650 MELF parts in the frame of the stock D_MiniMELF / R_MiniMELF_MMA-0204 lands (centred, along X): 'black' a
+    black diode body with a grey cathode band at pad 1 (-X), 'glass' a clear glass diode with the copper-coloured element
+    inside and a black band at pad 1, 'tan' a tan resistor body with tinned end caps, as the photo shows them; MiniMELF
+    3.5 x Ø1.45 mm (SOD-80)."""
+    L, r = 3.5, 0.72
+    caps = [cyl(r, 0.45, (-L / 2, 0, r), (1, 0, 0)), cyl(r, 0.45, (L / 2 - 0.45, 0, r), (1, 0, 0))]
+    g = [(Part.makeCompound(caps), SILVER)]
+    mid = cyl(r - 0.02, L - 0.9, (-L / 2 + 0.45, 0, r), (1, 0, 0))
+    if kind == 'black':
+        g += [(mid, (0.10, 0.10, 0.11)), (cyl(r, 0.35, (-L / 2 + 0.55, 0, r), (1, 0, 0)), (0.55, 0.55, 0.57))]
+    elif kind == 'glass':
+        g += [(mid, (0.75, 0.80, 0.78, 0.55)), (cyl(0.35, 1.2, (-0.6, 0, r), (1, 0, 0)), (0.80, 0.45, 0.20)),
+              (cyl(r + 0.01, 0.3, (-L / 2 + 0.55, 0, r), (1, 0, 0)), (0.08, 0.08, 0.08))]
+    else:
+        g += [(mid, (0.78, 0.66, 0.45))]
+    return g
+
+
+XR650 = {
+    'Converter_DCDC_Yamaha_PCD-2012_OnTHN30': pcd2012_onthn30,
+    'L_Drum_Black_D5.6mm_151_OnSDR0604': drum_151_onsdr0604,
+    'D_MiniMELF_Black': lambda: melf_coloured('black'),
+    'D_MiniMELF_Glass': lambda: melf_coloured('glass'),
+    'R_MiniMELF_Tan': lambda: melf_coloured('tan'),
+}
+
+
+GU2831_3 = {
+    'Potentiometer_Teal_103B_DShaft_OnRK09K': lambda: pot_103b_rk09k((0.18, 0.55, 0.55), 10.0, 9.0, 'd'),
+    'Potentiometer_Blue_103B_KnurledShaft_Framed_OnRK09K': lambda: pot_103b_rk09k((0.18, 0.28, 0.62), 12.0, 9.0, 'knurl', frame=True),
+    'SW_Push_Latching_CreamBlue_Spring_OnPVA1': push_latching_onpva1,
+    'SW_Slide_Metal_TwoHoles_OnEG1224': slide_metal_oneg1224,
+    'Bead_Dipped_OrangeBrown_L7.0mm_OnR_Axial_P7.62mm': bead_dipped_orange,
+}
+
+
 GU2821 = {
     'Relay_DPDT_NEC_EA2-12_Orange': relay_nec_ea2_marked,
     'Filter_Adjustable_3x_Block_Green_8.4x26.2x12mm': adjustable_3x_block_green,
@@ -3152,6 +3303,8 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in GU2826.items()],
                             *[(k, v, True) for k, v in GU2831.items()],
                             *[(k, v, True) for k, v in GU2821.items()],
+                            *[(k, v, True) for k, v in GU2831_3.items()],
+                            *[(k, v, True) for k, v in XR650.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),
