@@ -2760,6 +2760,48 @@ DPU2902 = {
     'Denon_GU-2902-1_Meter_LED_Holder_3x11': meter_holder_3x11,
 }
 
+
+# --- Sega Saturn controller socket (SP21 SKC-1000 pad-port board; front views and one oblique solder-side view) --------
+SATURN_PAIR = 45.2           # socket spacing in the pair's one moulding: 45.0-45.6 on two front views, 45.16 by the rear
+                             # lead rows (22.58 of their 2.0 mm pitches)
+
+
+def saturn_socket(n=1):
+    """Sega Saturn controller socket(s) in the frame of tbd's Sega_Saturn_Controller_Socket_1x09_P2.00mm_Horizontal (pin 1
+    at the origin, pins 1-9 along +X at 2.0 mm, the mouth toward footprint +Y): a black right-angle moulding 10 mm tall
+    from 3 mm behind the pins to its face 16 mm ahead of them (8 mm past a board edge 8 mm ahead), each mouth a
+    23.2 x 8.0 mm opening with chamfered lower corners and a gold-coloured shield rim (all the photos show of the
+    shield), a black tongue inside with nine
+    contacts on top, and the nine pins and two shield tabs (2.0 mm beyond the end pins) at the land. n = 2 draws the
+    pair in one moulding, the second mouth SATURN_PAIR to the right, for the first socket's land."""
+    W, Hm, z0, c, face, depth = 23.2, 8.0, 1.0, 1.5, -16.0, 9.0
+    cxs = [8.0 + k * SATURN_PAIR for k in range(n)]
+    body = box(cxs[0] - W / 2 - 2.0, cxs[-1] + W / 2 + 2.0, face, 3.0, 0.0, 10.0)
+
+    def mouth(cx, grow, d=depth):
+        w, z_lo, z_hi, cc = W / 2 + grow, z0 - grow, z0 + Hm + grow, c + grow * 0.4
+        pts = [(cx - w, z_lo + cc), (cx - w, z_hi), (cx + w, z_hi), (cx + w, z_lo + cc), (cx + w - cc, z_lo), (cx - w + cc, z_lo)]
+        wire = Part.makePolygon([Vector(x, face - 0.1, z) for x, z in pts] + [Vector(pts[0][0], face - 0.1, pts[0][1])])
+        return Part.Face(wire).extrude(Vector(0, d + 0.1, 0))
+
+    shields, tongues, contacts, pins = [], [], [], []
+    for cx in cxs:
+        body = body.cut(mouth(cx, 0.3))
+        shields.append(mouth(cx, 0.3, 1.5).cut(mouth(cx, 0.0)))
+        tongues.append(box(cx - 9.6, cx + 9.6, face + 1.5, face + depth, 4.0, 6.0))
+        contacts += [box(cx + 2.0 * (k - 4) - 0.3, cx + 2.0 * (k - 4) + 0.3, face + 1.8, face + depth - 0.5, 6.0, 6.1) for k in range(9)]
+        x1 = cx - 8.0
+        pins += [box(x1 + 2.0 * k - 0.3, x1 + 2.0 * k + 0.3, -0.3, 0.3, -3.5, 1.0) for k in range(9)]
+        pins += [box(x - 0.6, x + 0.6, -0.15, 0.15, -3.5, 1.0) for x in (x1 - 2.0, x1 + 18.0)]
+    return [(body, BLACK), (Part.makeCompound(shields), GOLD), (Part.makeCompound(tongues), BLACK),
+            (Part.makeCompound(contacts), GOLD), (Part.makeCompound(pins), SILVER)]
+
+
+SATURN = {
+    'Sega_Saturn_Controller_Socket_1x09_P2.00mm_Horizontal': lambda: saturn_socket(1),
+    'Sega_Saturn_Controller_Socket_Pair_P45.2mm': lambda: saturn_socket(2),
+}
+
 RETROFIT = {
     'Jumper_Wire_Insulated_Loop_Black_OnR_Axial_P5.08mm': wire_loop_insulated,
     'CP_Blue_D5.0x11mm_LyingFlat_OnCP_Radial_D5.0mm_P2.50mm': cp_lying_blue_c1x8,
@@ -3606,6 +3648,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             *[(k, v, True) for k, v in RETROFIT.items()],
                             *[(k, v, True) for k, v in GOREFESTOR3.items()],
                             *[(k, v, True) for k, v in DPU2902.items()],
+                            *[(k, v, True) for k, v in SATURN.items()],
                             ('QFP-48_12x12mm_MB89371AH', mb89371ah, True), ('QFP-80_14x20mm_MB89363BH', mb89363bh, True),
                             ('DIP-28_W15.24mm_CAT28C64BP', cat28c64bp, True),
                             ('CERDIP-32_W15.24mm_Window_TMS27C010A', cerdip32_tms27c010a, True),

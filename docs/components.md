@@ -1341,3 +1341,30 @@ as it is.
   inside, so they are best left without a model. The left end and both long sides are read in the frame. The right
   end is outside the frame, so the holder is drawn 0.75 mm past the last windows' rims, which puts it 0.5 mm inside the
   board edge: 67.4 mm long in all. Fixing pegs are not seen, so none are drawn.
+
+### Sega Saturn controller socket (SP21 SKC-1000 pad-port board), 2026-12-07
+
+Read on third-party photos of the SKC-1000's front pad-port board, which stay in the TechDocs research tools and are
+used only to read sizes and layout; they are not in this repository. The photos are low resolution (about 1.5-4 px/mm),
+so the land is built from rounded readings and design choices, as below.
+
+- **Land:** `Sega_Saturn_Controller_Socket_1x09_P2.00mm_Horizontal`. Pin 1 is at the origin, pins 1-9 run along +X,
+  and the mouth faces +Y.
+  - **Pitch 2.0 mm:** the nine contacts in each mouth read 2.05 mm apart, rounded to the grid.
+  - **Shield tabs:** two tabs `SH` sit 2.0 mm beyond the end pins, from a tab joint seen 2.1 mm past pin 9 on the
+    solder side. Both are numbered `SH`, so a single symbol pin can tie them to ground.
+  - **Board edge:** a Dwgs.User line 8.0 mm ahead of the pins, from readings of 7.8-8.4.
+  - **Chosen here:** drills and pads, Ø1.0 / 1.6 for the pins and Ø1.5 / 2.2 for the tabs.
+  - **Cross-check:** the result agrees with the Saturn console's own controller-port land as recorded by the open VA0.5
+    reproduction. That land was used as a cross-check only; nothing is copied from it.
+- **Body:** a black right-angle moulding 10 mm tall. It runs from 3 mm behind the pins to its face 16 mm ahead of them,
+  8 mm past the board edge as fitted.
+  - Each mouth is a 23.2 x 8.0 mm opening with chamfered lower corners and a gold-coloured shield rim.
+  - A black tongue inside carries nine contacts on top.
+  - Mouth size and shape come from the square-on photo of the open flap, scaled by the volume board's trimmer pitch.
+- **The pair:** on the SKC-1000 both sockets are one moulding, so `Sega_Saturn_Controller_Socket_Pair_P45.2mm` draws
+  both on the first socket's land, with the second land left without a body.
+  - The 45.2 mm spacing comes from two front views (45.0-45.6) and the board's rear lead rows (45.16).
+- **Tact switches SWX1-SWX3:** the stock `SW_Tactile_SPST_Angled_PTS645Vx83-2LFS` body is close enough. It has the
+  same 6 x 6 tin frame, a 3.5 mm stem (the photos show about 3.3) and a stem tip 8.35 mm ahead of the pins. The photos'
+  ~7 mm stem length is only good to about ±1.5 mm, so a new body could not be told apart from it.

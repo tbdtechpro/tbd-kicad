@@ -3066,6 +3066,33 @@ def meter_holder_3x11_fp():
         'LED domes seen in the windows.', 'led holder spacer meter bar graph 3 x 11 black denon sega sp21 gu-2902',
         'exclude_from_pos_files', items, -hh - 1.5, hh + 1.5))
 
+
+# --- Sega Saturn controller socket (SP21 SKC-1000 pad-port board) -----------------------------------------------------------
+def saturn_socket_fp():
+    """Sega Saturn controller socket: nine pins at 2.0 mm and two shield tabs, the mouth toward +Y."""
+    items = [pad_tht(str(i + 1), 2.0 * i, 0, 1.6, 1.0, 'rect' if i == 0 else 'circle') for i in range(9)]
+    items += [pad_tht('SH', x, 0, 2.2, 1.5) for x in (-2.0, 18.0)]
+    x0, x1, yb, yf, edge = -5.6, 21.6, -3.0, 16.0, 8.0
+    items += [fp_rect(x0, yb, x1, yf, 'F.Fab', 0.1), fp_line(x0, edge, x1, edge, 'F.Fab', 0.1),
+              fp_rect(x0 - 0.11, yb - 0.11, x1 + 0.11, edge, 'F.SilkS'),
+              fp_line(-0.5, yb - 0.6, 0.5, yb - 0.6, 'F.SilkS'), fp_line(-0.5, yb - 0.6, 0, yb - 0.2, 'F.SilkS'),
+              fp_line(0.5, yb - 0.6, 0, yb - 0.2, 'F.SilkS'),
+              fp_line(x0 - 1.0, edge, x1 + 1.0, edge, 'Dwgs.User', 0.1), fp_text('board edge', 8.0, edge + 0.8, 'Dwgs.User', 0.6, 0.09),
+              fp_rect(x0 - 0.25, yb - 0.25, x1 + 0.25, yf + 0.25, 'F.CrtYd', 0.05),
+              fp_text('${REFERENCE}', 8.0, 4.0, 'F.Fab', 1.0, 0.15),
+              model(MODEL + 'Sega_Saturn_Controller_Socket_1x09_P2.00mm_Horizontal.wrl')]
+    name = 'Sega_Saturn_Controller_Socket_1x09_P2.00mm_Horizontal'
+    write_fp(name, footprint(
+        name, 'Sega Saturn controller socket, 9 contacts, right angle: pins 1-9 in one row at 2.0 mm (Ø1.0 drills), two '
+        'shield tabs SH 2.0 mm beyond the end pins (Ø1.5), the 23.2 x 8.0 mm mouth toward +Y, its face 16 mm ahead of the '
+        'pins and 8 mm past a board edge 8 mm ahead (Dwgs.User). Pitch, tab position, mouth and edge MEASURED on photos '
+        'of the Sega Super Prologue 21 front pad-port board (the contacts seen in the mouths, the solder-side joints; '
+        'low resolution, rounded to the 2.0 mm grid); drills and pads chosen here. Cross-checked against the Saturn '
+        "console's own controller-port land as recorded by the open VA0.5 reproduction. Model: one socket; "
+        'Sega_Saturn_Controller_Socket_Pair_P45.2mm draws the two-socket moulding on the first socket of a pair.',
+        'sega saturn controller pad port socket 9 pin right angle 2.0mm shield sp21', 'through_hole', items,
+        yb - 1.8, yf + 1.2))
+
 card_edge_plug_2x70_fp()
 btob_2x35_fp()
 sip9_flat_fp()
@@ -3088,6 +3115,7 @@ rca_2x1_stacked_black_fp()
 relay_nec_ea2_fp()
 adjustable_3x_block_fp()
 meter_holder_3x11_fp()
+saturn_socket_fp()
 
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)

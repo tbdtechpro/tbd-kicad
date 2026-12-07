@@ -170,6 +170,8 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | **Sega Super Prologue 21 B-build Denon GU-2902-1 display unit parts** | | | | |
 | `Denon_GU-2902-1_Meter_LED_Holder_3x11`: the black 3 x 11 meter LED holder, 67.4 x 40.8 x 9.7 mm, as a body-only part (no pads) whose 3D body carries the LED domes in its windows | | `Denon_GU-2902-1_Meter_LED_Holder_3x11` | VRML + STEP | outline and windows from a video frame, mapped to board level |
 | Rectangular LED light bars 21.3 x 6.2 x 5 mm, green, red and pale green (on stock `LED_Rectangular_W7.62mm_H4.55mm_P5.08mm_R3`), and a 3-digit 0.56-inch red 7-segment module 37.8 x 19 x 8 mm (on stock `CA56-12EWA`, turned 90) | | stock footprints; set the model (`LED_LightBar_21.3x6.2x5mm_Green_OnRect7.62x4.55` / `_Red_` / `_PaleGreen_`, `Display_7Seg_3Digit_0.56in_37.8x19x8mm_Red_OnCA56-12`) | VRML + STEP | sizes and colours from the photo |
+| **Sega Saturn controller socket (as fitted on the Sega Super Prologue 21 SKC-1000 pad-port board)** | | | | |
+| Saturn controller socket, 9 contacts at 2.0 mm, right angle, two shield tabs `SH`; the model is one socket, and `Sega_Saturn_Controller_Socket_Pair_P45.2mm` draws the two-socket moulding on the first socket of a pair | | `Sega_Saturn_Controller_Socket_1x09_P2.00mm_Horizontal` | VRML + STEP | pitch, tabs, mouth and board edge measured on photos; drills and pads chosen here |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
