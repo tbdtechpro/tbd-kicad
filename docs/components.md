@@ -1487,7 +1487,7 @@ rectified photo shows it, and about 0.25 mm of blur is taken off each outline.
   - **IC13:** the SO-20 wide chip keeps KiCad's SOIC-20W land, whose 11.3 mm span is within the reading (12.2 ±
     0.5).
 
-### Breakfast parts, 2026-12-10
+### Bagel related parts, 2026-12-10
 
 - **`PT8A2514A`, Pericom toaster controller:** pins and functions from the Pericom datasheet PT0271-2 (2012-03-28), pages 2
   and 3. The DIP-8 is JEDEC MS-001 BA (page 6), so it uses KiCad's `DIP-8_W7.62mm`.
