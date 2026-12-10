@@ -1486,3 +1486,24 @@ rectified photo shows it, and about 0.25 mm of blur is taken off each outline.
   - **Model:** KiCad's 3.9 mm SOIC. Set tbd's `SOP-14_5.3x10.3mm` per part for a 5.3 mm body.
   - **IC13:** the SO-20 wide chip keeps KiCad's SOIC-20W land, whose 11.3 mm span is within the reading (12.2 ±
     0.5).
+
+### Breakfast parts, 2026-12-10
+
+- **`PT8A2514A`, Pericom toaster controller:** pins and functions from the Pericom datasheet PT0271-2 (2012-03-28), pages 2
+  and 3. The DIP-8 is JEDEC MS-001 BA (page 6), so it uses KiCad's `DIP-8_W7.62mm`.
+  - **Pins:** 1 ~DEFROST, 2 ~REHEAT, 3 BAGEL, 4 VCC, 5 RX, 6 OSC, 7 CX, 8 GND. RX is typed open emitter (it shorts to VCC in
+    reheat) and CX open collector (it shorts to GND in defrost).
+  - **Safety:** the datasheet's application circuit takes its low-voltage supply from a tap on the heater element, with no
+    transformer, so the control side is at mains potential.
+- **`HS-11036`, press-fit heat sink (a plain bagel):** 110 mm outside, 30 mm hole, 36 mm tall, from DS-HS-11036 rev A
+  (`docs/datasheets/HS-11036.pdf`). Its thermal values are calculated, not measured.
+  - **Symbols:** `HS-11036` is the part, with no pins: it is pressed on, or bonded with thermal epoxy (the datasheet's
+    thermal figures are for the dry press fit). `HS-11036_Thermal` is for simulation only, with nodes T_MNT and T_A on
+    `lib/spice/HS-11036.lib`; it stays off the board and the BOM.
+  - **Footprint:** the origin is the 10 mm contact, so place it on the centre of the package to cool; the ring hangs over to
+    -X. It has no courtyard and nothing on silk, so parts under it pass DRC: check by eye that neighbours are shorter than
+    the cooled package. The model is lifted 3.68 mm, the top of a DIP; change its Z offset for other packages.
+  - **Model:** `tools/build_bagel.py` (Blender) makes the coloured VRML and `artwork/bagel/HS-11036.blend`. The envelope is
+    the datasheet's; the flat base, lumps, blisters and crust colours are artistic. The STEP is the smooth nominal torus.
+
+![HS-11036](images/bagel-heatsink.png)

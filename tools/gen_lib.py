@@ -3301,6 +3301,66 @@ for _n, _l, _soic in ((8, 4.9, 'SOIC-8_3.9x4.9mm_P1.27mm'), (14, 8.65, 'SOIC-14_
                  f'SO SOIC SOP SO{_n} long pads 1.27mm sega sp21', None,
                  model_path=f'${{KICAD9_3DMODEL_DIR}}/Package_SO.3dshapes/{_soic}.step')
 
+# Pericom PT8A2514A toaster controller, DIP-8 (datasheet PT0271-2, 2012-03-28: pins page 2, package page 6 = JEDEC MS-001 BA)
+symbols.append(box_symbol(
+    'PT8A2514A', 'U',
+    [('1', '~{DEFROST}', 'bidirectional'), ('2', '~{REHEAT}', 'bidirectional'), ('3', 'BAGEL', 'bidirectional'),
+     ('4', 'VCC', 'power_in')],
+    [('8', 'GND', 'power_in'), ('7', 'CX', 'open_collector'), ('6', 'OSC', 'bidirectional'), ('5', 'RX', 'open_emitter')],
+    'Package_DIP:DIP-8_W7.62mm', 'https://www.diodes.com/assets/Datasheets/PT8A2514A.pdf',
+    'Pericom PT8A2514A (PT8A2514APE) toaster controller, DIP-8: 30 s to 10 min timer set by an external R/C (8.192 kHz at '
+    '47 kohm and 3.3 nF gives 30 s), with defrost, reheat and bagel functions; 3.5-5.5 V. DEFROST and REHEAT are active low '
+    'and interlocked, BAGEL is active high and independent; each is both key input and LED / relay output. RX shorts to VCC '
+    'in reheat, CX to GND in defrost.',
+    'toaster timer controller pericom bagel defrost reheat', 'DIP*W7.62mm*'))
+
+# HS-11036 press-fit heat sink: a plain bagel (DS-HS-11036 rev A, docs/datasheets/HS-11036.pdf). 110 mm outside, 30 mm hole,
+# 36 mm tall, pressed or thermally epoxied onto a package. The part itself has no pins; the _Thermal symbol is for simulation
+# only (volts = deg C, amps = watts) and stays off the board and the BOM.
+BAGEL_FP = 'Heatsink_Bagel_HS-11036_D110mm_H36mm'
+BAGEL_LIFT = 3.68                  # model height: the top of KiCad's DIP body
+
+
+def bagel_symbol(name, thermal):
+    desc = ('Thermal model of the HS-11036 bagel heat sink for SPICE: T_MNT mounting surface, T_A ambient; volts are degrees C, '
+            'amps are watts. Simulation only, not on the board.' if thermal else
+            'Press-fit heat sink, plain bagel, 110 x 110 x 36 mm, 336 C/W typical from a 10 mm contact in still air (calculated). '
+            'Pressed or thermally epoxied onto the package; no pins. Thermal simulation: HS-11036_Thermal.')
+    props = [prop('Reference', 'HS', 6.35, 1.27, justify='left'), prop('Value', name, 6.35, -1.27, justify='left'),
+             prop('Footprint', '' if thermal else 'tbd:' + BAGEL_FP, 0, -8.89, hide=True),
+             prop('Datasheet', '${TBD_KICAD_DIR}/docs/datasheets/HS-11036.pdf', 0, -11.43, hide=True),
+             prop('Description', desc, 0, -13.97, hide=True),
+             prop('ki_keywords', 'heatsink heat sink press-fit bagel bakery thermal', 0, 0, hide=True)]
+    pins = []
+    if thermal:
+        props += [prop('Sim.Library', '${TBD_KICAD_DIR}/lib/spice/HS-11036.lib', 0, 0, hide=True),
+                  prop('Sim.Name', 'HS-11036', 0, 0, hide=True), prop('Sim.Device', 'SUBCKT', 0, 0, hide=True),
+                  prop('Sim.Pins', '1=T_MNT 2=T_A', 0, 0, hide=True)]
+        pins = [pin('1', 'T_MNT', 'passive', 0, -7.62, 90), pin('2', 'T_A', 'passive', 0, 7.62, 270)]
+    else:
+        props.append(prop('ki_fp_filters', 'Heatsink_Bagel*', 0, 0, hide=True))
+    g = [f'(circle (center 0 0) (radius {r}) (stroke (width 0.254) (type default)) (fill (type {fill})))'
+         for r, fill in (('5.08', 'background'), ('1.397', 'none'))]
+    flags = '(exclude_from_sim no) (in_bom no) (on_board no)' if thermal else '(exclude_from_sim yes) (in_bom yes) (on_board yes)'
+    return ('(symbol "%s" (pin_names (offset 0.254)) %s\n\t%s\n'
+            '\t(symbol "%s_0_1" %s)\n\t(symbol "%s_1_1"\n\t\t%s\n\t)\n\t(embedded_fonts no)\n)'
+            % (name, flags, '\n\t'.join(props), name, ' '.join(g), name, '\n\t\t'.join(pins)))
+
+
+symbols.append(bagel_symbol('HS-11036', False))
+symbols.append(bagel_symbol('HS-11036_Thermal', True))
+# The origin is the contact, so the footprint drops straight onto the cooled part; the ring hangs over to -X (rotate to
+# aim it). It rides above the board, so no courtyard and nothing on silk: parts may sit under it without DRC complaints.
+write_fp(BAGEL_FP, footprint(
+    BAGEL_FP, 'HS-11036 press-fit heat sink (plain bagel), 110 mm outside, 30 mm hole, 36 mm tall (DS-HS-11036 rev A). Origin = '
+    'centre of the 10 mm contact: place it on the centre of the package to cool. No pads; no courtyard, since it overhangs its '
+    'neighbours: check their height by eye. The 3D model is lifted %.2f mm, the top of a DIP; change the model Z offset for '
+    'other packages.' % BAGEL_LIFT,
+    'heatsink heat sink press-fit bagel HS-11036', 'exclude_from_pos_files allow_missing_courtyard',
+    [fp_circle(-35, 0, 55, 'F.Fab', 0.1), fp_circle(-35, 0, 15, 'F.Fab', 0.1), fp_circle(0, 0, 5, 'F.Fab', 0.1),
+     fp_text('${REFERENCE}', -35, 0, 'F.Fab'), model(MODEL + BAGEL_FP + '.wrl', (-35, 0, BAGEL_LIFT))], -7, 7)
+    .replace('"Reference" "REF**" (at 0 -7 0) (layer "F.SilkS")', '"Reference" "REF**" (at 0 -7 0) (layer "F.Fab")'))
+
 # ---------------------------------------------------------------- write sym
 os.makedirs(LIB, exist_ok=True)
 with open(os.path.join(LIB, LIBNAME + '.kicad_sym'), 'w') as fh:

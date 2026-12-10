@@ -186,6 +186,9 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 | 6-position side-entry modular jack, PCB pins at 1.27 mm in two rows 2.54 apart, grey, 13 mm tall | | `ModularJack_6P6C_Horizontal_P1.27mm_Staggered` | VRML + STEP | pitch from the board's pin legends; body measured on photos |
 | One SO land for 3.9 and 5.3 mm bodies: 8, 14 and 16 pins, pads 3.6 mm long, 12.0 mm outside to outside | | `SO-8_3.9-5.3mm_P1.27mm_LongPads`, `SO-14_...`, `SO-16_...` | stock SOIC | measured on a board photo |
 | 2.0 mm side-entry headers with top windows, 13-way beige and 6-way white (on stock JST PH S-type), an EI-30 line transformer lying flat with a copper band (on stock `Transformer_CHK_EI30-2VA_1xSec`), a red dipped film capacitor (on stock `C_Rect_L18.0mm_W5.0mm_P15.00mm_FKS3_FKP3`), a dark green disc varistor (on stock `RV_Disc_D12mm_W5mm_P7.5mm`), a yellow dipped bead (on stock `R_0805_2012Metric`) | | stock footprints; set the model (`Header_1x13_P2.00mm_SideEntry_Windowed_Beige_OnJST_PH_S13B`, `Header_1x06_..._White_OnJST_PH_S6B`, `Transformer_EI30_LyingFlat_CopperBand_OnCHK_EI30-2VA`, `C_Film_Dipped_Red_18x4.5x12.5mm_OnC_Rect_P15.00mm`, `Varistor_Disc_DarkGreen_D10mm_W3mm_OnRV_Disc_P7.5mm`, `Bead_Dipped_Yellow_D3.6mm_Leaded_OnR_0805`) | VRML + STEP | sizes and colours from the photos |
+| **Breakfast** | | | | |
+| Pericom PT8A2514A toaster controller (timer, defrost, reheat, bagel), DIP-8 | `PT8A2514A` | stock `Package_DIP:DIP-8_W7.62mm` | stock | Pericom datasheet (exact) |
+| HS-11036 press-fit heat sink: a plain bagel, 110 x 36 mm | `HS-11036`; `HS-11036_Thermal` for SPICE | `Heatsink_Bagel_HS-11036_D110mm_H36mm` | coloured VRML + STEP | own datasheet in `docs/datasheets/` (nominal envelope) |
 | **Covered by stock KiCad** | | | | |
 | APMemory APS6404L / ESP-PSRAM64H 8 MB QSPI PSRAM (Teensy 4.1 add-on) | stock `Memory_RAM:APS6404L-SQRx-SN` | stock `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | stock | datasheet (SOP-8 150 mil) |
 | TI SN74AHCT125N quad bus buffer | stock `74xx:74AHCT125` | stock `Package_DIP:DIP-14_W7.62mm` | stock | datasheet |
@@ -282,6 +285,7 @@ lib/tbd.kicad_sym         all symbols                   <- tools/gen_lib.py
 lib/tbd.pretty/           all footprints                <- tools/gen_lib.py, tools/gen_logos.py
 lib/3d/                   VRML + STEP bodies            <- tools/build_models.py (FreeCAD); Teensy STEP from XenGi;
                                                            *_<Colour> <- tools/colour_stock_models.py (KiCad's models)
+lib/spice/                simulation models
 lib/vendor/               upstream files the generator reads, with their licences
 artwork/                  logo sources and logos.json
 docs/components.md        part reference and dimension sources
@@ -293,6 +297,7 @@ tools/                    the generators (Python 3, KiCad's pcbnew module for th
 python3 tools/gen_lib.py                        # symbols and footprints
 freecad.cmd tools/build_models.py               # 3D bodies (run from a path FreeCAD can read; snap builds cannot see /tmp)
 EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # one chip body from a spec kept elsewhere: a labelled EPROM or a ROM's own lot marking
+blender -b --factory-startup -P tools/build_bagel.py    # the HS-11036 bagel: VRML, .blend and picture (Blender 5)
 python3 tools/colour_stock_models.py           # coloured-housing copies of stock JST, IDC and pin-header models (variants listed in it)
 python3 tools/gen_logos.py artwork/logos.json   # logo footprints (needs potrace)
 python3 tools/gen_teensy_panel.py               # projects/teensy-panel

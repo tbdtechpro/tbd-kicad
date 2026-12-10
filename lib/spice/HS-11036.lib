@@ -1,0 +1,39 @@
+* HS-11036 press-fit heat sink
+*
+* Thermal equivalent circuit for the datasheet reference condition:
+* still air, 25 C ambient, 10 mm circular contact, k = 0.12 W/(m·K).
+*
+* Voltage difference is temperature in degC.
+* Current entering T_MNT and leaving T_A is power in watts.
+*
+* Steady resistance is 336.09 C/W. The catalog value is 336 C/W.
+* Rcontact is the interface term and is present at t = 0.
+* The remaining stages are a Foster network fit to the datasheet Zth curve.
+* Maximum absolute error on the published samples is 0.77 C/W.
+* The fit is linear. It does not enforce the 90 C mounting-surface limit.
+* Run the transient with UIC. A DC operating point precharges the capacitors
+* and skips the warm-up.
+*
+.subckt HS-11036 T_MNT T_A
+Rcontact T_MNT N1 31.83
+R1 N1 N2 6.803072
+C1 N1 N2 2.93984838e-03
+R2 N2 N3 2.819471
+C2 N2 N3 5.49298957e-02
+R3 N3 N4 12.941660
+C3 N3 N4 3.33011724e-02
+R4 N4 N5 4.951112
+C4 N4 N5 2.42225533e-01
+R5 N5 N6 35.285210
+C5 N5 N6 9.45808361e-02
+R6 N6 N7 20.862615
+C6 N6 N7 4.45143771e-01
+R7 N7 N8 128.831645
+C7 N7 N8 2.00594793e-01
+R8 N8 N9 66.359164
+C8 N8 N9 1.08371348e+00
+R9 N9 N10 19.079262
+C9 N9 N10 2.91877188e+01
+R10 N10 T_A 6.326789
+C10 N10 T_A 2.44935379e+02
+.ends HS-11036
