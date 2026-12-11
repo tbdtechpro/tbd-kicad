@@ -1,5 +1,7 @@
 # tbd-kicad
 
+**English** | [日本語](README.ja.md) | [Français](README.fr.md) | [Español](README.es.md)
+
 This is where the KiCad parts from all of my projects end up, whether that's a weekend ESP32 build or reverse engineering
 an entire 1990s karaoke machine. Working these parts out takes a lot of time (and a fair bit of compute), so if sharing
 them saves you from doing it all over again, that's rad.
@@ -16,7 +18,7 @@ drawing and others from a photo, so check the notes before you order boards.
 Everything here is generated from Python scripts, so a measurement fix rebuilds the whole library consistently. Use
 it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are yours, no attribution needed on boards.
 
-![All parts placed on a preview board](docs/images/parts-preview.png)
+![The letters TBD in tinted glass, filled with parts from the library](docs/images/tbd-kicad-letters.png)
 
 ## Parts
 
@@ -448,7 +450,7 @@ If you find an error, open an issue with a measurement or a drawing and it gets 
 - **`projects/teensy-panel`**: a Teensy 4.1 front panel (round display, encoder, I2S DAC) built on the ElectroCookie
   board. The PCB is a build guide rather than a fab file: sockets, modules and every jumper wire routed hole-to-hole and
   rendered as 22 AWG wire in the 3D viewer, with a wiring map (`WIRING.md`) and cut list (`WIRES.md`).
-- **`projects/parts-preview`**: the board in the picture above, every other part placed for a look in the 3D viewer;
+- **`projects/parts-preview`**: the board pictured below, every other part placed for a look in the 3D viewer;
   the PSB-1 sits on 6 mm standoffs as a separate board with the small breakouts plugged into it.
 - **`projects/midi-shield`**: the K194725ASJH Arduino MIDI shield redrawn: schematic (6N138 input, TX output, THRU,
   upload switch, reset, D2-D13 and A0-A5 broken out to the proto rows), a routed two-layer layout in the true top-view frame, and the source of the
@@ -457,6 +459,8 @@ If you find an error, open an issue with a measurement or a drawing and it gets 
 - **`projects/psb-1`**: the ProtoSupplies PSB-1 itself redrawn in KiCad: schematic of the DC-input section and headers,
   the full layout with every bus, strip and breakout trace, and two board files, `psb-1.kicad_pcb` with the component
   kit fitted and `psb-1-bare.kicad_pcb` as sold. `lib/3d/ProtoSupplies_PSB-1*.step` are exported from them.
+
+![All parts placed on a preview board](docs/images/parts-preview.png)
 
 ![teensy-panel in the 3D viewer](docs/images/teensy-panel.png)
 

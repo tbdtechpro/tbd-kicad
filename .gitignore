@@ -12,3 +12,4 @@ __pycache__/
 .freecad-tmp/
 projects/parts-preview/ProtoSupplies_PSB-1_detail.step
 CLAUDE.md
+.env
