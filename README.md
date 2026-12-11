@@ -20,6 +20,63 @@ it under CC-BY-SA 4.0 with the KiCad library exception: designs made with it are
 
 ![The letters TBD in tinted glass, filled with parts from the library](docs/images/tbd-kicad-letters.png)
 
+## Getting started
+
+You need KiCad 9 or newer. Open its Symbol Editor and Footprint Editor once before you start, so that it sets up its
+library lists, then close KiCad.
+
+**1. Download the library.** Put it somewhere it can stay, because KiCad reads the parts straight from that folder:
+
+```
+git clone --depth 1 https://github.com/tbdtechpro/tbd-kicad.git
+cd tbd-kicad
+```
+
+No git? Use the green **Code** button above, pick **Download ZIP** and unzip it.
+
+**2. Run the installer** for your system from that folder:
+
+| System | Shell | Command |
+|---|---|---|
+| Linux, macOS | bash | `./install.sh` |
+| Linux, macOS | zsh | `./install.zsh` |
+| Windows | PowerShell | `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
+
+It finds KiCad and opens a little prompt. Type `1` to install:
+
+```
+tbd-kicad> 1
+
+This will set up KiCad 9.0 to use the library in:
+    /home/you/tbd-kicad
+Keep that folder where it is: KiCad reads the parts from it.
+Go ahead? [Y/n] y
+
+  ok    library files are here
+  ok    path variable TBD_KICAD_DIR
+  ok    symbol library
+  ok    footprint library
+Installed. In KiCad, search for 'tbd' when you add a part.
+```
+
+**3. Open KiCad** and search for `tbd` when you add a symbol or a footprint.
+
+The other commands at the prompt:
+
+| Command | What it does |
+|---|---|
+| `status` | checks what is set up |
+| `update` | downloads the latest parts (if you cloned with git) |
+| `uninstall` | takes the library back out of KiCad |
+| `use 9.0` | picks a KiCad version, if you have several |
+| `help`, `quit` | |
+
+You can also skip the prompt, for example `./install.sh install --yes` (in PowerShell, `.\install.ps1 install -Yes`).
+The installer only adds one path variable and one row in each of KiCad's two library lists, and it saves a backup next to
+every file it changes. On Linux and macOS it needs `python3` or `jq`.
+
+To set it up yourself instead, see [Installing by hand](#installing-by-hand).
+
 ## Parts
 
 ### Development boards
@@ -401,7 +458,9 @@ with no pads, made by `tools/gen_logos.py` from a PNG. Point the script at your 
 
 `docs/components.md` describes each part, lists the source of every dimension, and flags what is still only estimated.
 
-## Installing
+## Installing by hand
+
+The installer in [Getting started](#getting-started) does all of this for you.
 
 Requires KiCad 9.0 (the files use the 9.0 formats).
 
@@ -469,6 +528,7 @@ If you find an error, open an issue with a measurement or a drawing and it gets 
 ## Layout and regenerating
 
 ```
+install.sh, .zsh, .ps1    the installers
 lib/tbd.kicad_sym         all symbols                   <- tools/gen_lib.py
 lib/tbd.pretty/           all footprints                <- tools/gen_lib.py, tools/gen_logos.py
 lib/3d/                   VRML + STEP bodies            <- tools/build_models.py (FreeCAD); Teensy STEP from XenGi;

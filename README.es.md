@@ -14,6 +14,61 @@ Todo se genera a partir de scripts de Python, así que corregir una medida recon
 
 ![Las letras TBD en cristal tintado, llenas de piezas de la biblioteca](docs/images/tbd-kicad-letters.png)
 
+## Primeros pasos
+
+Necesitas KiCad 9 o posterior. Antes de empezar, abre una vez el Editor de símbolos y el Editor de huellas de KiCad para que cree sus listas de bibliotecas, y luego cierra KiCad.
+
+**1. Descarga la biblioteca.** Ponla en un lugar donde pueda quedarse, porque KiCad lee las piezas directamente de esa carpeta:
+
+```
+git clone --depth 1 https://github.com/tbdtechpro/tbd-kicad.git
+cd tbd-kicad
+```
+
+¿No tienes git? Usa el botón verde **Code** de arriba, elige **Download ZIP** y descomprímelo.
+
+**2. Ejecuta el instalador** de tu sistema desde esa carpeta:
+
+| Sistema | Shell | Comando |
+|---|---|---|
+| Linux, macOS | bash | `./install.sh` |
+| Linux, macOS | zsh | `./install.zsh` |
+| Windows | PowerShell | `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
+
+Encuentra KiCad y abre un pequeño indicador interactivo. Escribe `1` para instalar:
+
+```
+tbd-kicad> 1
+
+This will set up KiCad 9.0 to use the library in:
+    /home/you/tbd-kicad
+Keep that folder where it is: KiCad reads the parts from it.
+Go ahead? [Y/n] y
+
+  ok    library files are here
+  ok    path variable TBD_KICAD_DIR
+  ok    symbol library
+  ok    footprint library
+Installed. In KiCad, search for 'tbd' when you add a part.
+```
+
+**3. Abre KiCad** y busca `tbd` al añadir un símbolo o una huella.
+
+Los demás comandos del indicador:
+
+| Comando | Qué hace |
+|---|---|
+| `status` | comprueba lo que está configurado |
+| `update` | descarga las últimas piezas (si clonaste con git) |
+| `uninstall` | quita la biblioteca de KiCad |
+| `use 9.0` | elige una versión de KiCad, si tienes varias |
+| `help`, `quit` | |
+
+También puedes saltarte el indicador, por ejemplo con `./install.sh install --yes` (en PowerShell, `.\install.ps1 install -Yes`).
+El instalador solo añade una variable de ruta y una fila en cada una de las dos listas de bibliotecas de KiCad, y guarda una copia de seguridad junto a cada archivo que modifica. En Linux y macOS necesita `python3` o `jq`.
+
+Si prefieres configurarlo tú mismo, consulta [Instalación manual](#instalación-manual).
+
 ## Piezas
 
 ### Placas de desarrollo
@@ -394,7 +449,9 @@ También se incluyen: huellas de logotipos de serigrafía en dos tamaños cada u
 
 `docs/components.md` describe cada pieza, enumera la fuente de cada dimensión y señala lo que sigue siendo solo una estimación.
 
-## Instalación
+## Instalación manual
+
+El instalador de [Primeros pasos](#primeros-pasos) hace todo esto por ti.
 
 Requiere KiCad 9.0 (los archivos usan los formatos de 9.0).
 
@@ -441,6 +498,7 @@ Si encuentras un error, abre un issue con una medida o un plano y se corrige en 
 ## Estructura y regeneración
 
 ```
+install.sh, .zsh, .ps1    los instaladores
 lib/tbd.kicad_sym         todos los símbolos            <- tools/gen_lib.py
 lib/tbd.pretty/           todas las huellas             <- tools/gen_lib.py, tools/gen_logos.py
 lib/3d/                   modelos VRML + STEP           <- tools/build_models.py (FreeCAD); STEP del Teensy de XenGi;

@@ -14,6 +14,60 @@ KiCad 9用のシンボル、フットプリント、3Dモデルに加えて、�
 
 ![ライブラリのパーツをぎっしり詰めた、色付きガラスの「TBD」の文字](docs/images/tbd-kicad-letters.png)
 
+## クイックスタート
+
+KiCad 9以降が必要です。始める前に、KiCadのシンボル エディターとフットプリント エディターを一度ずつ開いてください。これでKiCadがライブラリ一覧を用意するので、そのあとKiCadを閉じます。
+
+**1. ライブラリをダウンロードします。** KiCadはパーツをそのフォルダから直接読み込むので、今後動かさない場所に置いてください。
+
+```
+git clone --depth 1 https://github.com/tbdtechpro/tbd-kicad.git
+cd tbd-kicad
+```
+
+gitがない場合は、このページ上部にある緑の**Code**ボタンから**Download ZIP**を選んで、ZIPを展開してください。
+
+**2. インストーラを実行します。** そのフォルダで、使っているシステム用のコマンドを実行してください。
+
+| システム | シェル | コマンド |
+|---|---|---|
+| Linux、macOS | bash | `./install.sh` |
+| Linux、macOS | zsh | `./install.zsh` |
+| Windows | PowerShell | `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
+
+インストーラはKiCadを自動で見つけて、小さなプロンプトを表示します。`1`と入力するとインストールが始まります。
+
+```
+tbd-kicad> 1
+
+This will set up KiCad 9.0 to use the library in:
+    /home/you/tbd-kicad
+Keep that folder where it is: KiCad reads the parts from it.
+Go ahead? [Y/n] y
+
+  ok    library files are here
+  ok    path variable TBD_KICAD_DIR
+  ok    symbol library
+  ok    footprint library
+Installed. In KiCad, search for 'tbd' when you add a part.
+```
+
+**3. KiCadを開きます。** シンボルやフットプリントを追加するときに`tbd`で検索してください。
+
+プロンプトではほかに次のコマンドが使えます。
+
+| コマンド | 内容 |
+|---|---|
+| `status` | 何が設定済みかを確認する |
+| `update` | 最新のパーツをダウンロードする（gitでクローンした場合） |
+| `uninstall` | ライブラリをKiCadから取り外す |
+| `use 9.0` | KiCadが複数入っているときに、使うバージョンを選ぶ |
+| `help`、`quit` | |
+
+プロンプトを使わずに実行することもできます。例えば`./install.sh install --yes`です（PowerShellでは`.\install.ps1 install -Yes`）。インストーラが追加するのは、パス変数1つと、KiCadの2つのライブラリ一覧にそれぞれ1行ずつだけです。変更するファイルには、すべて隣にバックアップを保存します。LinuxとmacOSでは`python3`か`jq`が必要です。
+
+インストーラを使わずに自分で設定したい場合は、[手動でインストール](#手動でインストール)を参照してください。
+
 ## パーツ一覧
 
 ### 開発ボード
@@ -394,7 +448,9 @@ KiCad 9用のシンボル、フットプリント、3Dモデルに加えて、�
 
 `docs/components.md`には各パーツの説明と全寸法の出典をまとめてあり、まだ推定どまりの箇所もはっきり書いてあります。
 
-## インストール
+## 手動でインストール
+
+[クイックスタート](#クイックスタート)のインストーラを使えば、ここに書いた作業はすべて自動で済みます。
 
 KiCad 9.0が必要です（ファイルが9.0の形式のため）。
 
@@ -438,6 +494,7 @@ KiCad 9.0が必要です（ファイルが9.0の形式のため）。
 ## ディレクトリ構成と再生成
 
 ```
+install.sh, .zsh, .ps1    インストーラ
 lib/tbd.kicad_sym         全シンボル                    <- tools/gen_lib.py
 lib/tbd.pretty/           全フットプリント              <- tools/gen_lib.py, tools/gen_logos.py
 lib/3d/                   VRML + STEPの3Dモデル         <- tools/build_models.py（FreeCAD）。TeensyのSTEPはXenGiから
