@@ -81,7 +81,7 @@ py() {                                              # a Python 3 to read and wri
         # on a Mac without the developer tools, /usr/bin/python3 is a stub that opens an install window: do not touch it
         if [ "$c" = python3 ] && [ "$(uname -s)" = Darwin ] && [ "$(command -v python3)" = /usr/bin/python3 ] \
            && ! xcode-select -p >/dev/null 2>&1; then continue; fi
-        command -v "$c" >/dev/null 2>&1 && "$c" -c '' >/dev/null 2>&1 && { printf '%s' "$c"; return 0; }
+        command -v "$c" >/dev/null 2>&1 && "$c" -I -c '' >/dev/null 2>&1 && { printf '%s' "$c"; return 0; }
     done
     return 1
 }
@@ -101,7 +101,7 @@ env["vars"] = v
 json.dump(d, sys.stdout, indent=2, ensure_ascii=False); print()
 '
 json_var() {                                        # json_var get|set|del FILE [VALUE]; set and del print the new file
-    if p=$(py); then PYTHONIOENCODING=utf-8 "$p" -c "$PYCODE" "$@"; return; fi
+    if p=$(py); then "$p" -I -X utf8 -c "$PYCODE" "$@"; return; fi
     command -v jq >/dev/null 2>&1 || { fail "this needs python3 or jq; please install one of them."; return 1; }
     case $1 in
         get) jq -r '.environment.vars.TBD_KICAD_DIR // ""' "$2" ;;
