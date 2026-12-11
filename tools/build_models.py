@@ -2693,14 +2693,14 @@ def light_bar(face):
     return g
 
 
-def seg7_digit(cx, cy, z, h=14.22, w=7.4, t=1.6, gap=0.2, slant=10.0):
+def seg7_digit(cx, cy, z, h=14.22, w=7.4, t=1.45, gap=0.28, slant=10.0, thick=0.04):
     """The seven segments and the point of one 7-segment digit, upright (reading +x), as thin plates on z."""
     k = math.tan(math.radians(slant))
     xl, xr, yt, yb, e = -w / 2 + t / 2, w / 2 - t / 2, h / 2 - t / 2, -h / 2 + t / 2, t / 2
 
     def plate(pts):
         pts = [Vector(cx + x + y * k, cy + y, z) for x, y in pts]
-        return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vector(0, 0, 0.04))
+        return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vector(0, 0, thick))
 
     def hseg(y):
         a, b = xl + gap, xr - gap
@@ -2711,20 +2711,29 @@ def seg7_digit(cx, cy, z, h=14.22, w=7.4, t=1.6, gap=0.2, slant=10.0):
         return plate([(x, a), (x + e, a + e), (x + e, b - e), (x, b), (x - e, b - e), (x - e, a + e)])
 
     segs = [hseg(yt), hseg(0.0), hseg(yb), vseg(xr, 0.0, yt), vseg(xr, yb, 0.0), vseg(xl, 0.0, yt), vseg(xl, yb, 0.0)]
-    dp = cyl(0.75, 0.04, (cx + xr + 1.7 + yb * k, cy + yb - 0.1, z))
+    dp = cyl(0.75, thick, (cx + xr + 1.7 + yb * k, cy + yb - 0.1, z))
     return segs + [dp]
 
 
 def seg7_3digit_056():
     """GU-2902-1 LD401 / LD402 on the stock Display_7Segment:CA56-12EWA land as the survey turns it (rotation 90, pins
     1-6 along the bottom): a 3-digit 0.56-inch module 37.8 x 19 x 8 mm (the Kingbright BA56-12 class), dark face with
-    pale red slanted segments and a point after each digit at 12.7 mm pitch (as the photo), 12 pins at the land's pads.
+    slanted segments (pale red, drawn unlit) and a point after each digit at 12.7 mm pitch (as the photo), 12 pins at the land's pads.
     Built upright and turned -90 so the digits read along footprint +Y; centred on the pad field (7.62, -6.35)."""
-    up = [(box(-18.9, 18.9, -9.5, 9.5, 0.0, 8.0), (0.20, 0.16, 0.15))]
+    # shell: 0.5 mm bevelled top edge, a face sunk 0.35 mm inside a 0.7 mm rim, a score line between digits, two notches a
+    # side, and the potting recess underneath (details generic to the class, not read from the photo)
+    shell = box(-18.9, 18.9, -9.5, 9.5, 0.0, 8.0)
+    shell = shell.makeChamfer(0.5, [e for e in shell.Edges if e.BoundBox.ZMin > 7.9])
+    shell = shell.cut(box(-18.2, 18.2, -8.8, 8.8, 7.65, 8.1)).cut(box(-18.1, 18.1, -8.7, 8.7, -0.1, 0.8))
+    for x in (-6.35, 6.35):
+        shell = shell.cut(box(x - 0.12, x + 0.12, -8.8, 8.8, 7.45, 7.7))
+        for y in (-9.5, 9.5):
+            shell = shell.cut(cyl(0.6, 8.2, (x, y, -0.1)))
+    up = [(shell, (0.20, 0.16, 0.15)), (box(-18.1, 18.1, -8.7, 8.7, 0.3, 0.8), (0.55, 0.50, 0.42))]
     segs = []
     for dx in (-12.7, 0.0, 12.7):
-        segs += seg7_digit(dx - 0.5, 0.2, 8.0)
-    up.append((Part.makeCompound(segs), (0.90, 0.52, 0.50)))
+        segs += seg7_digit(dx - 0.5, 0.2, 7.65, thick=0.12)
+    up.append((Part.makeCompound(segs), (0.52, 0.42, 0.405)))                    # unlit: milky, only faintly red
     pins = [box(x - 0.25, x + 0.25, y - 0.25, y + 0.25, -3.5, 0.5) for x in (-6.35, -3.81, -1.27, 1.27, 3.81, 6.35) for y in (-7.62, 7.62)]
     up.append((Part.makeCompound(pins), SILVER))
     return [(moved(rotz(sh, -90), 7.62, -6.35, 0.0), c) for sh, c in up]

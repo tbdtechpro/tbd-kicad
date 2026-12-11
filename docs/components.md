@@ -1331,7 +1331,7 @@ as it is.
   stand-in's four pads. The four pale bars (LD491-LD494) sit end to end.
 - **LD401 / LD402, 7-segment display**: `Display_7Seg_3Digit_0.56in_37.8x19x8mm_Red_OnCA56-12` for the stock `CA56-12EWA`
   land as the survey turns it (rotation 90, pins 1-6 along the bottom). It is a 3-digit 0.56-inch module 37.8 x 19 x 8
-  mm, the Kingbright BA56-12 / BC56-12 size class. The face is dark, with pale red segments slanted 10 degrees and a
+  mm, the Kingbright BA56-12 / BC56-12 size class. The face is dark, with segments slanted 10 degrees (pale red, drawn unlit) and a
   point after each digit at 12.7 mm pitch, centred on the pad field. The stock land's own outline is the 4-digit
   module's (50.4 mm) and overlaps the neighbour.
 - **Meter LED holder**: `Denon_GU-2902-1_Meter_LED_Holder_3x11`, a footprint with no pads and its origin at the holder's
