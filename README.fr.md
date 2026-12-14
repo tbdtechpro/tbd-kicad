@@ -462,7 +462,7 @@ Nécessite KiCad 9.0 (les fichiers utilisent les formats 9.0).
 2. Dans KiCad, ouvrez *Préférences > Configurer les chemins* et ajoutez une variable `TBD_KICAD_DIR` dont la valeur est ce répertoire.
    Les empreintes référencent leurs modèles 3D sous la forme `${TBD_KICAD_DIR}/lib/3d/...`, donc sans elle les modèles ne s'affichent pas.
    Les fiches techniques best-effort de `docs/datasheets/` sont liées depuis leurs symboles via la même variable.
-   Des traductions automatiques japonaises (`_ja`) et françaises (`_fr`) se trouvent à côté ; l'édition anglaise fait foi.
+   Des traductions automatiques japonaises (`_ja`), françaises (`_fr`) et espagnoles (`_es`) se trouvent à côté ; l'édition anglaise fait foi.
 3. *Préférences > Gérer les bibliothèques de symboles*, onglet Bibliothèques globales : ajoutez `${TBD_KICAD_DIR}/lib/tbd.kicad_sym` avec le surnom `tbd`.
 4. *Préférences > Gérer les bibliothèques d'empreintes*, onglet Bibliothèques globales : ajoutez `${TBD_KICAD_DIR}/lib/tbd.pretty` avec le surnom `tbd`.
 

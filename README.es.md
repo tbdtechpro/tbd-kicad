@@ -459,7 +459,7 @@ Requiere KiCad 9.0 (los archivos usan los formatos de 9.0).
 2. En KiCad, abre *Preferencias > Configurar rutas* y añade una variable `TBD_KICAD_DIR` cuyo valor sea ese directorio.
    Las huellas hacen referencia a sus modelos 3D como `${TBD_KICAD_DIR}/lib/3d/...`, así que sin ella los modelos no se muestran.
    Las hojas de datos de mejor esfuerzo de `docs/datasheets/` se enlazan desde sus símbolos mediante la misma variable.
-   Junto a ellas hay traducciones automáticas al japonés (`_ja`) y al francés (`_fr`); prevalece la edición en inglés.
+   Junto a ellas hay traducciones automáticas al japonés (`_ja`), al francés (`_fr`) y al español (`_es`); prevalece la edición en inglés.
 3. *Preferencias > Gestionar bibliotecas de símbolos*, pestaña Global: añade `${TBD_KICAD_DIR}/lib/tbd.kicad_sym` con el apodo `tbd`.
 4. *Preferencias > Gestionar bibliotecas de huellas*, pestaña Global: añade `${TBD_KICAD_DIR}/lib/tbd.pretty` con el apodo `tbd`.
 
