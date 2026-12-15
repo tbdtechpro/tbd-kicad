@@ -246,7 +246,7 @@ Installed. In KiCad, search for 'tbd' when you add a part.
 
 | パーツ | シンボル | フットプリント | 3D | 形状の出典 |
 |---|---|---|---|---|
-| Rockwell C39R/Uモデムコントローラ（C4000-13、U14）、PLCC-84 | （部品のシンボル） | `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` | VRML + STEP、実機どおりの刻印入り | 本体はJEDEC MO-047。パッドは基板写真上で実測したはんだフィレットに合わせて延長 |
+| Rockwell C39R/Uモデムコントローラ（C4000-13、U14）、PLCC-84 | （部品のシンボル） | `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` | VRML + STEP、実機どおりの刻印入り（メーカーのエンブレムは省略） | 本体はJEDEC MO-047。パッドは基板写真上で実測したはんだフィレットに合わせて延長 |
 | Rockwell RC144DPiモデムデータポンプ（R6645-20、U15）、PLCC-68 | （部品のシンボル） | `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` | VRML + STEP、実機どおりの刻印入り | 同上 |
 | TDK A10-01ライントランス、SMD、ガルウィング足10本（T1） | （部品のシンボル） | `Transformer_TDK_A10-01_SMD-10_P2.54mm` | VRML + STEP、刻印入り | 基板写真からの「推定」（足は実測、高さは推定） |
 | モデムのSOP用刻印入り本体：`SOP-14_5.3x10.3mm_P1.27mm`上のHitachi HD74HC08FP（5J1T。U3ほか2個）とHD74HC00FP（5G1T）、標準の`SOP-28_8.4x18.16mm_P1.27mm`上のSamsung KM62256CLG-7L（U10）、`SOP-8_4.4x5.0mm_P1.27mm`上のAtmel AT24C02N（U8） | | （ライブラリまたは標準のフットプリント。モデルを設定） | VRML + STEP | EIAJ / JEDECの一般的な本体寸法。刻印は基板写真から |

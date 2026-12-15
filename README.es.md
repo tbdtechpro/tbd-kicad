@@ -247,7 +247,7 @@ Si prefieres configurarlo tú mismo, consulta [Instalación manual](#instalació
 
 | Pieza | Símbolo | Huella | 3D | Fuente de la geometría |
 |---|---|---|---|---|
-| Controlador de módem Rockwell C39R/U (C4000-13, U14), PLCC-84 | (símbolo de la pieza) | `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` | VRML + STEP, con las marcas como en la placa | cuerpo JEDEC MO-047; pads alargados hasta los filetes de soldadura medidos en una foto de la placa |
+| Controlador de módem Rockwell C39R/U (C4000-13, U14), PLCC-84 | (símbolo de la pieza) | `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` | VRML + STEP, con las marcas como en la placa, sin el emblema del fabricante | cuerpo JEDEC MO-047; pads alargados hasta los filetes de soldadura medidos en una foto de la placa |
 | Data pump de módem Rockwell RC144DPi (R6645-20, U15), PLCC-68 | (símbolo de la pieza) | `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` | VRML + STEP, con las marcas como en la placa | como arriba |
 | Transformador de línea TDK A10-01, SMD, 10 patas en ala de gaviota (T1) | (símbolo de la pieza) | `Transformer_TDK_A10-01_SMD-10_P2.54mm` | VRML + STEP, marcado | ESTIMADO a partir de una foto de la placa (patas medidas; alturas estimadas) |
 | Cuerpos marcados para los SOP del módem: Hitachi HD74HC08FP (5J1T; U3 y dos más) y HD74HC00FP (5G1T) sobre `SOP-14_5.3x10.3mm_P1.27mm`, Samsung KM62256CLG-7L (U10) sobre `SOP-28_8.4x18.16mm_P1.27mm` estándar, Atmel AT24C02N (U8) sobre `SOP-8_4.4x5.0mm_P1.27mm` | | (huella de la biblioteca o estándar; asigna el modelo) | VRML + STEP | cuerpos típicos EIAJ / JEDEC; marcados a partir de la foto de la placa |

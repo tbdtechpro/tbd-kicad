@@ -771,7 +771,7 @@ post above the board, 3.7 below, 8.5 mm deep with the pins 3.7 mm from the lock 
 and its latch ridge scaled from the exact-scale drawing); IC437, a DIP-18 whose marking is illegible
 (`DIP-18_W7.62mm_Plain`, a JEDEC-typical 300 mil body: stock KiCad ships only the STEP); IC421, the same H8/3003 with
 this board's lot (`QFP-112_20x20mm_Hitachi_FP-112_H8-3003_4J1`: H8/3003 / 4J1 T / HD6413003F10 / JAPAN, measured at
-40 px/mm; the photo resolves the Hitachi emblem's centre dot and four ticks, which this variant draws).
+40 px/mm; the name HITACHI in plain type stands where the chip has its emblem).
 
 ## Sega Super Prologue 21 TDK modem board (EAAB0711-3 / P150 B, SKC-1000C), 2026-12-05
 
@@ -784,10 +784,10 @@ off the footprint centre on the photo; part heights are ESTIMATED from that para
   `PLCC-84_29.3x29.3mm_Rockwell_C39R-U_C4000-13`. The solder fillets end 16.15 mm off the centre, ~1 mm beyond KiCad's
   IPC land, so the pads keep the stock inner ends (13.5 mm) and run out to 16.15 mm (2.65 x 0.65 mm). Body JEDEC MO-047
   (29.31 mm, 30.23 mm over the leads, 4.5 mm). White-ink marking C39R/U / C4000-13 / (c) Rockwell 93 / 9517 A72710.2 /
-  Korea and the Rockwell emblem (`rockwell_logo`: a disc split by a flaring stem into two lobes and a foot).
+  Korea; the maker's emblem below it is left off.
 - **U15, Rockwell RC144DPi (R6645-20)**: `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` (pads 2.6 x 0.65 mm to 13.55 mm, ~0.9 mm
   beyond the stock land) with `PLCC-68_24.2x24.2mm_Rockwell_RC144DPi_R6645-20`: RC144DPi / R6645-2Ø / ©ROCKWELL·93 /
-  9545 A84685-3 / MEXICO in a thin condensed face with a slashed zero, and a larger emblem.
+  9545 A84685-3 / MEXICO in a thin condensed face with a slashed zero; the emblem is left off.
 - **T1, TDK A10-01**: `Transformer_TDK_A10-01_SMD-10_P2.54mm`, numbered like KiCad's SMDIP-10 so it replaces that
   stand-in at the same rotation: feet at 2.54 mm in rows 15.55 mm apart (feet 6.4-9.15 mm off the centre line), pads
   3.2 x 1.3 mm. Model `Transformer_TDK_A10-01_SMD`: black bobbin 15.5 x 12.5 mm, windings, a beige taped core band
@@ -896,8 +896,8 @@ is said below.
   (centre) is ground, as every one of the VA0.5 reproduction's 35 equivalent filters is wired.
 - **Bodies for stock footprints with no model in this install** (KiCad's VRML export silently drops them):
   IC18 Motorola MC68EC000FN12 (`PLCC-68_24.2x24.2mm_MC68EC000FN12` on `PLCC-68_24.2x24.2mm_P1.27mm`; JEDEC MO-047 typical:
-  24.2 mm body, 25.15 mm over the J-leads, 4.5 mm; marked MC68EC000FN12 / 2F30A / SSAE9603B with the Motorola emblem, the
-  last character 'B' or '8'); IC39 Sharp PQ30RV21 (`TO-220-4_Horizontal_TabDown_PQ30RV21` on the stock tab-down footprint:
+  24.2 mm body, 25.15 mm over the J-leads, 4.5 mm; marked MC68EC000FN12 / 2F30A / SSAE9603B under MOTOROLA in plain type
+  for the emblem, the last character 'B' or '8'); IC39 Sharp PQ30RV21 (`TO-220-4_Horizontal_TabDown_PQ30RV21` on the stock tab-down footprint:
   10.0 x 9.25 x 4.5 mm body, tab and Ø3.5 hole at KiCad's positions; marked PQ30RV21 / SHARP / 24 (logo) FN); CN203, a
   generic 2 x 25 latched box header (`IDC-Header_2x25_P2.54mm_Latch9.5mm_Vertical`, the shroud as the stock footprint's
   F.Fab, 8.9 mm tall, latches closed); JST PHD `JST_PHD_B18B-PHDSS_2x09_P2.00mm_Vertical`, `JST_PHD_S16B-PHDSS_2x08_P2.00mm_Horizontal`
@@ -930,8 +930,8 @@ are left off rather than guessed.
   315-5687 / YMF292-F / 9501 ABKE), IC6 `QFP-100_14x20mm_315-5778_9503` (SEGA in the logotype / 315-5778 / 4L02F2718 /
   JAPAN 9503?EAI, the fifth lot character left as a gap), IC9 `QFP-64_14x20mm_Hitachi_FP-64_315-5744_5A3` (SEGA /
   315-5744 A05 / HD404920FS / 5A3 JAPAN; 5 or 6, a template match favours 5), IC18
-  `PLCC-68_24.2x24.2mm_MC68EC000FN12_0F90A` (emblem / MC68EC000FN12 / 0F90A / QQZX9427, laid out lower than the
-  837-11814's lot). Ejector dimples and pin-1 dots as seen.
+  `PLCC-68_24.2x24.2mm_MC68EC000FN12_0F90A` (MOTOROLA in plain type for the emblem / MC68EC000FN12 / 0F90A /
+  QQZX9427, laid out lower than the 837-11814's lot). Ejector dimples and pin-1 dots as seen.
 - **Memories**: IC12 / IC13 / IC15 / IC16 NEC uPD4502161G5-A12-7JF (2 Mbit SDRAM in the 50-pin 400 mil TSOP II, read as
   NEC JAPAN / D4502161G5 / -A12-7JF.. with a lot line below): `TSOP-II-50_10.16x20.95mm_uPD4502161G5-A12` on the TTP-50D
   footprint, the unread tail of line 3 and the lot line left off. IC11 Hitachi HM5241605TT17S:
@@ -995,14 +995,15 @@ lands; it is not in this repository. Text boxes are measured relative to each pa
   mm past the last pin; the west one stands open on the photo. Both are drawn closed in 8 mm end walls, 4.4 mm wide,
   16.5 mm tall with ribbed thumb grips. The body sits inside the stock outline (82.9 mm shroud, open-latch outlines), so
   the stock courtyard covers it with room to spare.
-- **Marked bodies** on the 837-11814's packages: IC11 / IC12 `PLCC-44_16.6x16.6mm_WD33C93BJM_9432E` (WDC mark and WDC /
-  WD33C93BJM / 00-06 9432 E / 79711A2-2021, both alike; the mark now drawn as WD's grid with the diagonal bar); IC5
-  `QFP-100_14x20mm_L64111QC_MAD-UD2` (LSI in a box / L64111QC / MAD-UD2 / WA0252?P / NNP 94?8 (triangle)(circle) /
+- **Marked bodies** on the 837-11814's packages: IC11 / IC12 `PLCC-44_16.6x16.6mm_WD33C93BJM_9432E` (WDC /
+  WD33C93BJM / 00-06 9432 E / 79711A2-2021, both alike; the maker's emblem left off); IC5
+  `QFP-100_14x20mm_L64111QC_MAD-UD2` (LSI, in plain type / L64111QC / MAD-UD2 / WA0252?P / NNP 94?8 (triangle)(circle) /
   8C13H?MUDFAA, no '-30'; the three '?' lie under an orange smudge and are left off); IC16 / IC17
   `QFP-48_12x12mm_MB89371AH_9421Z44`; IC47 `QFP-80_14x20mm_MB89363BH_9442K19` (the photo's lead pitch is 0.8 mm, as
   the 837-11814 body's FPT-80P-M06 already is; the board's pads run about 1 mm past stock PQFP-80_14x20mm's); X701 /
-  X702 `Oscillator_SG-615P_19.6608MHz_4440A` / `Oscillator_SG-615P_8.0000MHz_4440A` (SG-615P B / frequency M / Epson
-  mark 4440A). IC54 `SOP-24_5.3x15mm_Sony_CXD1175AM_LotUnread` (SONY / CXD1175AM where the 837-11814 lot has them; the
+  X702 `Oscillator_SG-615P_19.6608MHz_4440A` / `Oscillator_SG-615P_8.0000MHz_4440A` (SG-615P B / frequency M / 4440A,
+  with EPSON in plain type for the maker's mark).
+  IC54 `SOP-24_5.3x15mm_Sony_CXD1175AM_LotUnread` (SONY / CXD1175AM where the 837-11814 lot has them; the
   out-of-focus lot line left off) and `SOP-24_5.3x15mm_Sony_Plain` for IC53 / IC59, which show no legible print.
 - **Logic**: IC31 / IC32 / IC35 Toshiba TC74ACT541F `SOP-20_5.3x12.6mm_TC74ACT541F_9443H` (Toshiba T / 9443H /
   74ACT541): a 300 mil EIAJ SOP, its top face 5.1 x 12.7 mm with the lead tips about 7.8 mm and the pads about 9.2 mm
@@ -1434,13 +1435,13 @@ rectified photo shows it, and about 0.25 mm of blur is taken off each outline.
   `PLCC-44_16.6x16.6mm_Signetics_P80C32IBAA`.
   - **Land:** the stock pads' inner ends with the outer ends at ±9.45 mm. Profiles across all four lead rows put the
     bright fillets' outer edge at 9.4-9.5 mm from the centre, about 0.6 mm beyond the stock land's 8.85.
-  - **Body:** the JEDEC MO-047 PLCC-44 as the WD33C93BJM body, with white print: the block-S emblem,
-    P80C32IBAA / 2347D149440KB / (M)(C) INTEL 1980 / (M) SIGNETICS, and a faint dimple at pin 1.
+  - **Body:** the JEDEC MO-047 PLCC-44 as the WD33C93BJM body, with white print: P80C32IBAA /
+    2347D149440KB / (M)(C) INTEL 1980 / (M) SIGNETICS, and a faint dimple at pin 1. The maker's emblem is left off.
 - **IC4, Phylon 0202, and IC5, Phylon PHY115P-2:** `PLCC-68_24.2x24.2mm_Phylon_0202` and
   `PLCC-68_24.2x24.2mm_Phylon_PHY115P-2`, for the existing `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` land.
-  - **IC4:** pale grey print, a shade under the other two chips' white. It has the four-leaf emblem, PHYLØN over a
-    rule, then Ø202 / ©1992 / 9441MTG. The last glyph reads as G at 4 px/mm, but 6 is possible.
-  - **IC5:** white print, with the emblem as a white X, PHYLØN over a rule, then PHY115P-2 / EG/AA1422-1.1 / △ 9435.
+  - **IC4:** pale grey print, a shade under the other two chips' white. It has PHYLØN over a rule, then Ø202 /
+    ©1992 / 9441MTG. The last glyph reads as G at 4 px/mm, but 6 is possible. The maker's emblem is left off.
+  - **IC5:** white print: PHYLØN over a rule, then PHY115P-2 / EG/AA1422-1.1 / △ 9435, the emblem again left off.
     It also has two round ejector marks, a plain one at the lower left and a faint one at the upper right (upright,
     pin 1 at the top), and a pin-1 dimple.
 - **ARR1, three-electrode gas discharge arrester:** `GDT_3Electrode_D8.0mm_L13.0mm_P5.00mm_Horizontal` with the body

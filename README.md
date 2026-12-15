@@ -255,7 +255,7 @@ To set it up yourself instead, see [Installing by hand](#installing-by-hand).
 
 | Part | Symbol | Footprint | 3D | Geometry source |
 |---|---|---|---|---|
-| Rockwell C39R/U modem controller (C4000-13, U14), PLCC-84 | (part symbol) | `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` | VRML + STEP, marked as on the board | JEDEC MO-047 body; pads lengthened to the solder fillets measured on a board photo |
+| Rockwell C39R/U modem controller (C4000-13, U14), PLCC-84 | (part symbol) | `PLCC-84_29.3x29.3mm_P1.27mm_LongPads` | VRML + STEP, marked as on the board without the maker's emblem | JEDEC MO-047 body; pads lengthened to the solder fillets measured on a board photo |
 | Rockwell RC144DPi modem data pump (R6645-20, U15), PLCC-68 | (part symbol) | `PLCC-68_24.2x24.2mm_P1.27mm_LongPads` | VRML + STEP, marked as on the board | as above |
 | TDK A10-01 line transformer, SMD, 10 gull-wing feet (T1) | (part symbol) | `Transformer_TDK_A10-01_SMD-10_P2.54mm` | VRML + STEP, marked | ESTIMATED from a board photo (feet measured; heights estimated) |
 | Marked bodies for the modem's SOPs: Hitachi HD74HC08FP (5J1T; U3 and two more) and HD74HC00FP (5G1T) on `SOP-14_5.3x10.3mm_P1.27mm`, Samsung KM62256CLG-7L (U10) on stock `SOP-28_8.4x18.16mm_P1.27mm`, Atmel AT24C02N (U8) on `SOP-8_4.4x5.0mm_P1.27mm` | | (library or stock footprint; set the model) | VRML + STEP | typical EIAJ / JEDEC bodies; markings from the board photo |

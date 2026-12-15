@@ -678,22 +678,15 @@ def h8_3003():
                         ((-7.17, 7.23, 0.75), (6.93, -6.73, 0.75)), emblem)
 
 
-def h8_3003_4j1():
+def h8_3003_4j1(maker=True):
     """The same H8/3003 with lot 4J1, as on the SP21 GU-2824-3 I/O unit (IC421). Marking measured on that board's
-    rectified photo at 40 px/mm: H8/3003 / 4J1 T / HD6413003F10 / JAPAN. The photo resolves the Hitachi emblem, so it is
-    drawn as outer and inner rings, a centre dot and four ticks through the outer ring."""
-    top = 0.1 + 2.7
-    ex, ey = -5.09, 4.22
-    emblem = [(ring(ex, ey, top, top + 0.04, 1.12, 0.89), EPOXY_MARK), (ring(ex, ey, top, top + 0.04, 0.70, 0.47), EPOXY_MARK),
-              (cyl(0.2, 0.04, (ex, ey, top)), EPOXY_MARK)]
-    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        u0, u1 = sorted((dx * 0.80, dx * 1.25)) if dx else (-0.1, 0.1)
-        v0, v1 = sorted((dy * 0.80, dy * 1.25)) if dy else (-0.1, 0.1)
-        emblem.append((box(ex + u0, ex + u1, ey + v0, ey + v1, top, top + 0.04), EPOXY_MARK))
+    rectified photo at 40 px/mm: H8/3003 / 4J1 T / HD6413003F10 / JAPAN. The chip carries the maker's emblem before the
+    first line; its name in plain type stands there instead (maker=False leaves the place empty)."""
     return fp112_marked([('H8/3003', -3.17, 4.25, 10.21, 2.1, FONT), ('4J1', -4.36, 1.65, 3.21, 1.62, FONT),
                          ('T', 2.71, 1.61, 0.98, 1.57, FONT), ('HD6413003F10', -8.11, -0.67, 14.63, 1.65, FONT),
-                         ('JAPAN', 1.17, -3.31, 4.31, 1.05, FONT)],
-                        ((-7.1, 7.45, 0.75), (6.92, -6.72, 0.75)), emblem)
+                         ('JAPAN', 1.17, -3.31, 4.31, 1.05, FONT)]
+                        + ([('HITACHI', -8.6, 4.22, 4.4, 0.95, FONT)] if maker else []),
+                        ((-7.1, 7.45, 0.75), (6.92, -6.72, 0.75)), [])
 
 
 # --- right-angle RCA and mini-DIN jacks, in their footprint frame (pin 1 at the origin, opening toward 3D +Y) ------------
@@ -1146,15 +1139,16 @@ def emi_disc3():
     return g
 
 
-def plcc68_mc68ec000():
+def plcc68_mc68ec000(maker=True):
     """Motorola MC68EC000FN12 (SP21 main board IC18) in a JEDEC MO-047 PLCC-68: 24.2 mm body, 25.15 mm over the leads,
-    4.5 mm tall. Marking measured on the board photo (top-face centre, which parallax moves ~2 mm from the footprint)."""
+    4.5 mm tall. Marking measured on the board photo (top-face centre, which parallax moves ~2 mm from the footprint).
+    The maker's name in plain type stands where the chip has its emblem (maker=False leaves the place empty)."""
     g = plcc_marked(17, 24.2, 25.15, 3.9, 0.6,
                     [('MC68EC000FN12', -7.31, 3.28, 14.7, 1.56, FONT, 0), ('2F30A', -2.63, 0.78, 5.44, 1.56, FONT, 0),
                      ('SSAE9603B', -4.81, -1.09, 10.0, 1.56, FONT, 0)])
     top = 4.5
-    g.append((ring(-0.13, 5.63, top, top + 0.04, 0.95, 0.8), EPOXY_MARK))                  # Motorola emblem
-    silk(g, 'M', -0.58, 5.6, top, colour=EPOXY_MARK, align='l', font=FONT_BOLD, fit=(0.9, 0.85))
+    if maker:
+        silk(g, 'MOTOROLA', -3.93, 5.63, top, colour=EPOXY_MARK, align='l', font=FONT, fit=(7.6, 1.2))
     for x, y in ((-7.94, 7.94), (8.75, -8.75)):
         g.append((cyl(1.2, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
     return g
@@ -1215,10 +1209,11 @@ MAIN_BOARD_QFPS = {
         [('SEGA', -3.56, 2.31, 6.13, 1.88), ('315-5778', -4.63, 0.34, 8.69, 1.44), ('4L02F2718', -4.63, -1.34, 8.69, 1.44),
          ('JAPAN', -4.81, -2.69, 4.06, 0.88), ('9534EAI', -0.63, -2.69, 4.88, 0.88)],
         ejectors=((-7.13, 3.88, 1.25), (6.13, -3.94, 1.25))),
-    'QFP-100_14x20mm_L64111QC-30': lambda: qfp_marked(20, 14, 2.7, 30, 20, 0.65, 23.2, 17.2, 0.3,
-        [('LSI', -4.9, 4.03, 5.6, 2.0, FONT_BOLD), ('L64111QC-30', -5.81, 1.13, 9.69, 1.13, FONT), ('MAD', -5.81, -0.19, 2.38, 1.0, FONT),
+    # LSI in plain type for the maker's framed name (maker=False leaves its place empty)
+    'QFP-100_14x20mm_L64111QC-30': lambda maker=True: qfp_marked(20, 14, 2.7, 30, 20, 0.65, 23.2, 17.2, 0.3,
+        ([('LSI', -5.81, 4.03, None, 1.6, FONT)] if maker else []) + [('L64111QC-30', -5.81, 1.13, 9.69, 1.13, FONT), ('MAD', -5.81, -0.19, 2.38, 1.0, FONT),
          ('RK82005', -5.81, -1.47, 5.5, 1.06, FONT), ('NNG 9542', -5.81, -2.81, 7.31, 1.13, FONT), ('3A3D18UDFAAPQ', -5.81, -4.09, 12.81, 0.94, FONT)],
-        logo=(-5.63, 2.63, 1.5, 5.44), standoff=0.1, zs=1.1),
+        standoff=0.1, zs=1.1),
     'QFP-112_20x20mm_Hitachi_FP-112_SH-1_HD6437097F': lambda: qfp_marked(20.0, 20.0, 2.7, 28, 28, 0.65, 23.2, 23.2, 0.3,
         [('5M1', 2.0, 3.47, 2.81, 1.31, FONT), ('HD', -5.13, 1.69, 2.0, 1.13, FONT), ('S', 2.94, 1.69, 1.13, 1.13, FONT),
          ('6437097F', -5.13, -0.06, 8.06, 1.38, FONT), ('C58', -5.13, -1.84, 2.94, 1.19, FONT), ('JAPAN', 2.0, -1.84, 4.38, 1.19, FONT),
@@ -1350,21 +1345,6 @@ def prism(pts, z0, h):
     return Part.Face(Part.makePolygon([Vector(x, y, z0) for x, y in list(pts) + [pts[0]]])).extrude(Vector(0, 0, h))
 
 
-def rockwell_logo(cx, cy, rx, ry, top):
-    """The Rockwell emblem as printed on the modem chips: a disc (rx by ry) cut by a thin vertical stem that flares into a
-    foot at the bottom, with a gap either side that opens into a V below the centre, leaving two upper lobes. Built on the
-    unit circle from the U14 / U15 measurements, then scaled."""
-    h = 0.04
-    disc = cyl(1.0, h, (0, 0, 0))
-    lobes = [disc.common(prism([(s * 0.135, 1.2), (s * 1.2, 1.2), (s * 1.2, -0.83 * (1.2 - 0.149)), (s * 0.149, 0.0),
-                                (s * 0.135, 0.0)], 0, h)) for s in (1, -1)]
-    flare = [(0.062, 1.2), (0.065, -0.03), (0.087, -0.11), (0.10, -0.19), (0.114, -0.27), (0.15, -0.35), (0.197, -0.435),
-             (0.246, -0.516), (0.297, -0.597), (0.351, -0.678), (0.408, -0.759), (0.44, -0.84), (0.47, -0.92), (0.5, -1.2)]
-    stem = disc.common(prism(flare + [(-x, y) for x, y in reversed(flare)], 0, h))
-    s = Part.makeCompound(lobes + [stem]).transformGeometry(FreeCAD.Matrix(rx, 0, 0, 0, 0, ry, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1))
-    return moved(s, cx, cy, top)
-
-
 def chars(g, text, xs, y, top, h, font=FONT_MONO, colour=INK_WHITE):
     """Place each character of text at its own measured left edge xs (spaces skipped), for spaced-out markings that one
     fitted string would distort."""
@@ -1375,28 +1355,26 @@ def chars(g, text, xs, y, top, h, font=FONT_MONO, colour=INK_WHITE):
 
 def rockwell_c39():
     """Rockwell C39R/U modem controller (C4000-13) in a JEDEC MO-047 PLCC-84 (29.3 mm body, 30.2 mm over the leads, 4.5 mm
-    tall), SP21 TDK modem U14. White-ink marking and emblem measured on the board photo, upright with pin 1 at the top."""
-    g = plcc_marked(21, 29.31, 30.23, 3.9, 0.6,
-                    [('C39R/U', -10.45, 7.85, 9.22, 2.05, FONT_MONO, 0), ('C4000-13', -10.45, 5.33, 12.35, 2.0, FONT_MONO, 0),
-                     ('©', -10.57, 2.74, 1.55, 1.88, FONT_MONO, 0), ('Rockwell', -7.2, 2.8, 11.9, 1.9, FONT_MONO, 0),
-                     ('93', 7.2, 2.76, 2.7, 1.93, FONT_MONO, 0), ('9517', -10.35, 0.2, 5.83, 1.95, FONT_MONO, 0),
-                     ('A72710.2', -2.42, 0.21, 12.3, 1.88, FONT_MONO, 0), ('Korea', -10.38, -2.41, 7.43, 1.88, FONT_MONO, 0)],
-                    colour=INK_WHITE)
-    g.append((rockwell_logo(6.15, -7.09, 3.70, 3.62, 4.5), (0.80, 0.81, 0.84)))
-    return g
+    tall), SP21 TDK modem U14. White-ink marking measured on the board photo, upright with pin 1 at the top; the maker's
+    emblem is left off."""
+    return plcc_marked(21, 29.31, 30.23, 3.9, 0.6,
+                       [('C39R/U', -10.45, 7.85, 9.22, 2.05, FONT_MONO, 0), ('C4000-13', -10.45, 5.33, 12.35, 2.0, FONT_MONO, 0),
+                        ('©', -10.57, 2.74, 1.55, 1.88, FONT_MONO, 0), ('Rockwell', -7.2, 2.8, 11.9, 1.9, FONT_MONO, 0),
+                        ('93', 7.2, 2.76, 2.7, 1.93, FONT_MONO, 0), ('9517', -10.35, 0.2, 5.83, 1.95, FONT_MONO, 0),
+                        ('A72710.2', -2.42, 0.21, 12.3, 1.88, FONT_MONO, 0), ('Korea', -10.38, -2.41, 7.43, 1.88, FONT_MONO, 0)],
+                       colour=INK_WHITE)
 
 
 def rockwell_rc144dpi():
     """Rockwell RC144DPi modem data pump (R6645-20) in a JEDEC MO-047 PLCC-68 (24.2 mm body, 25.15 mm over the leads,
-    4.5 mm tall), SP21 TDK modem U15. White-ink marking (a thin condensed face with a slashed zero) and emblem measured
-    on the board photo, upright with pin 1 at the top."""
+    4.5 mm tall), SP21 TDK modem U15. White-ink marking (a thin condensed face with a slashed zero) measured on the
+    board photo, upright with pin 1 at the top; the maker's emblem is left off."""
     g = plcc_marked(17, 24.23, 25.15, 3.9, 0.6,
                     [('RC144DPi', -10.0, 8.6, 9.25, 2.15, FONT_NARROW, 0), ('R6645-2Ø', -10.03, 5.91, 8.7, 2.23, FONT_NARROW, 0),
                      ('©ROCKWELL', -10.15, 3.06, 13.65, 1.98, FONT_NARROW, 0), ('93', 4.97, 3.08, 1.9, 1.95, FONT_NARROW, 0),
                      ('9545', -10.07, 0.31, 4.12, 1.98, FONT_NARROW, 0), ('A84685-3', -4.65, 0.34, 9.0, 1.98, FONT_NARROW, 0),
                      ('MEXICO', -10.12, -2.4, 7.78, 2.0, FONT_NARROW, 0)], colour=INK_WHITE)
     g.append((cyl(0.11, 0.04, (4.22, 3.36, 4.5)), INK_WHITE))                       # the raised dot before 93
-    g.append((rockwell_logo(5.6, -5.67, 5.12, 4.6, 4.5), (0.80, 0.81, 0.84)))
     return g
 
 
@@ -1546,15 +1524,16 @@ MODEM_TDK = {
 # bodies reuse that board's packages with this board's markings. Markings MEASURED on a board photo rectified to 20 px/mm
 # (about 5.4 px/mm native, so text boxes carry about 0.25 mm of blur, taken off here), each relative to the part's top
 # face as seen (parallax moves it up to 1 mm from the footprint). Unread characters are left out rather than guessed.
-def plcc68_mc68ec000_0f90a():
+def plcc68_mc68ec000_0f90a(maker=True):
     """Motorola MC68EC000FN12, lot 0F90A (837-11135 IC18): the MO-047 PLCC-68 of the 837-11814's body, this lot's layout
-    (emblem above three lines, lower on the body than the 837-11814's 2F30A)."""
+    (lower on the body than the 837-11814's 2F30A), the maker's name in plain type for the emblem above the three lines
+    (maker=False leaves the place empty)."""
     g = plcc_marked(17, 24.2, 25.15, 3.9, 0.6,
                     [('MC68EC000FN12', -6.14, 0.18, 13.75, 1.28, FONT, 0), ('0F90A', -1.86, -2.38, 5.23, 1.21, FONT, 0),
                      ('QQZX9427', -3.49, -4.99, 8.75, 1.3, FONT, 0)])
     top = 4.5
-    g.append((ring(0.73, 3.34, top, top + 0.04, 1.25, 1.02), EPOXY_MARK))                     # Motorola emblem
-    silk(g, 'M', 0.08, 3.3, top, colour=EPOXY_MARK, align='l', font=FONT_BOLD, fit=(1.3, 1.15))
+    if maker:
+        silk(g, 'MOTOROLA', -3.07, 3.34, top, colour=EPOXY_MARK, align='l', font=FONT, fit=(7.6, 1.2))
     return g
 
 
@@ -1650,58 +1629,32 @@ MAIN_BOARD_A = {
 # card's markings. Markings MEASURED on a third-party board photo (not kept here) rectified to 20 px/mm (about 16 px/mm
 # native, so about 0.08 mm of blur is taken off each text box), relative to each part's top face as seen. Unread characters
 # are left out rather than guessed. Connector bodies to the photo's outlines; heights ESTIMATED unless a catalogue says.
-FONT_SERIF_BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
-
-
-def wdc_logo(u0, u1, v0, v1, top):
-    """The Western Digital mark of the WD33C93 era: a 3 x 3 grid of squares whose centre gives way to a diagonal bar
-    from the lower left to the upper right, set off by dark gaps (upright frame, box u0..u1 x v0..v1)."""
-    gap = (u1 - u0) * 0.07
-    cell = (u1 - u0 - 2 * gap) / 3
-    sq = [box(u0 + i * (cell + gap), u0 + i * (cell + gap) + cell, v0 + j * (cell + gap), v0 + j * (cell + gap) + cell,
-              top, top + 0.04) for i in range(3) for j in range(3) if (i, j) != (1, 1)]
-    cx, cy, ln = (u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) * 1.3
-    band = rotz(box(-ln / 2, ln / 2, -cell * 0.55, cell * 0.55, top - 0.1, top + 0.2), 45).translated(Vector(cx, cy, 0))
-    bar = rotz(box(-ln / 2, ln / 2, -cell * 0.33, cell * 0.33, top, top + 0.04), 45).translated(Vector(cx, cy, 0))
-    bar = bar.common(box(u0, u1, v0, v1, top - 0.1, top + 0.2))
-    return [(Part.makeCompound([s.cut(band) for s in sq] + [bar]), EPOXY_MARK)]
 
 
 def wd33c93bjm_9432e():
     """WDC WD33C93BJM, lot 00-06 9432 E 79711A2-2021 (GU-2825-1 IC11 / IC12, both alike): the 837-11814 body (PLCC-44,
-    16.59 mm, 3.8 on 0.6) with this lot's marking laid out upright in the footprint frame (pin 1 at the top)."""
-    g = plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
-                    [('WDC', -0.82, 2.07, 4.86, 2.12, FONT_BOLD, 0), ('WD33C93BJM', -5.61, -0.82, 9.46, 1.23, FONT, 0),
-                     ('00-06', -5.52, -2.2, 4.62, 1.26, FONT, 0), ('9432', 0.24, -2.2, 3.63, 1.26, FONT, 0),
-                     ('E', 5.08, -2.2, 0.71, 1.26, FONT, 0), ('79711A2-2021', -5.54, -3.68, 11.32, 1.24, FONT, 0)])
-    return g + wdc_logo(-5.66, -1.69, 0.31, 3.93, 0.6 + 3.8)
+    16.59 mm, 3.8 on 0.6) with this lot's marking laid out upright in the footprint frame (pin 1 at the top); the maker's
+    emblem is left off."""
+    return plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
+                       [('WDC', -0.82, 2.07, 4.86, 2.12, FONT_BOLD, 0), ('WD33C93BJM', -5.61, -0.82, 9.46, 1.23, FONT, 0),
+                        ('00-06', -5.52, -2.2, 4.62, 1.26, FONT, 0), ('9432', 0.24, -2.2, 3.63, 1.26, FONT, 0),
+                        ('E', 5.08, -2.2, 0.71, 1.26, FONT, 0), ('79711A2-2021', -5.54, -3.68, 11.32, 1.24, FONT, 0)])
 
 
-def l64111qc_mad_ud2():
+def l64111qc_mad_ud2(maker=True):
     """LSI Logic L64111QC MPEG audio decoder (GU-2825-1 IC5): the 837-11814 body (QFP-100 14 x 20) with this lot's marking,
-    no '-30' suffix: (LSI in a box) / L64111QC / MAD-UD2 / WA0252?P / NNP 94?8 (triangle)(circle) / 8C13H?MUDFAA. The three
-    '?' lie under an orange smudge and are left off."""
+    no '-30' suffix: LSI / L64111QC / MAD-UD2 / WA0252?P / NNP 94?8 (triangle)(circle) / 8C13H?MUDFAA. The three '?' lie
+    under an orange smudge and are left off. LSI is in plain type for the maker's framed name (maker=False leaves its
+    place empty)."""
     top = 0.1 + 2.7
     return qfp_marked(20, 14, 2.7, 30, 20, 0.65, 23.2, 17.2, 0.3,
-        [('LSI', -4.11, 3.23, 5.36, 2.11, FONT_SERIF_BOLD), ('L64111QC', -4.53, 0.83, 6.25, 0.93, FONT),
+        ([('LSI', -4.53, 3.23, None, 1.6, FONT)] if maker else []) + [('L64111QC', -4.53, 0.83, 6.25, 0.93, FONT),
          ('MAD-UD2', -4.6, -0.39, 6.18, 0.98, FONT), ('WA0252', -4.57, -1.65, 4.96, 0.91, FONT), ('P', 1.45, -1.65, 0.58, 0.91, FONT),
          ('NNP', -4.58, -2.86, 2.38, 0.95, FONT), ('94', -1.65, -2.86, 1.31, 0.95, FONT), ('8', 0.72, -2.86, 0.62, 0.95, FONT),
          ('△', 1.64, -2.86, 1.0, 0.95, FONT_BOLD), ('8C13H', -4.61, -4.02, 3.92, 1.02, FONT),
          ('MUDFAA', 0.04, -4.02, 4.66, 1.02, FONT)],
-        logo=(-4.48, 1.69, 1.54, 4.8), ejectors=((-7.04, 4.5, 1.05), (7.63, -4.04, 1.05)), dot=(-8.94, -5.84, 0.3),
+        ejectors=((-7.04, 4.5, 1.05), (7.63, -4.04, 1.05)), dot=(-8.94, -5.84, 0.3),
         standoff=0.1, zs=1.1, extra=[(ring(3.49, -2.86, top, top + 0.04, 0.64, 0.5), EPOXY_MARK)])
-
-
-def epson_mark(u0, u1, v0, v1, top, t=0.17):
-    """The small Epson mark on 1990s SG-615 oscillators as the photo resolves it: an M-like zigzag of two peaks."""
-    w, h = u1 - u0, v1 - v0
-    pts = [(u0, v0), (u0 + 0.27 * w, v1), (u0 + 0.5 * w, v0 + 0.4 * h), (u0 + 0.73 * w, v1), (u1, v0)]
-    strokes = []
-    for (xa, ya), (xb, yb) in zip(pts[:-1], pts[1:]):
-        ln = ((xb - xa) ** 2 + (yb - ya) ** 2) ** 0.5
-        s = rotz(box(0, ln, -t / 2, t / 2, top, top + 0.04), math.degrees(math.atan2(yb - ya, xb - xa)))
-        strokes.append(s.translated(Vector(xa, ya, 0)))
-    return [(Part.makeCompound(strokes), EPOXY_MARK)]
 
 
 # GU-2825-1 bodies; the Hitachi lot / type lines placed as IC20's (the clearest), each type's left edge as read
@@ -1725,15 +1678,16 @@ GU2825 = {
     # IC53 / IC59: the same Sony SOP-24P-L01 with no legible print
     'SOP-24_5.3x15mm_Sony_Plain': lambda: qfp_marked(15.0, 5.3, 1.75, 12, 0, 1.27, 0, 7.9, 0.45, [],
         dot=(-6.17, -1.17, 0.6), standoff=0.1, zs=0.85, foot=0.5),
-    # X701 / X702: SG-615P B / frequency M / (Epson mark) 4440A; X701's fainter print measured 0.15 mm larger to match
-    'Oscillator_SG-615P_19.6608MHz_4440A': lambda: sg615p(
+    # X701 / X702: SG-615P B / frequency M / (maker's mark) 4440A, the name in plain type for the mark (maker=False leaves
+    # its place empty); X701's fainter print measured 0.15 mm larger to match
+    'Oscillator_SG-615P_19.6608MHz_4440A': lambda maker=True: sg615p(
         [('SG-615P', -4.36, 1.56, 6.66, 1.13, FONT), ('B', 3.8, 1.56, 0.96, 1.13, FONT), ('19.6608', -2.99, -0.39, 6.18, 1.09, FONT),
-         ('M', 3.8, -0.39, 1.0, 1.09, FONT), ('4440A', -0.2, -2.28, 5.0, 1.26, FONT)],
-        extra=epson_mark(-4.76, -3.59, -2.88, -1.67, 4.31)),
-    'Oscillator_SG-615P_8.0000MHz_4440A': lambda: sg615p(
+         ('M', 3.8, -0.39, 1.0, 1.09, FONT), ('4440A', -0.2, -2.28, 5.0, 1.26, FONT)]
+        + ([('EPSON', -4.76, -2.28, 3.6, 1.1, FONT)] if maker else [])),
+    'Oscillator_SG-615P_8.0000MHz_4440A': lambda maker=True: sg615p(
         [('SG-615P', -4.45, 1.3, 6.88, 1.19, FONT), ('B', 4.13, 1.3, 0.89, 1.19, FONT), ('8.0000', -1.95, -0.68, 5.21, 1.11, FONT),
-         ('M', 4.28, -0.68, 0.83, 1.11, FONT), ('4440A', 0.11, -2.57, 4.82, 1.26, FONT)],
-        extra=epson_mark(-4.51, -3.44, -3.24, -1.9, 4.31)),
+         ('M', 4.28, -0.68, 0.83, 1.11, FONT), ('4440A', 0.11, -2.57, 4.82, 1.26, FONT)]
+        + ([('EPSON', -4.51, -2.57, 3.6, 1.1, FONT)] if maker else [])),
     # IC31 / IC32 / IC35: Toshiba TC74ACT541F, a 300 mil EIAJ SOP-20 (top face 5.1 x 12.7 mm, lead tips ~7.8 mm apart,
     # pads ~9.2): the tbd SOP-20_5.3x12.6mm_P1.27mm land fits, not SOIC-20W. Toshiba 'T', lot 9443H
     'SOP-20_5.3x12.6mm_TC74ACT541F_9443H': lambda: qfp_marked(12.6, 5.3, 1.9, 10, 0, 1.27, 0, 7.8, 0.42,
@@ -2943,51 +2897,21 @@ JA00292 = {
 PHYLON_GREY = (0.78, 0.77, 0.80)            # IC4's pale grey print, a shade under the white ink of IC5 and IC12
 
 
-def signetics_block_s(x0, y0, w, h, top, t=0.36, colour=INK_WHITE):
-    """The Signetics emblem as the photo resolves it: a white block cut by two slits, the upper one from the right edge
-    and the lower one from the left, leaving an S."""
-    s = box(x0, x0 + w, y0, y0 + h, top, top + 0.04)
-    s = s.cut(box(x0 + 0.3 * w, x0 + w + 0.1, y0 + 0.62 * h, y0 + 0.62 * h + t, top - 0.1, top + 0.1))
-    s = s.cut(box(x0 - 0.1, x0 + 0.7 * w, y0 + 0.38 * h - t, y0 + 0.38 * h, top - 0.1, top + 0.1))
-    return [(s, colour)]
-
-
 def circled(g, ch, x, y, top, r=0.8, colour=INK_WHITE):
     """A circled letter (the (M) mask-work and (C) copyright signs of a chip's legal lines)."""
     g.append((ring(x, y, top, top + 0.04, r, r - 0.14), colour))
     silk(g, ch, x, y, top, colour=colour, font=FONT, fit=(0.8 * r if ch == 'C' else 0.95 * r, 0.95 * r))
 
 
-def phylon_leaves(cx, cy, size, gap, top, colour, hole=0.0):
-    """Phylon's four-leaf emblem: four leaves in a square, each a disc drawn out to a sharp corner pointing away from
-    the centre; gap 0 joins them into the X of the PHY115P-2 print, with a small square hole at the middle."""
-    s = (size - gap) / 2
-    leaves = []
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            lx, ly = cx + sx * (s + gap) / 2, cy + sy * (s + gap) / 2
-            leaf = cyl(s / 2, 0.04, (lx, ly, top)).fuse(
-                box(min(lx, lx + sx * s / 2), max(lx, lx + sx * s / 2), min(ly, ly + sy * s / 2), max(ly, ly + sy * s / 2),
-                    top, top + 0.04))
-            leaves.append(leaf)
-    shape = leaves[0]
-    for leaf in leaves[1:]:
-        shape = shape.fuse(leaf)
-    if hole:
-        shape = shape.cut(rotz(box(-hole / 2, hole / 2, -hole / 2, hole / 2, top - 0.1, top + 0.1), 45).translated(Vector(cx, cy, 0)))
-    return [(shape, colour)]
-
-
 def signetics_p80c32ibaa():
     """Signetics P80C32IBAA (SP21 Phylon modem IC12): JEDEC MO-047 PLCC-44 (16.59 mm body, 17.53 over the leads, 3.8 on
-    0.6) with its white print: the block-S emblem, P80C32IBAA / 2347D149440KB / (M)(C) INTEL 1980 / (M) SIGNETICS, and a
-    faint dimple at pin 1."""
+    0.6) with its white print: P80C32IBAA / 2347D149440KB / (M)(C) INTEL 1980 / (M) SIGNETICS, and a faint dimple at
+    pin 1; the maker's emblem is left off."""
     top = 0.6 + 3.8
     g = plcc_marked(11, 16.59, 17.53, 3.8, 0.6,
                     [('P80C32IBAA', -4.3, 3.15, 8.2, 1.3, FONT, 0), ('2347D149440KB', -7.35, 1.35, 11.05, 1.3, FONT, 0),
                      ('INTEL', -2.4, -2.38, 3.85, 1.25, FONT, 0), ('1980', 2.5, -2.38, 3.0, 1.25, FONT, 0),
                      ('SIGNETICS', -4.85, -4.18, 6.65, 1.25, FONT, 0)], dot=(-0.45, 7.4, 0.45), colour=INK_WHITE)
-    g += signetics_block_s(-7.6, 2.26, 2.05, 3.04, top)
     for ch, x, y in (('M', -6.74, -2.4), ('C', -4.37, -2.4), ('M', -6.74, -4.2)):
         circled(g, ch, x, y, top)
     return g
@@ -2995,21 +2919,21 @@ def signetics_p80c32ibaa():
 
 def phylon_0202():
     """Phylon '0202' (SP21 Phylon modem IC4), JEDEC MO-047 PLCC-68 as the TDK modem's RC144DPi (24.2 mm body, 25.15 over
-    the leads, 3.9 on 0.6), pale grey print upright with pin 1 at the top: the four-leaf emblem, PHYLØN over a rule,
-    then Ø202 / ©1992 / 9441MTG (the last glyph G or 6)."""
+    the leads, 3.9 on 0.6), pale grey print upright with pin 1 at the top: PHYLØN over a rule, then Ø202 / ©1992 /
+    9441MTG (the last glyph G or 6); the maker's emblem is left off."""
     top = 0.6 + 3.9
     g = plcc_marked(17, 24.23, 25.15, 3.9, 0.6,
                     [('PHYLØN', -3.18, 2.75, 12.3, 2.55, FONT, 0), ('Ø202', -1.8, -1.69, 5.7, 1.7, FONT_NARROW, 0),
                      ('©1992', -3.05, -4.06, 7.0, 1.7, FONT_NARROW, 0), ('9441MTG', -2.7, -6.63, 9.45, 1.7, FONT_NARROW, 0)],
                     colour=PHYLON_GREY)
     g.append((box(-3.3, 9.1, 0.45, 0.65, top, top + 0.04), PHYLON_GREY))
-    return g + phylon_leaves(-6.84, 2.94, 5.1, 0.5, top, PHYLON_GREY)
+    return g
 
 
 def phylon_phy115p2():
-    """Phylon PHY115P-2 (SP21 Phylon modem IC5), the same PLCC-68 with white print upright with pin 1 at the top: the
-    emblem as a white X, PHYLØN over a rule, PHY115P-2 / EG/AA1422-1.1 / △ 9435; two round ejector marks (lower left,
-    plain; upper right, faint) and a pin-1 dimple."""
+    """Phylon PHY115P-2 (SP21 Phylon modem IC5), the same PLCC-68 with white print upright with pin 1 at the top:
+    PHYLØN over a rule, PHY115P-2 / EG/AA1422-1.1 / △ 9435; two round ejector marks (lower left, plain; upper right,
+    faint) and a pin-1 dimple; the maker's emblem is left off."""
     top = 0.6 + 3.9
     g = plcc_marked(17, 24.23, 25.15, 3.9, 0.6,
                     [('PHYLØN', -3.6, 3.25, 10.6, 1.85, FONT, 0), ('PHY115P-2', -3.35, -0.5, 10.85, 1.4, FONT_NARROW, 0),
@@ -3018,7 +2942,7 @@ def phylon_phy115p2():
     g.append((box(-3.5, 7.05, 1.38, 1.58, top, top + 0.04), INK_WHITE))
     for x, y, r in ((-9.3, -9.05, 1.35), (8.2, 7.3, 1.3)):
         g.append((cyl(r, 0.01, (x, y, top)), (0.11, 0.11, 0.12)))
-    return g + phylon_leaves(-6.18, 3.13, 3.9, 0.0, top, INK_WHITE, hole=0.5)
+    return g
 
 
 GDT_CAP, GDT_CERAMIC, GDT_BAND = (0.40, 0.35, 0.31), (0.88, 0.85, 0.80), (0.47, 0.40, 0.35)
@@ -3982,6 +3906,7 @@ def slide_switch_p2():
         g.append((box(x - 0.6, x + 0.6, -0.2, 0.2, -2.5, 0.3), SILVER))
     return g
 
+BUILDERS = {}
 for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28in_7pin', gc9a01, True),
                             ('Teensy_4.1_Assembly', teensy, False),
                             ('Adafruit_PCM510x_I2S_DAC', adafruit_pcm510x, True), ('Adafruit_TXB0104_Breakout', adafruit_txb0104, True),
@@ -4053,6 +3978,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
                             ('Standoff_M3_H6mm', standoff_m3_6mm, True), ('USB_A_UJ2-AH-4-TH', usb_a_uj2, True), ('FerriteBead_2743001112', ferrite_bead_axial, True),
                             ('Banana_CalTest_CT3151V1', banana_ct3151v1, True), ('TipJack_Johnson_105-075x', tip_jack_105, True), ('Fuse_Bourns_MF-R110', mfr110, True),
                             ('FerriteBead_Delevan_4211R', bead_4211r, True), ('TerminalBlock_TB001-500-04', tb001_4, True), ('L_Radial_Bourns_RLB0914', rlb0914, True), ('Speaker_SameSky_CMS-160925-078S', speaker_cms160925, True), ('SW_Slide_SPDT_P2.5mm', slide_switch_p2, True)):
+    BUILDERS[name] = builder
     if os.environ.get('EPROM_LABEL') or (os.environ.get('BUILD_ONLY') and name not in os.environ['BUILD_ONLY'].split(',')):
         continue
     g = builder()
@@ -4070,6 +3996,9 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
 # 600 mil PDIP-28), "pdip32" (typical 600 mil PDIP-32), "pdip42" (typical 600 mil PDIP-42) or "sop44_nec" (NEC P44GX).
 # Optional: "lot" (fdip28w: its two lot lines), "notch" (plastic DIPs: pin-1 notch radius, 0 for none) and "offset"
 # ([x, y, z] mm in the model frame, e.g. a 40-pin part sitting one hole in on a 42-hole footprint).
+# Instead of "body", "base" starts from one of the models above by name ("base_args": keyword arguments for its builder).
+# "draw" adds shapes to either: {"file": a Python file beside the JSON, run with this module's names in scope, "shapes":
+# [[function, args...], ...]}, each function returning a list of (shape, colour) groups in the model frame.
 SPEC_BODIES = {'fdip28w': lambda s: fdip28w_eprom(s.get('label'), s.get('marks'), s.get('lot')),
                'wdip40_tc574200d': lambda s: wdip40_tc574200d(s.get('label')),
                'cerdip32_tms27c010a': lambda s: cerdip32_tms27c010a(s.get('label'), s.get('marks')),
@@ -4090,7 +4019,16 @@ if os.environ.get('EPROM_LABEL'):
     spec_path = os.path.abspath(os.environ['EPROM_LABEL'])
     spec = json.load(open(spec_path))
     out = os.path.normpath(os.path.join(os.path.dirname(spec_path), spec['out']))
-    g = SPEC_BODIES[spec.get('body', 'fdip28w')](spec)
+    if spec.get('base'):
+        g = list(BUILDERS[spec['base']](**spec.get('base_args', {})))
+    else:
+        g = SPEC_BODIES[spec.get('body', 'fdip28w')](spec)
+    if spec.get('draw'):
+        draw_path = os.path.join(os.path.dirname(spec_path), spec['draw']['file'])
+        scope = dict(globals())
+        exec(compile(open(draw_path).read(), draw_path, 'exec'), scope)
+        for fn, *args in spec['draw']['shapes']:
+            g += scope[fn](*(tuple(a) if isinstance(a, list) else a for a in args))
     if spec.get('offset'):
         g = [(moved(s, *spec['offset']), c) for s, c in g]
     write_vrml(os.path.join(out, spec['name'] + '.wrl'), g)
