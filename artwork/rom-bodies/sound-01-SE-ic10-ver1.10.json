@@ -1,0 +1,29 @@
+{
+ "_note": "Sega Super Prologue 21 sound module board 01-SE, IC10: Toshiba TC574200D-10 with its paper label, in a 42-pin socket. Markings measured on a board photo.",
+ "name": "CERDIP-40_W15.24mm_Window_TC574200D_Label_01-SE_Ver1.10",
+ "out": "../../lib/3d",
+ "body": "wdip40_tc574200d",
+ "label": {
+  "x": 1.73,
+  "y": 15.55,
+  "w": 12.16,
+  "h": 21.25,
+  "t": 0.1,
+  "texts": [
+   {
+    "t": "01 - SE",
+    "x": 6.62,
+    "y": 9.15,
+    "w": 6.97,
+    "h": 2.0
+   },
+   {
+    "t": "Ver.1.10",
+    "x": 6.37,
+    "y": 12.2,
+    "w": 9.86,
+    "h": 1.9
+   }
+  ]
+ }
+}

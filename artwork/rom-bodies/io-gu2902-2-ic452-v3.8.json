@@ -1,0 +1,31 @@
+{
+ "_note": "Sega Super Prologue 21 I/O unit GU-2902-2, IC452: TI TMS27C010A-10JL with its paper label, in a DIP-32 socket. Markings measured on a board photo.",
+ "name": "CERDIP-32_W15.24mm_Window_TMS27C010A_Label_IC452-V3.8",
+ "out": "../../lib/3d",
+ "body": "cerdip32_tms27c010a",
+ "label": {
+  "x": 2.23,
+  "y": 14.26,
+  "w": 12.13,
+  "h": 12.36,
+  "t": 0.1,
+  "texts": [
+   {
+    "t": "IC452",
+    "x": 9.94,
+    "y": 6.26,
+    "w": 10.79,
+    "h": 2.64,
+    "rot": -90
+   },
+   {
+    "t": "V3.8",
+    "x": 2.15,
+    "y": 5.77,
+    "w": 9.35,
+    "h": 2.88,
+    "rot": -90
+   }
+  ]
+ }
+}

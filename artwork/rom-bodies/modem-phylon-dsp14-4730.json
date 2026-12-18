@@ -1,0 +1,59 @@
+{
+ "_note": "Sega Super Prologue 21 Phylon modem, 32-pin socket: TI TMS27C010A-12 with a window sticker hand labelled DSP14 / 4730. TI in plain type stands for the maker's emblem on the sticker. Markings measured on a board photo. Pin 1 is taken at the end away from the lid marking; the lot is unread.",
+ "name": "CERDIP-32_W15.24mm_Window_TMS27C010A-12_Label_DSP14-4730",
+ "out": "../../lib/3d",
+ "body": "cerdip32_tms27c010a",
+ "marks": [
+  {
+   "t": "TMS JL",
+   "x": 8.03,
+   "y": -1.08,
+   "w": 5.61,
+   "h": 1.68,
+   "font": "narrow",
+   "rot": 90
+  },
+  {
+   "t": "27C010A-12",
+   "x": 10.86,
+   "y": -4.66,
+   "w": 9.35,
+   "h": 1.77,
+   "font": "narrow",
+   "rot": 90
+  }
+ ],
+ "label": {
+  "x": 1.43,
+  "y": 11.18,
+  "w": 12.62,
+  "h": 12.47,
+  "t": 0.1,
+  "texts": [
+   {
+    "t": "DSP14",
+    "x": 10.38,
+    "y": 4.18,
+    "w": 6.6,
+    "h": 2.6,
+    "rot": -90
+   },
+   {
+    "t": "4730",
+    "x": 6.81,
+    "y": 5.59,
+    "w": 8.5,
+    "h": 3.1,
+    "rot": -90
+   },
+   {
+    "t": "TI",
+    "x": 2.62,
+    "y": 8.91,
+    "w": 2.4,
+    "h": 2.2,
+    "rot": -90
+   }
+  ]
+ }
+}

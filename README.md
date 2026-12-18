@@ -230,6 +230,7 @@ To set it up yourself instead, see [Installing by hand](#installing-by-hand).
 | 128K x 8 SRAMs in a 525 mil SOP-32 (Samsung KM681000BLG, Toshiba TC518129CFWL, Epson SRM20100LM on the GU-2824-3) | (part symbol) | `SOP-32_11.3x20.5mm_P1.27mm` | VRML + STEP, plain and three marked | stock pads; body typical 525 mil |
 | 3D bodies for stock footprints that ship none: JST PHD B28B-PHDSS (vertical) and S26B-PHDSS (side entry), and a shielded 6-position modular jack on `RJ12_Amphenol_54601-x06_Horizontal` | | stock footprints; set the model (`JST_PHD_...`, `RJ11_6P_Shielded_17.6x17.0x15mm`) | VRML + STEP | JST PHD catalogue (exact); the jack to the board photo (estimated) |
 | Marked bodies for stock footprints: H8/3003 (FP-112; lot 6A3 from the GU-2902-2, `_4J1` from the GU-2824-3), MB89363BH (`PQFP-80_14x20mm_P0.8mm`), CAT28C64BP (`DIP-28_W15.24mm`), windowed TMS27C010A in a DIP-32 socket | | (stock or library footprint; set the model) | VRML + STEP | Hitachi, Fujitsu FPT-80P-M06 (candidate), Catalyst and TI drawings; markings from the board photo |
+| Labelled and marked ROM bodies from the Super Prologue 21 boards, 19 in all: the harmony, sound, I/O, ROM card, modem and BIOS chips | | (stock or library footprint; set the model, listed in `docs/components.md`) | VRML + STEP | labels redrawn in plain type from board photos, maker emblems left off |
 
 ---
 
@@ -535,7 +536,7 @@ lib/3d/                   VRML + STEP bodies            <- tools/build_models.py
                                                            *_<Colour> <- tools/colour_stock_models.py (KiCad's models)
 lib/spice/                simulation models
 lib/vendor/               upstream files the generator reads, with their licences
-artwork/                  logo sources and logos.json
+artwork/                  logo sources and logos.json; rom-bodies/ holds the labelled ROM specs
 docs/components.md        part reference and dimension sources
 projects/                 example projects              <- tools/gen_teensy_panel.py, gen_parts_preview.py, gen_psb1.py
 tools/                    the generators (Python 3, KiCad's pcbnew module for the projects, FreeCAD for the models)
@@ -544,7 +545,7 @@ tools/                    the generators (Python 3, KiCad's pcbnew module for th
 ```
 python3 tools/gen_lib.py                        # symbols and footprints
 freecad.cmd tools/build_models.py               # 3D bodies (run from a path FreeCAD can read; snap builds cannot see /tmp)
-EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # one chip body from a spec kept elsewhere: a labelled EPROM or a ROM's own lot marking
+EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # one chip body from a spec: a labelled EPROM or a ROM's own lot marking (artwork/rom-bodies/)
 blender -b --factory-startup -P tools/build_bagel.py    # the HS-11036 bagel: VRML, .blend and picture (Blender 5)
 python3 tools/colour_stock_models.py           # coloured-housing copies of stock JST, IDC and pin-header models (variants listed in it)
 python3 tools/gen_logos.py artwork/logos.json   # logo footprints (needs potrace)

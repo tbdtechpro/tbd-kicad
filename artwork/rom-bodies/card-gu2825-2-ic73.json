@@ -1,0 +1,29 @@
+{
+ "_note": "Sega Super Prologue 21 ROM card GU-2825-2, IC73: Sega mask ROM. Markings measured on a board photo. The J code is read as J10. The lot line is not legible and left off. Body: NEC P44GX 600 mil SOP-44.",
+ "name": "SOP-44_13.2x27.8mm_MPR-17151_J10_LotUnread",
+ "out": "../../lib/3d",
+ "body": "sop44_nec",
+ "marks": [
+  {
+   "t": "SEGA",
+   "x": -10.47,
+   "y": 0.82,
+   "w": 3.28,
+   "h": 1.22
+  },
+  {
+   "t": "MPR-17151",
+   "x": -9.64,
+   "y": -0.83,
+   "w": 7.75,
+   "h": 1.24
+  },
+  {
+   "t": "J10",
+   "x": -0.28,
+   "y": -0.83,
+   "w": 2.0,
+   "h": 1.24
+  }
+ ]
+}

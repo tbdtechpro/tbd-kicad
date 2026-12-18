@@ -3987,7 +3987,7 @@ for name, builder, step in (('KY-040_Module', ky040, True), ('GC9A01_Round_1.28i
         write_step(os.path.join(OUT, name + '.step'), g)
     print('built', name, len(g), 'groups')
 
-# A chip body from a spec kept outside this repo (a windowed EPROM with its paper label, or a ROM with its own lot
+# A chip body from a spec such as those in artwork/rom-bodies/ (a windowed EPROM with its paper label, or a ROM with its own lot
 # marking); builds only that model:
 #     EPROM_LABEL=/path/to/spec.json freecad.cmd tools/build_models.py
 # The JSON holds "name" (model file name), "out" (output folder, relative to the JSON file), optionally "label" (see

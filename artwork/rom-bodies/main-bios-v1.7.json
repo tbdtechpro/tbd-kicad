@@ -1,0 +1,96 @@
+{
+ "_note": "Sega Super Prologue 21 (SKC-1000) main board BIOS: NEC uPD27C8000D-12 with its gold paper label. Markings measured on a photo of the chip, scaled to NEC's P42D-100-600A-1 body (55.88 x 14.93 mm; the package code is inferred).",
+ "name": "CERDIP-42_W15.24mm_uPD27C8000D_Label_IC-OS-KARAOKE-V1.7",
+ "out": "../../lib/3d",
+ "body": "cerdip42_nec",
+ "marks": [
+  {
+   "t": "NEC",
+   "x": -23.33,
+   "y": -6.38,
+   "w": 1.82,
+   "h": 1.02,
+   "font": "bold",
+   "rot": 90
+  },
+  {
+   "t": "JAPAN",
+   "x": -23.44,
+   "y": 1.18,
+   "w": 3.24,
+   "h": 1.02,
+   "rot": 90
+  },
+  {
+   "t": "D27C8000D-12",
+   "x": -21.03,
+   "y": -6.53,
+   "w": 10.8,
+   "h": 1.28,
+   "rot": 90
+  },
+  {
+   "t": "9431FD101",
+   "x": -18.83,
+   "y": -6.04,
+   "w": 8.84,
+   "h": 1.28,
+   "rot": 90
+  }
+ ],
+ "label": {
+  "x": 0.84,
+  "y": 12.3,
+  "w": 12.38,
+  "h": 25.59,
+  "t": 0.1,
+  "colour": [
+   0.88,
+   0.66,
+   0.38
+  ],
+  "border_dots": {
+   "inset": 0.35,
+   "pitch": 0.45,
+   "r": 0.1
+  },
+  "texts": [
+   {
+    "t": "IC OS KARAOKE",
+    "x": 10.56,
+    "y": 12.28,
+    "w": 19.96,
+    "h": 1.96,
+    "rot": -90,
+    "font": "regular"
+   },
+   {
+    "t": "V1.7JPN",
+    "x": 7.61,
+    "y": 12.67,
+    "w": 11.51,
+    "h": 1.96,
+    "rot": -90,
+    "font": "regular"
+   },
+   {
+    "t": "SUM BD1B",
+    "x": 4.74,
+    "y": 12.87,
+    "w": 12.64,
+    "h": 1.82,
+    "rot": -90,
+    "font": "regular"
+   },
+   {
+    "t": "1994/12/20",
+    "x": 1.87,
+    "y": 13.3,
+    "w": 12.28,
+    "h": 1.96,
+    "rot": -90,
+    "font": "regular"
+   }
+  ]
+ }
+}

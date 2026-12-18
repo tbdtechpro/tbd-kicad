@@ -1,0 +1,98 @@
+{
+ "_note": "Sega Super Prologue 21 I/O unit GU-2824-3, IC452: TI TMS27C010A-10JL with its DENON NAME / NO. sticker, hand labelled IC452 / V3.2. Markings measured on a board photo. The maker's emblem on the lid is left off.",
+ "name": "CERDIP-32_W15.24mm_Window_TMS27C010A_Label_IC452-V3.2",
+ "out": "../../lib/3d",
+ "body": "cerdip32_tms27c010a",
+ "marks": [
+  {
+   "t": "TMS JL",
+   "x": 9.25,
+   "y": -1.85,
+   "w": 5.47,
+   "h": 1.03,
+   "font": "narrow",
+   "rot": 90
+  },
+  {
+   "t": "27C010A-10",
+   "x": 11.4,
+   "y": -5.55,
+   "w": 9.17,
+   "h": 1.18,
+   "font": "narrow",
+   "rot": 90
+  },
+  {
+   "t": "LUE9418000",
+   "x": 13.66,
+   "y": -5.39,
+   "w": 8.52,
+   "h": 1.32,
+   "font": "narrow",
+   "rot": 90
+  },
+  {
+   "t": "KOREA",
+   "x": 15.87,
+   "y": -5.23,
+   "w": 4.5,
+   "h": 1.32,
+   "font": "narrow",
+   "rot": 90
+  }
+ ],
+ "label": {
+  "x": 0.79,
+  "y": 12.21,
+  "w": 13.5,
+  "h": 12.06,
+  "t": 0.1,
+  "colour": [
+   0.93,
+   0.86,
+   0.8
+  ],
+  "texts": [
+   {
+    "t": "NAME",
+    "x": 11.58,
+    "y": 3.01,
+    "w": 3.97,
+    "h": 1.29,
+    "rot": -90
+   },
+   {
+    "t": "IC452",
+    "x": 9.16,
+    "y": 6.1,
+    "w": 9.85,
+    "h": 2.9,
+    "rot": -90
+   },
+   {
+    "t": "NO.",
+    "x": 6.59,
+    "y": 2.06,
+    "w": 2.06,
+    "h": 0.96,
+    "rot": -90
+   },
+   {
+    "t": "V3.2",
+    "x": 4.18,
+    "y": 5.52,
+    "w": 8.38,
+    "h": 3.21,
+    "rot": -90
+   },
+   {
+    "t": "DENON",
+    "x": 1.6,
+    "y": 6.03,
+    "w": 5.0,
+    "h": 0.96,
+    "rot": -90
+   }
+  ]
+ }
+}

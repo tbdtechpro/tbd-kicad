@@ -1,0 +1,37 @@
+{
+ "_note": "Sega Super Prologue 21 sound module board 02-SE, IC3: NEC uPD23C16026-320 wave mask ROM. Markings measured on a board photo. One layout serves IC1-IC4. The last two digits of the R-number (80) are read with moderate confidence. Body: NEC P44GX 600 mil SOP-44.",
+ "name": "SOP-44_13.2x27.8mm_D23C16026-320_R00891880",
+ "out": "../../lib/3d",
+ "body": "sop44_nec",
+ "marks": [
+  {
+   "t": "Roland",
+   "x": -10.55,
+   "y": 2.94,
+   "w": 9.0,
+   "h": 1.88,
+   "font": "bold"
+  },
+  {
+   "t": "R00891880",
+   "x": -10.55,
+   "y": 0.83,
+   "w": 8.38,
+   "h": 1.0
+  },
+  {
+   "t": "D23C16026-320",
+   "x": -10.55,
+   "y": -0.78,
+   "w": 11.38,
+   "h": 1.15
+  },
+  {
+   "t": "9529K7002",
+   "x": -10.55,
+   "y": -2.38,
+   "w": 7.88,
+   "h": 1.15
+  }
+ ]
+}

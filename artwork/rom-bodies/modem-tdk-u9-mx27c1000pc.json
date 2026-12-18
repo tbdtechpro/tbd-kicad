@@ -1,0 +1,73 @@
+{
+ "_note": "Sega Super Prologue 21 TDK modem, U9: Macronix MX27C1000PC-70 one-time-programmable ROM in a DIP socket. Markings measured on a board photo. Body: Macronix PDIP-32.",
+ "name": "DIP-32_W15.24mm_MX27C1000PC-70",
+ "out": "../../lib/3d",
+ "body": "pdip32",
+ "notch": 0.8,
+ "marks": [
+  {
+   "t": "MX",
+   "x": -8.49,
+   "y": 0.29,
+   "w": 4.42,
+   "h": 2.9,
+   "font": "bold"
+  },
+  {
+   "t": "27C1000PC-70",
+   "x": -3.49,
+   "y": 1.34,
+   "w": 13.0,
+   "h": 1.4
+  },
+  {
+   "t": "M32940",
+   "x": -3.49,
+   "y": -0.52,
+   "w": 6.6,
+   "h": 1.4
+  },
+  {
+   "t": "TAIWAN",
+   "x": -3.49,
+   "y": -2.21,
+   "w": 6.4,
+   "h": 1.4
+  },
+  {
+   "t": "C9543",
+   "x": -8.49,
+   "y": -3.78,
+   "w": 5.6,
+   "h": 1.4
+  },
+  {
+   "t": "VPP=12.5V",
+   "x": -1.74,
+   "y": -3.78,
+   "w": 11.4,
+   "h": 1.4
+  },
+  {
+   "t": "S01016",
+   "x": -2.33,
+   "y": -5.99,
+   "w": 6.0,
+   "h": 1.5
+  },
+  {
+   "mould": [
+    -14.2,
+    -1.16,
+    0.93
+   ]
+  },
+  {
+   "mould": [
+    15.35,
+    -0.35,
+    0.93
+   ]
+  }
+ ]
+}

@@ -222,6 +222,7 @@ Si prefieres configurarlo tú mismo, consulta [Instalación manual](#instalació
 | SRAM de 128K x 8 en SOP-32 de 525 mil (Samsung KM681000BLG, Toshiba TC518129CFWL, Epson SRM20100LM en la GU-2824-3) | (símbolo de la pieza) | `SOP-32_11.3x20.5mm_P1.27mm` | VRML + STEP, liso y tres marcados | pads estándar; cuerpo típico de 525 mil |
 | Cuerpos 3D para huellas estándar que no traen ninguno: JST PHD B28B-PHDSS (vertical) y S26B-PHDSS (entrada lateral), y un conector modular apantallado de 6 posiciones sobre `RJ12_Amphenol_54601-x06_Horizontal` | | huellas estándar; asigna el modelo (`JST_PHD_...`, `RJ11_6P_Shielded_17.6x17.0x15mm`) | VRML + STEP | catálogo de JST PHD (exacto); el conector según la foto de la placa (estimado) |
 | Cuerpos marcados para huellas estándar: H8/3003 (FP-112; lote 6A3 de la GU-2902-2, `_4J1` de la GU-2824-3), MB89363BH (`PQFP-80_14x20mm_P0.8mm`), CAT28C64BP (`DIP-28_W15.24mm`), TMS27C010A con ventana en un zócalo DIP-32 | | (huella estándar o de la biblioteca; asigna el modelo) | VRML + STEP | planos de Hitachi, Fujitsu FPT-80P-M06 (candidato), Catalyst y TI; marcados a partir de la foto de la placa |
+| Cuerpos de ROM con etiqueta o marcado de las placas de la Super Prologue 21, 19 en total: los chips de las placas de armonía, sonido, E/S, tarjeta ROM y módem, y la BIOS | | (huella estándar o de la biblioteca; asigna el modelo, lista en `docs/components.md`) | VRML + STEP | etiquetas redibujadas con tipografía sencilla a partir de fotos de las placas, sin emblemas de fabricantes |
 
 ---
 
@@ -505,7 +506,7 @@ lib/3d/                   modelos VRML + STEP           <- tools/build_models.py
                                                            *_<Colour> <- tools/colour_stock_models.py (modelos de KiCad)
 lib/spice/                modelos de simulación
 lib/vendor/               archivos originales que lee el generador, con sus licencias
-artwork/                  fuentes de los logotipos y logos.json
+artwork/                  fuentes de los logotipos y logos.json; rom-bodies/ contiene las especificaciones de las ROM con etiqueta
 docs/components.md        referencia de las piezas y fuentes de las dimensiones
 projects/                 proyectos de ejemplo          <- tools/gen_teensy_panel.py, gen_parts_preview.py, gen_psb1.py
 tools/                    los generadores (Python 3, el módulo pcbnew de KiCad para los proyectos y FreeCAD para los modelos)
@@ -514,7 +515,7 @@ tools/                    los generadores (Python 3, el módulo pcbnew de KiCad 
 ```
 python3 tools/gen_lib.py                        # símbolos y huellas
 freecad.cmd tools/build_models.py               # cuerpos 3D (ejecútalo desde una ruta que FreeCAD pueda leer; las instalaciones snap no ven /tmp)
-EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # un cuerpo de chip a partir de una especificación guardada en otro sitio: una EPROM con etiqueta o el marcado de lote propio de una ROM
+EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # un cuerpo de chip a partir de una especificación: una EPROM con etiqueta o el marcado de lote propio de una ROM (artwork/rom-bodies/)
 blender -b --factory-startup -P tools/build_bagel.py    # el bagel HS-11036: VRML, .blend e imagen (Blender 5)
 python3 tools/colour_stock_models.py           # copias con carcasa de colores de modelos estándar de JST, IDC y regletas de pines (las variantes están listadas en el script)
 python3 tools/gen_logos.py artwork/logos.json   # huellas de logotipos (requiere potrace)

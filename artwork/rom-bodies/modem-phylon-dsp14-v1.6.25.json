@@ -1,0 +1,40 @@
+{
+ "_note": "Sega Super Prologue 21 Phylon modem, 28-pin part: a windowed TI EPROM, type not readable, with a window sticker hand labelled DSP14 / V1.6.25. TI in plain type stands for the maker's emblem on the sticker. Markings measured on a board photo. Body: ST's FDIP28W as a stand-in, the lid left plain.",
+ "name": "CERDIP-28_W15.24mm_Window_TI_Label_DSP14-V1.6.25",
+ "out": "../../lib/3d",
+ "body": "fdip28w",
+ "marks": [],
+ "label": {
+  "x": 1.07,
+  "y": 8.5,
+  "w": 12.52,
+  "h": 12.62,
+  "t": 0.1,
+  "texts": [
+   {
+    "t": "DSP14",
+    "x": 10.09,
+    "y": 3.03,
+    "w": 5.1,
+    "h": 2.67,
+    "rot": -90
+   },
+   {
+    "t": "V1.6.25",
+    "x": 6.94,
+    "y": 4.61,
+    "w": 8.74,
+    "h": 2.67,
+    "rot": -90
+   },
+   {
+    "t": "TI",
+    "x": 2.67,
+    "y": 8.98,
+    "w": 2.4,
+    "h": 2.2,
+    "rot": -90
+   }
+  ]
+ }
+}

@@ -221,6 +221,7 @@ Installed. In KiCad, search for 'tbd' when you add a part.
 | 525 mil SOP-32の128K x 8 SRAM（Samsung KM681000BLG、Toshiba TC518129CFWL、GU-2824-3のEpson SRM20100LM） | （部品のシンボル） | `SOP-32_11.3x20.5mm_P1.27mm` | VRML + STEP、無地1種と刻印入り3種 | パッドは標準。本体は525 milの一般的な寸法 |
 | 3Dモデルが付属しない標準フットプリント用の本体：JST PHD B28B-PHDSS（縦型）とS26B-PHDSS（横差し）、`RJ12_Amphenol_54601-x06_Horizontal`用のシールド付き6極モジュラージャック | | 標準フットプリント。モデルを設定（`JST_PHD_...`、`RJ11_6P_Shielded_17.6x17.0x15mm`） | VRML + STEP | JST PHDカタログ（正確）。ジャックは基板写真に合わせたもの（推定） |
 | 標準フットプリント用の刻印入り本体：H8/3003（FP-112。ロット6A3はGU-2902-2から、`_4J1`はGU-2824-3から）、MB89363BH（`PQFP-80_14x20mm_P0.8mm`）、CAT28C64BP（`DIP-28_W15.24mm`）、DIP-32ソケットに載った窓付きTMS27C010A | | （標準またはライブラリのフットプリント。モデルを設定） | VRML + STEP | Hitachi、Fujitsu FPT-80P-M06（候補）、Catalyst、TIの図面。刻印は基板写真から |
+| Super Prologue 21の各基板に載っているROMの、ラベル・刻印入り本体（全19種）。ハーモニー基板、音源基板、I/O基板、ROMカード、モデム、BIOS | | （標準またはライブラリのフットプリント。モデルを設定。一覧は`docs/components.md`） | VRML + STEP | ラベルは基板写真をもとに通常の書体で描き直したもの。メーカーのエンブレムは省略 |
 
 ---
 
@@ -501,7 +502,7 @@ lib/3d/                   VRML + STEPの3Dモデル         <- tools/build_model
                                                            *_<Colour> <- tools/colour_stock_models.py（KiCadのモデルから）
 lib/spice/                シミュレーションモデル
 lib/vendor/               ジェネレータが読む上流のファイルとそのライセンス
-artwork/                  ロゴの元データとlogos.json
+artwork/                  ロゴの元データとlogos.json。rom-bodies/にはラベル付きROMの仕様ファイル
 docs/components.md        パーツの解説と寸法の出典
 projects/                 サンプルプロジェクト          <- tools/gen_teensy_panel.py, gen_parts_preview.py, gen_psb1.py
 tools/                    ジェネレータ（Python 3。プロジェクトにはKiCadのpcbnewモジュール、モデルにはFreeCADを使用）
@@ -510,7 +511,7 @@ tools/                    ジェネレータ（Python 3。プロジェクトに�
 ```
 python3 tools/gen_lib.py                        # シンボルとフットプリント
 freecad.cmd tools/build_models.py               # 3D本体（FreeCADが読めるパスから実行すること。snap版からは/tmpが見えない）
-EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # 別の場所に置いた仕様ファイルからチップ本体を1つだけ生成（ラベル付きEPROMや、ROM個別のロット刻印など）
+EPROM_LABEL=<spec.json> freecad.cmd tools/build_models.py    # 仕様ファイルからチップ本体を1つだけ生成（ラベル付きEPROMや、ROM個別のロット刻印など。artwork/rom-bodies/）
 blender -b --factory-startup -P tools/build_bagel.py    # HS-11036ベーグル：VRML、.blend、画像（Blender 5）
 python3 tools/colour_stock_models.py           # 標準のJST・IDC・ピンヘッダモデルのハウジング色違い版（バリエーションはスクリプト内に記載）
 python3 tools/gen_logos.py artwork/logos.json   # ロゴのフットプリント（potraceが必要）

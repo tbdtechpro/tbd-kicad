@@ -1,0 +1,38 @@
+{
+ "_note": "Sega Super Prologue 21 I/O unit GU-2824-3, IC453: Catalyst CAT28C64BP-15. Markings measured on a board photo.",
+ "name": "DIP-28_W15.24mm_CAT28C64BP_O9516F",
+ "out": "../../lib/3d",
+ "body": "pdip28_cat",
+ "notch": 0.8,
+ "marks": [
+  {
+   "t": "CSi",
+   "x": -7.78,
+   "y": 2.74,
+   "w": 5.73,
+   "h": 3.05,
+   "font": "bold"
+  },
+  {
+   "t": "CAT28C64BP",
+   "x": -7.63,
+   "y": -0.67,
+   "w": 13.65,
+   "h": 1.68
+  },
+  {
+   "t": "-15O9516F",
+   "x": -5.87,
+   "y": -3.5,
+   "w": 11.89,
+   "h": 1.52
+  },
+  {
+   "mould": [
+    -16.9,
+    -5.4,
+    0.75
+   ]
+  }
+ ]
+}

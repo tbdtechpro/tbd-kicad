@@ -488,7 +488,7 @@ reads them unchanged, only re-pointing the footprint and datasheet fields.
   `lib/3d/CERDIP-28_W15.24mm_Window_M27C512` (datasheet Table 14 mid values: 36.9 x 13.2 mm, 0.9 mm above the
   seating plane, 4.25 mm thick, 7.11 mm window) in the stock `DIP-28_W15.24mm` model's frame (pin 1 at the origin,
   seating plane at z = 0), so it replaces that model at the same offset on the socket (z = 4.0 mm). On the board the
-  window carries a paper label; that variant is built from a label spec kept with the photos, outside this repository.
+  window carries a paper label: see 'Labelled and marked ROM bodies' below.
 - **IC7 Mitsubishi M51953AFP** reset IC: symbol `M51953AFP` from the Renesas M51953A/B datasheet (4 GND, 5 Cd,
   6 output, 7 VCC, 1/2/3/8 NC; 4.2 V typ. threshold, delay 0.34 us per pF on Cd). Package 8P2S-A (P-SOP8-4.4x5-1.27):
   body 5.0 x 4.4 mm, lead span HE 5.9-6.5 mm, pitch 1.27, lead 0.35-0.5, foot 0.2-0.6 mm, 1.9 mm max tall: footprint
@@ -673,7 +673,7 @@ ROMs, the ROM sockets, the SOP-20 D/A, connectors) are still being surveyed.
   height are scaled from the drawing. Lid marking TOSHIBA / TC574200D-10 / JAPAN 9502EBK / VPP 12.5V across the notch
   end, after the board photo; the window shows a die with four cell arrays. In the stock DIP-40 frame: add it to the
   socket footprint as a second model at offset (0, -2.54, 4.0). The board's copy has a paper label over the window;
-  a labelled variant is built from a spec kept outside this repository. Pin-out (Toshiba sheet): 1 A17,
+  see 'Labelled and marked ROM bodies' below. Pin-out (Toshiba sheet): 1 A17,
   2-9 A7-A0, 10 ~CE, 11 VSS, 12 ~OE, 13-28 D0/D8 ... D7 interleaved, 21 VCC, 29 D15/A-1, 30 VSS, 31 ~BYTE/VPP,
   32-40 A16-A8.
 - **IC1, IC2: Panasonic MN41C4256ASJ-07** (marking confirmed): `MN41C4256ASJ` on `SOJ-20-26_7.62x17.15mm_P1.27mm`. The
@@ -735,7 +735,7 @@ and connector drawings were collected from maker documents where one exists; sta
   plus `CERDIP-32_W15.24mm_Window_TMS27C010A` at offset (0, 0, 4.0). TI drawing 4040084/B gives the 41.9 mm length, a
   4.0 mm body on 0.8 mm and the leads, but not which of its two widths applies (14.0 mm measured) nor the window size (a
   round 7.6 mm window is assumed). Lid marking TMS JL / 27C010A-10; the two parts' lot and country lines differ and are
-  left off. The boards' paper labels are built from specs kept outside this repository.
+  left off. The labelled versions are under 'Labelled and marked ROM bodies' below.
 - **IC453/454 Samsung KM681000BLG-7L, IC456/457 Toshiba TC518129CFWL-10** (128K x 8 SRAMs, 525 mil SOP-32):
   `SOP-32_11.3x20.5mm_P1.27mm` with KiCad's SOP-32_11.305x20.495mm pads (the stock 3D model is not shipped); body typical
   (11.3 x 20.5 x 2.6 mm, about 14.1 mm span); marked variants `SOP-32_11.3x20.5mm_KM681000BLG-7L` and `..._TC518129CFWL-10`.
@@ -1487,6 +1487,35 @@ rectified photo shows it, and about 0.25 mm of blur is taken off each outline.
   - **Model:** KiCad's 3.9 mm SOIC. Set tbd's `SOP-14_5.3x10.3mm` per part for a 5.3 mm body.
   - **IC13:** the SO-20 wide chip keeps KiCad's SOIC-20W land, whose 11.3 mm span is within the reading (12.2 ±
     0.5).
+
+### Labelled and marked ROM bodies (SP21), 2026-12-18
+
+Bodies for the ROMs and EPROMs on the Sega Super Prologue 21 boards, each with its own label or lot marking. Labels are
+redrawn as plain type and simple shapes from board photos; no photo or scan is used, and maker emblems are left off. The
+bodies show the outside of the chips only. Each is built from a spec in `artwork/rom-bodies/`, whose `_note` says what is
+uncertain. The DIP bodies use the stock DIP frames, so a socketed chip goes on its socket at z = 4.0 mm.
+
+| Board | Part | Body in `lib/3d/` | Spec |
+|---|---|---|---|
+| 01-HR-SE harmony | IC3 | `CERDIP-28_W15.24mm_Window_M27C512_Label_01-HR-SE` | `harmony-01-HR-SE-ic3` |
+| 01-SE sound | IC10, offset (0, -2.54, 4.0) | `CERDIP-40_W15.24mm_Window_TC574200D_Label_01-SE_Ver1.10` | `sound-01-SE-ic10-ver1.10` |
+| 02-SE sound | IC1 | `SOP-44_13.2x27.8mm_D23C16026-318_R00891856` | `sound-02-SE-ic1` |
+| 02-SE sound | IC2 | `SOP-44_13.2x27.8mm_D23C16026-319_R00891878` | `sound-02-SE-ic2` |
+| 02-SE sound | IC3 | `SOP-44_13.2x27.8mm_D23C16026-320_R00891880` | `sound-02-SE-ic3` |
+| 02-SE sound | IC4 | `SOP-44_13.2x27.8mm_D23C16026-321_R00891923` | `sound-02-SE-ic4` |
+| 02-SE sound | IC11, offset built in for the DIP-42 land | `DIP-40_W15.24mm_HN62444P_R00904645_OnDIP-42` | `sound-02-SE-ic11` |
+| GU-2902-2 I/O | IC451 | `CERDIP-32_W15.24mm_Window_TMS27C010A_Label_IC451-V3.8` | `io-gu2902-2-ic451-v3.8` |
+| GU-2902-2 I/O | IC452 | `CERDIP-32_W15.24mm_Window_TMS27C010A_Label_IC452-V3.8` | `io-gu2902-2-ic452-v3.8` |
+| GU-2824-3 I/O | IC451 | `CERDIP-32_W15.24mm_Window_TMS27C010A_Label_IC451-V3.2` | `io-gu2824-3-ic451-v3.2` |
+| GU-2824-3 I/O | IC452 | `CERDIP-32_W15.24mm_Window_TMS27C010A_Label_IC452-V3.2` | `io-gu2824-3-ic452-v3.2` |
+| GU-2824-3 I/O | IC453 | `DIP-28_W15.24mm_CAT28C64BP_O9516F` | `io-gu2824-3-ic453-cat28c64bp` |
+| GU-2825-2 ROM card | IC69 | `SOP-44_13.2x27.8mm_MPR-17149_J1x_LotUnread` | `card-gu2825-2-ic69` |
+| GU-2825-2 ROM card | IC71 | `SOP-44_13.2x27.8mm_MPR-17150_J11_LotUnread` | `card-gu2825-2-ic71` |
+| GU-2825-2 ROM card | IC73 | `SOP-44_13.2x27.8mm_MPR-17151_J10_LotUnread` | `card-gu2825-2-ic73` |
+| Main board, A build | BIOS | `CERDIP-42_W15.24mm_uPD27C8000D_Label_IC-OS-KARAOKE-V1.7` | `main-bios-v1.7` |
+| Phylon modem | 32-pin | `CERDIP-32_W15.24mm_Window_TMS27C010A-12_Label_DSP14-4730` | `modem-phylon-dsp14-4730` |
+| Phylon modem | 28-pin | `CERDIP-28_W15.24mm_Window_TI_Label_DSP14-V1.6.25` | `modem-phylon-dsp14-v1.6.25` |
+| TDK modem | U9 | `DIP-32_W15.24mm_MX27C1000PC-70` | `modem-tdk-u9-mx27c1000pc` |
 
 ### Bagel related parts, 2026-12-10
 
